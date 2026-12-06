@@ -29,9 +29,9 @@ O `firebase.json` já aponta a pasta raiz como site público e ignora os arquivo
 | `css/atlas.css` | Identidade visual "laca e latão", texturas de papel e fibra, mangá, responsivo |
 | `js/lore.js` | Todo o texto da lore: lugares, história, escolas de espada, regras |
 | `js/core.js` | Motor: cena 3D, câmera, texturas procedurais, rótulos, navegação |
-| `js/world.js` | Pacífico, ilha, muralhas, ilhotas, Talassa |
+| `js/world.js` | Pacífico, ilha e muralha |
 | `js/places.js` | Nova Arcádia, Conclave, Academia Amaranto, vilas, santuário |
-| `js/deep.js` | Elevador, Érebo e suas sete camadas |
+| `js/deep.js` | Ilhotas, Talassa, elevador, Érebo e as sete camadas |
 | `js/culture.js` | Rua das Lâminas (mangá dos estilos) e Arena dos Giros (jogável) |
 | `js/codex.js` | Códex com busca, texto integral e mapa de lugares |
 | `js/main.js` | Inicialização, atalhos e botões globais |
