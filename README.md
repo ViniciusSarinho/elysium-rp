@@ -2,6 +2,8 @@
 
 Mapa 3D interativo da ilha de Elysium, cenário de RP no universo de Boku no Hero Academia. Navegue do Pacífico até a ilha, entre nas vilas, desça pelas sete camadas do Érebo, leia a lore no Códex e veja os estilos de espada em páginas de mangá.
 
+Site no ar: **https://elysium-rp-2a407.web.app**
+
 ## Como abrir
 
 O site é estático (HTML, CSS e JavaScript, sem build). Ele precisa ser servido por HTTP, não aberto direto do disco:
@@ -14,10 +16,11 @@ Depois abra `http://localhost:5178`.
 
 ## Publicar no Firebase Hosting
 
-1. Instale o Node.js LTS e depois a CLI: `npm install -g firebase-tools`
-2. Entre na sua conta: `firebase login`
-3. Na pasta do projeto, escolha o projeto do Firebase: `firebase use --add`
-4. Publique: `firebase deploy --only hosting`
+O projeto do Firebase é `elysium-rp-2a407` (já definido no `.firebaserc`).
+
+1. Instale o Node.js LTS e a CLI: `npm install -g firebase-tools`
+2. Entre na conta dona do projeto: `firebase login`
+3. Publique: `firebase deploy --only hosting`
 
 O `firebase.json` já aponta a pasta raiz como site público e ignora os arquivos que não fazem parte dele.
 
