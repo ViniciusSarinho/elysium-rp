@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas de Elysium</title>
+<meta name="description" content="Atlas interativo de Elysium, a ilha-pata do Pacífico: explore a ilha em 3D, entre nos lugares e leia a lore.">
+<meta property="og:title" content="Atlas de Elysium">
+<meta property="og:description" content="Explore a ilha em 3D, entre nos lugares e leia a lore do RP.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23070b1d'/%3E%3Cg fill='none' stroke='%23e2c07a' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M24 24c0-4 3-6 6-5s4 6 1 9-9 3-12-1-2-11 4-14 15 0 17 7'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&family=Shippori+Mincho+B1:wght@600;800&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/atlas.css?b=24">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-spiral" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M24 24c0-4 3-6 6-5s4 6 1 9-9 3-12-1-2-11 4-14 15 0 17 7"/><path d="M24 24c3.5 2 4 5.6 1.8 7.7s-7.6 2.1-9.7-2.3-.2-10.9 4.6-12.8"/><path d="M24 24c-3.5 2-7 .9-7.7-2s1.3-7.2 6.2-7.6"/></g></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5c3-1.5 6-1.5 8 .5 2-2 5-2 8-.5v14c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5zM12 5.5v14"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 4h11a2 2 0 0 1 0 4h-1v10a2 2 0 0 1-2 2H6a2 2 0 0 1 0-4h1V6a2 2 0 0 1 2-2M7 16h8M10 8h4M10 12h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M14.5 3a8.5 8.5 0 1 0 6.4 14.1A7 7 0 0 1 14.5 3z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 21V8a7 7 0 0 1 14 0v13M3 21h18M13 14h.01"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></g></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></g></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l7 10-7 10-7-10z"/></symbol>
+ </defs>
+</svg>
+
+<div id="load"><div class="load-in"><svg class="emb big"><use href="#i-spiral"/></svg><h1>Elysium</h1><p class="kana">エリジウム</p><p id="lmsg">Despertando a ilha…</p></div></div>
+<canvas id="c" tabindex="0" aria-label="Cena 3D navegável de Elysium"></canvas>
+<div id="labels"></div>
+<div id="tip" role="tooltip"></div>
+
+<header id="top">
+ <button class="emb-btn" id="bEmb" aria-label="Abrir o mapa de lugares"><svg class="emb"><use href="#i-spiral"/></svg><span>Elysium</span></button>
+ <nav id="crumbs" aria-label="Você está em"></nav>
+ <div class="top-r">
+  <button class="seal" id="bBusca" data-tip="Buscar" aria-label="Buscar na lore"><svg><use href="#i-search"/></svg></button>
+  <button class="seal" id="bMapa" data-tip="Lugares" aria-label="Lugares"><svg><use href="#i-map"/></svg></button>
+  <button class="seal" id="bCodex" data-tip="Codex" aria-label="Codex: história e textos"><svg><use href="#i-book"/></svg></button>
+  <button class="seal" id="bVista" data-tip="Modo vista" aria-label="Modo vista: esconder a interface" aria-pressed="false"><svg><use href="#i-eye"/></svg></button>
+ </div>
+</header>
+
+<section id="scard" aria-live="polite">
+ <button id="scHead" aria-expanded="false" aria-controls="scBody"><span class="kana" id="scKana"></span><span class="sct"><b id="scTitle"></b><svg class="chev"><use href="#i-info"/></svg></span></button>
+ <div id="scBody"><p id="scText"></p><button class="b sm" id="scMore"><svg><use href="#i-scroll"/></svg><span>Ler sobre este lugar</span></button></div>
+ <button class="back" id="scBack" hidden><svg><use href="#i-up"/></svg><span id="scBackT">Voltar</span></button>
+</section>
+
+<div id="hint" role="status"><svg><use href="#i-info"/></svg><p></p><button class="hx" aria-label="Fechar dica"><svg><use href="#i-x"/></svg></button></div>
+
+<div id="acts" role="toolbar" aria-label="Ações deste lugar"></div>
+
+<div id="clock" hidden>
+ <button class="seal dial" id="tDial" aria-expanded="false" aria-label="Hora do dia"><svg><use id="tIco" href="#i-sun"/></svg><b id="tTxt">10:00</b></button>
+ <div class="cpop"><button class="cb" id="tPlay" aria-label="Passar o tempo"><svg><use href="#i-play"/></svg></button><div class="ct"><span id="tLbl">Manhã</span><input id="tRange" type="range" min="0" max="24" step="0.05" value="10" aria-label="Hora do dia"></div></div>
+ <button class="seal lua" id="tLua" aria-pressed="false"><svg><use href="#i-moon"/></svg><span>Lua Azul</span></button>
+</div>
+
+<aside id="panel" hidden aria-live="polite">
+ <button class="x" id="pClose" aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+ <p class="pcat" id="pCat"></p>
+ <h2 id="pTitle"></h2>
+ <p id="pSub"></p>
+ <div class="orn" aria-hidden="true"><i></i><svg><use href="#i-spiral"/></svg><i></i></div>
+ <div id="pBody" class="prose"></div>
+ <div id="pActs" class="pacts"></div>
+ <div id="pRel" class="rel"></div>
+</aside>
+
+<div id="coach" hidden role="dialog" aria-modal="true" aria-labelledby="coT">
+ <div class="co">
+  <p class="kana">ようこそ</p>
+  <h2 id="coT">Bem-vindo a Elysium</h2>
+  <ul>
+   <li><i><svg><use href="#i-drag"/></svg></i><span><b>Arraste</b> para girar a vista e <b>role</b> (ou faça pinça) para aproximar.</span></li>
+   <li><i class="g"><svg><use href="#i-door"/></svg></i><span>Os <b>selos dourados</b> são entradas: clique para ir até o lugar.</span></li>
+   <li><i class="d"><svg><use href="#i-gem"/></svg></i><span>Os <b>losangos azuis</b> guardam histórias: clique para ler.</span></li>
+   <li><i><svg><use href="#i-eye"/></svg></i><span>O <b>olho</b> no canto esconde tudo para você aproveitar a vista.</span></li>
+  </ul>
+  <button class="b gold" id="coGo">Explorar</button>
+ </div>
+</div>
+
+<div id="veil" aria-hidden="true"><div class="veil-c"><p class="kana" id="vKana"></p><h2 id="vTitle"></h2><p id="vSub"></p></div></div>
+
+<div id="codex" class="modal" hidden role="dialog" aria-modal="true" aria-label="Codex de Elysium">
+ <div class="cx">
+  <aside class="cx-side">
+   <div class="cx-head"><svg class="emb"><use href="#i-spiral"/></svg><div><h2>Codex</h2><p>Tudo sobre Elysium</p></div><button class="x" data-close aria-label="Fechar o codex"><svg><use href="#i-x"/></svg></button></div>
+   <label class="search wide"><svg><use href="#i-search"/></svg><input id="cxQ" type="search" placeholder="Buscar: Guardiões, Talassa, Lua…" autocomplete="off" aria-label="Buscar no codex"></label>
+   <div class="cx-modes" role="tablist"><button role="tab" data-mode="hist">História</button><button role="tab" data-mode="temas">Temas</button><button role="tab" data-mode="texto">Texto integral</button></div>
+   <nav id="cxNav"></nav>
+  </aside>
+  <main id="cxMain" class="prose" tabindex="-1"></main>
+ </div>
+</div>
+
+<div id="mapa" class="modal" hidden role="dialog" aria-modal="true" aria-label="Lugares de Elysium">
+ <div class="mp">
+  <div class="mp-head"><div><p class="kana">ちず</p><h2>Lugares de Elysium</h2><p class="mute">Clique em um lugar para viajar até ele.</p></div><button class="x" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+  <div class="mp-body"><div id="mpSvg"></div><div id="mpList"></div></div>
+ </div>
+</div>
+
+<div id="manga" hidden role="dialog" aria-modal="true" aria-label="Escola de lâmina">
+ <div class="mg-stage" id="mgStage"></div>
+ <div class="mg-ui">
+  <button class="mg-b" id="mgPrev" aria-label="Página anterior">‹</button>
+  <div id="mgDots" aria-hidden="true"></div>
+  <span id="mgPg"></span>
+  <button class="mg-next" id="mgNext"><span>Próxima</span> ›</button>
+  <button class="mg-b" id="mgClose" aria-label="Fechar o mangá">×</button>
+ </div>
+</div>
+
+<div id="giro" hidden>
+ <div class="gr-card" id="grCard"></div>
+ <div class="gr-hud" id="grHud" hidden>
+  <div class="gr-side a"><b>Você</b><div class="gr-bar"><i id="grSpA"></i></div><span class="gr-sc" id="grScA">0</span></div>
+  <div class="gr-mid" id="grMsg">Kaze…</div>
+  <div class="gr-side b"><span class="gr-sc" id="grScB">0</span><div class="gr-bar"><i id="grSpB"></i></div><b id="grRivN">Rival</b></div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/lore.js?b=24"></script>
+<script src="js/core.js?b=24"></script>
+<script src="js/world.js?b=24"></script>
+<script src="js/places.js?b=24"></script>
+<script src="js/deep.js?b=24"></script>
+<script src="js/culture.js?b=24"></script>
+<script src="js/codex.js?b=24"></script>
+<script src="js/main.js?b=24"></script>
+</body>
+</html>
