@@ -42,59 +42,161 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#d6e8f2',160,700);w.min=20;w.max=1
 }});
 
 /* ================= TALASSA ================= */
-EL.def('talassa',{title:'Talassa',parent:'ilha',kana:'タラッサ',sub:'A Cidade d\'Água',desc:'Uma cidade de plataformas flutuantes fora da muralha, ligada à ilha só pela Ponte-Selo. Embaixadas de dezenas de países, a Bolsa de Elisita, os cais e os observatórios da Lua Azul. Use "Entrar pela Ponte-Selo" para chegar como um visitante.',lore:'talassa',seed:91,
-build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe3f0',200,900);w.min=16;w.max=210;w.home={p:[30,70,120],t:[10,6,0]};w.polar=[.2,PI*.46];w.bound=[10,0,60];w.water=[];w.bloom=.55;w.pan=true;
- const rig=skyRig(w,{R:900,shadow:90,D:260});const wm=waterMat('#1f7aa6',{opacity:.9});w.water.push(wm);const sea=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),wm);sea.rotation.x=-PI/2;s.add(sea);
- // a ilha ao longe e a muralha
- {const far=mesh(new THREE.SphereGeometry(120,32,16),std('#5f8f5a',{flatShading:true}),[-330,-70,-220],false);far.scale.y=.6;s.add(far);s.add(mesh(new THREE.ConeGeometry(70,90,8),std('#7b8f86',{flatShading:true}),[-300,20,-300],false));
-  const wl=mesh(new THREE.BoxGeometry(420,6,3),std('#b9c0cc'),[-150,3,-80],false);wl.rotation.y=.6;s.add(wl)}
- const plat=std('#e8eff2',{roughness:.5}),deck=std('#c9d3d8',{roughness:.6});const glass=winMat('#c5e6f2','#8fe3ff',1.3,{metalness:.35,roughness:.18});w.win.push(glass);
- const platform=(x,z,r,h=1.6)=>{const g=group(s,[x,0,z]);g.add(mesh(new THREE.CylinderGeometry(r,r*1.02,h,48),plat,[0,h/2,0]));g.add(mesh(new THREE.TorusGeometry(r,.25,6,64),std('#f4b400',{emissive:'#ffb300',emissiveIntensity:.2}),[0,h,0]).rotateX(PI/2));return g};
- // Ponte-Selo vindo da ilha
- {const a=V(-160,0,-60),b=V(-22,0,-6);const L=a.distanceTo(b),ang=-Math.atan2(b.z-a.z,b.x-a.x);const br=group(s,[(a.x+b.x)/2,0,(a.z+b.z)/2],ang);
+/* bandeiras simplificadas das nações parceiras */
+function flagTex(code){return canvasTex(96,64,(g,W,H)=>{const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},O=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+ const H3=(a,b,c)=>{R(a,0,0,W,H/3);R(b,0,H/3,W,H/3+1);R(c,0,H*2/3,W,H/3)},V3=(a,b,c)=>{R(a,0,0,W/3,H);R(b,W/3,0,W/3+1,H);R(c,W*2/3,0,W/3,H)};
+ const star=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,q=i%2?r*.42:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};
+ ({JP:()=>{R('#fff',0,0,W,H);O('#bc002d',W/2,H/2,15)},KR:()=>{R('#fff',0,0,W,H);O('#cd2e3a',W/2,H/2,13);g.fillStyle='#0047a0';g.beginPath();g.arc(W/2,H/2,13,0,PI);g.fill();[[16,12],[80,12],[16,52],[80,52]].forEach(([x,y])=>R('#111',x-6,y-5,12,10))},
+  CN:()=>{R('#de2910',0,0,W,H);star('#ffde00',20,18,10);[[36,8],[42,16],[42,26],[36,33]].forEach(([x,y])=>star('#ffde00',x,y,3.4))},IN:()=>{H3('#ff9933','#fff','#138808');O('#000080',W/2,H/2,7);O('#fff',W/2,H/2,5)},
+  SG:()=>{R('#ef3340',0,0,W,H/2);R('#fff',0,H/2,W,H/2);O('#fff',20,16,9);O('#ef3340',24,16,8)},PH:()=>{R('#0038a8',0,0,W,H/2);R('#ce1126',0,H/2,W,H/2);g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(42,H/2);g.lineTo(0,H);g.fill();O('#fcd116',13,H/2,6)},
+  ID:()=>{R('#ce1126',0,0,W,H/2);R('#fff',0,H/2,W,H/2)},AU:()=>{R('#012169',0,0,W,H);R('#fff',0,13,44,6);R('#fff',19,0,6,32);R('#c8102e',0,14.5,44,3);R('#c8102e',20.5,0,3,32);star('#fff',24,48,7);[[70,14],[80,30],[64,38],[72,52]].forEach(([x,y])=>star('#fff',x,y,4))},
+  NZ:()=>{R('#012169',0,0,W,H);R('#fff',0,13,44,6);R('#fff',19,0,6,32);R('#c8102e',0,14.5,44,3);R('#c8102e',20.5,0,3,32);[[70,16],[80,30],[64,34],[72,50]].forEach(([x,y])=>star('#c8102e',x,y,4.5))},
+  US:()=>{for(let i=0;i<13;i++)R(i%2?'#fff':'#b22234',0,i*H/13,W,H/13+1);R('#3c3b6e',0,0,40,H*7/13);for(let i=0;i<20;i++)O('#fff',5+(i%5)*7.5,4+Math.floor(i/5)*8,1.3)},
+  CA:()=>{R('#d52b1e',0,0,W,H);R('#fff',24,0,48,H);star('#d52b1e',48,33,14)},MX:()=>{V3('#006847','#fff','#ce1126');O('#8a5a2a',W/2,H/2,8)},
+  BR:()=>{R('#009c3b',0,0,W,H);g.fillStyle='#ffdf00';g.beginPath();g.moveTo(W/2,6);g.lineTo(W-8,H/2);g.lineTo(W/2,H-6);g.lineTo(8,H/2);g.fill();O('#002776',W/2,H/2,13)},
+  CL:()=>{R('#fff',0,0,W,H/2);R('#d52b1e',0,H/2,W,H/2);R('#0039a6',0,0,32,H/2);star('#fff',16,16,8)},FR:()=>V3('#0055a4','#fff','#ef4135'),IT:()=>V3('#009246','#fff','#ce2b37'),
+  GB:()=>{R('#012169',0,0,W,H);g.strokeStyle='#fff';g.lineWidth=12;g.beginPath();g.moveTo(0,0);g.lineTo(W,H);g.moveTo(W,0);g.lineTo(0,H);g.stroke();g.strokeStyle='#c8102e';g.lineWidth=4;g.stroke();R('#fff',0,H/2-9,W,18);R('#fff',W/2-9,0,18,H);R('#c8102e',0,H/2-5,W,10);R('#c8102e',W/2-5,0,10,H)},
+  DE:()=>H3('#000','#dd0000','#ffce00'),ES:()=>{R('#c60b1e',0,0,W,H);R('#ffc400',0,H/4,W,H/2)},NO:()=>{R('#ba0c2f',0,0,W,H);R('#fff',26,0,16,H);R('#fff',0,24,W,16);R('#00205b',30,0,8,H);R('#00205b',0,28,W,8)},
+  RU:()=>H3('#fff','#0039a6','#d52b1e'),AE:()=>{H3('#00732f','#fff','#000');R('#ff0000',0,0,26,H)},UA:()=>{R('#2a8a3a',0,0,W,H);R('#fff',0,H*.38,W,H*.24);O('#e2c07a',W/2,H/2,10)}}[code]||(()=>R('#888',0,0,W,H)))();
+ g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2)})}
+/* geometrias de telhado em escala 1 (ocupam -0,5 a 0,5) */
+const ROOF={pyr:()=>new THREE.ConeGeometry(.71,1,4).rotateY(PI/4),gable:()=>new THREE.CylinderGeometry(.5,.5,1,3).rotateY(PI/2).rotateZ(PI/2).scale(1,1.333,1.155).translate(0,-.1667,0),dome:()=>new THREE.SphereGeometry(.5,16,8,0,TAU,0,PI/2).scale(1,2,1).translate(0,-.5,0),flat:()=>new THREE.BoxGeometry(1,1,1)};
+/* cascos de navio: planta com proa em ponta, extrudada para cima */
+function hullGeo(L,B,H){const sh=new THREE.Shape();sh.moveTo(-L/2,-B/2);sh.lineTo(L/2-B*.9,-B/2);sh.quadraticCurveTo(L/2,-B*.2,L/2,0);sh.quadraticCurveTo(L/2,B*.2,L/2-B*.9,B/2);sh.lineTo(-L/2,B/2);sh.lineTo(-L/2,-B/2);return new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false}).rotateX(-PI/2)}
+function shipModel(kind,col){const g=new THREE.Group(),W=std('#f4f2ec'),dk=std('#2a3142',{metalness:.4});
+ const hull=(L,B,H,c,band)=>{g.add(mesh(hullGeo(L,B,H),std(c,{roughness:.5}),[0,0,0]));if(band)g.add(mesh(hullGeo(L*.995,B*1.01,H*.35),std(band),[0,-.01,0],false))};
+ if(kind==='cruzeiro'){hull(36,7,3.4,'#f4f2ec','#1e3a6a');const ww=canvasTex(256,32,(c,Wd,Hd)=>{c.fillStyle='#f4f2ec';c.fillRect(0,0,Wd,Hd);c.fillStyle='#24476e';for(let x=4;x<Wd;x+=10)c.fillRect(x,10,6,12)});ww.wrapS=THREE.RepeatWrapping;ww.repeat.x=3;
+  const dm=new THREE.MeshStandardMaterial({map:ww,roughness:.5,emissive:'#ffd9a0',emissiveIntensity:0});dm.userData.k=.8;g.userData.win=dm;[[30,6.4,0],[27,5.8,2],[23,5.2,4],[17,4.4,6]].forEach(([l,b,y],k)=>g.add(mesh(new THREE.BoxGeometry(l,2,b),dm,[-2-k*.6,3.4+y,0])));
+  [-6,-11].forEach(x=>{g.add(mesh(new THREE.CylinderGeometry(1,1.2,3.6,14),std('#c0392b'),[x,13.4,0]));g.add(mesh(new THREE.CylinderGeometry(1.02,1.02,.8,14),dk,[x,15,0]))});
+  for(let k=0;k<6;k++)[-1,1].forEach(sd=>g.add(mesh(new THREE.BoxGeometry(2,.8,.9),std('#ff8a2a'),[-12+k*4.2,5.6,sd*3.6])));g.add(mesh(new THREE.BoxGeometry(6,.3,4),std('#3fa6c8'),[6,11.5,0]))}
+ else if(kind==='carga'){hull(38,7.4,3,col||'#7a2a2a','#2a2a30');g.add(mesh(new THREE.BoxGeometry(6,8,6.6),W,[-14,7,0]));g.add(mesh(new THREE.BoxGeometry(6.4,.8,7.4),dk,[-14,11.3,0]));g.add(mesh(new THREE.CylinderGeometry(.6,.7,3,10),dk,[-16,12.6,0]));
+  g.add(inst(new THREE.BoxGeometry(4.4,1.8,2),std('#ffffff',{roughness:.7}),36,(o,i)=>{o.position.set(-8+(i%6)*4.6,4+Math.floor(i/18)*1.9,-2.2+Math.floor((i%18)/6)*2.2);return any(['#c0392b','#2f6fa8','#e0b04a','#3a8a5a','#e07a2a','#8a8a92'])}))}
+ else if(kind==='pesca'){hull(9,2.8,1.4,col||'#2f6fa8','#f4f2ec');g.add(mesh(new THREE.BoxGeometry(2.4,1.8,2),W,[-1.6,2.3,0]));g.add(mesh(new THREE.CylinderGeometry(.08,.08,5,6),dk,[1.2,3.8,0]));const bm=mesh(new THREE.CylinderGeometry(.06,.06,4,6),dk,[2.6,4.6,0]);bm.rotation.z=-1;g.add(bm);
+  g.add(mesh(new THREE.ConeGeometry(1.2,2.4,8,1,true),new THREE.MeshBasicMaterial({color:'#e8e2cc',wireframe:true,transparent:true,opacity:.5}),[3.6,2.6,0],false));g.add(mesh(new THREE.BoxGeometry(.8,.6,.8),std('#ff8a2a'),[0,1.7,1]))}
+ else if(kind==='patrulha'){hull(13,3.4,1.6,'#5a6272','#2a3142');g.add(mesh(new THREE.BoxGeometry(4,2,3),std('#6a7282',{metalness:.4}),[-1,2.6,0]));g.add(mesh(new THREE.BoxGeometry(4.1,.4,3.1),glowM('#7fd8ff',1.4),[-1,2.2,0],false));
+  g.add(mesh(new THREE.CylinderGeometry(.08,.08,3,6),dk,[-2,4.8,0]));const rd=mesh(new THREE.BoxGeometry(1.6,.2,.3),dk,[-2,6.3,0]);g.add(rd);g.userData.radar=rd;const tu=group(g,[3.2,1.8,0]);tu.add(mesh(new THREE.CylinderGeometry(.6,.7,.6,10),dk),mesh(new THREE.CylinderGeometry(.12,.12,2,6).rotateZ(PI/2),dk,[1,.2,0]))}
+ else if(kind==='arpao'){hull(22,5,2.4,'#4a5262','#22283a');g.add(mesh(new THREE.BoxGeometry(6,4,4.4),std('#6a7282'),[-5,4.4,0]));g.add(mesh(new THREE.CylinderGeometry(.12,.12,5,6),dk,[-6,8.6,0]));const dish=mesh(new THREE.SphereGeometry(1.2,12,6,0,TAU,0,PI/2),std('#cfd6e2',{side:THREE.DoubleSide}),[-6,10.8,0]);dish.rotation.z=PI/2;g.add(dish);g.userData.radar=dish;
+  const hp=group(g,[8,3,0]);hp.add(mesh(new THREE.CylinderGeometry(.9,1,.8,12),dk),mesh(new THREE.CylinderGeometry(.25,.3,4,8).rotateZ(-PI/2+.3),std('#b9c0cc',{metalness:.7}),[1.6,.8,0]),mesh(new THREE.ConeGeometry(.35,.9,8).rotateZ(-PI/2+.3),std('#e0b04a',{metalness:.6}),[3.6,1.4,0]))}
+ else{hull(11,3,1.4,'#ffffff','#2a3142');g.add(mesh(new THREE.BoxGeometry(5,1.4,2.6),std('#ffffff'),[-.6,2.1,0]));g.add(mesh(new THREE.BoxGeometry(5.1,.6,2.7),std('#1a2a3a',{metalness:.6}),[-.6,2.2,0]))}
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true});return g}
+/* pessoas andando em linha reta (pontes e passarelas) */
+function lineWalkers(par,n,x0,x1,y,lanes){const body=new THREE.InstancedMesh(new THREE.CylinderGeometry(.24,.36,1.25,7),std('#ffffff'),n),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.25,10,8),std('#ffffff'),n);const d=[];
+ for(let i=0;i<n;i++){const dir=rnd()<.6?1:-1;d.push({u:rnd(),z:any(lanes)*dir+rr(-.2,.2),dir,s:rr(.012,.02)});body.setColorAt(i,C(any(CLOTH)));head.setColorAt(i,C(any(SKIN)))}par.add(body,head);const o=new THREE.Object3D();
+ return{update(t,dt){d.forEach((p,i)=>{p.u=(p.u+dt*p.s+1)%1;const x=p.dir>0?lerp(x0,x1,p.u):lerp(x1,x0,p.u);o.position.set(x,y+.62+Math.abs(Math.sin(t*7+i))*.06,p.z);o.rotation.set(0,p.dir>0?0:PI,0);o.updateMatrix();body.setMatrixAt(i,o.matrix);o.position.y+=.86;o.updateMatrix();head.setMatrixAt(i,o.matrix)});body.instanceMatrix.needsUpdate=true;head.instanceMatrix.needsUpdate=true}}}
+EL.def('talassa',{title:'Talassa',parent:'ilha',kana:'タラッサ',sub:'A Cidade d\'Água',desc:'Uma cidade flutuante de anéis fora da muralha, ligada à ilha só pela Ponte-Selo. No centro, a Bolsa de Elisita; em volta, o Anel das Embaixadas, o Anel dos Bairros (um bairro para cada região do mundo), o Anel do Trabalho e os portos de cruzeiros, carga, pesca e da Guarda das Marés. Use "Entrar pela Ponte-Selo" para chegar como um visitante.',lore:'talassa',seed:91,
+build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe3f0',320,1300);w.min=16;w.max=430;w.home={p:[70,200,300],t:[0,0,10]};w.polar=[.15,PI*.46];w.bound=[0,0,170];w.water=[];w.bloom=.5;w.pan=true;
+ const rig=skyRig(w,{R:1300,shadow:150,D:400});const wm=waterMat('#1f7aa6',{opacity:.9});w.water.push(wm);const sea=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),wm);sea.rotation.x=-PI/2;s.add(sea);
+ const P=(a,r,y=0)=>[Math.cos(a)*r,y,Math.sin(a)*r];const TB=Math.atan2(-60,-160);const DIR=V(Math.cos(TB),0,Math.sin(TB)),PERP=V(-DIR.z,0,DIR.x);
+ const deck=std('#e3eaee',{roughness:.6}),deck2=std('#cdd6db',{roughness:.7}),gold=std('#f4b400',{emissive:'#ffb300',emissiveIntensity:.25});const glass=winMat('#c5e6f2','#8fe3ff',1.3,{metalness:.35,roughness:.18});w.win.push(glass);
+ const ringDeck=(r0,r1,h=1.6,m=deck)=>{const g=new THREE.LatheGeometry([V2(r0,0),V2(r1,0),V2(r1,h),V2(r0,h),V2(r0,0)],128);s.add(mesh(g,m,null,false).translateY(-.4));const t=new THREE.Mesh(new THREE.TorusGeometry(r1,.3,6,160),gold);t.rotation.x=PI/2;t.position.y=h-.4;s.add(t)};
+ const DY=1.2;
+ // a ilha ao longe e a muralha, aberta para a ponte
+ {const far=mesh(new THREE.SphereGeometry(150,32,16),std('#5f8f5a',{flatShading:true}),[DIR.x*470-PERP.x*60,-80,DIR.z*470-PERP.z*60],false);far.scale.y=.6;s.add(far);s.add(mesh(new THREE.ConeGeometry(80,100,8),std('#7b8f86',{flatShading:true}),[DIR.x*520+PERP.x*90,20,DIR.z*520+PERP.z*90],false));
+  [-1,1].forEach(k=>{const c=DIR.clone().multiplyScalar(250).add(PERP.clone().multiplyScalar(k*126));const wl=mesh(new THREE.BoxGeometry(240,7,3.4),std('#b9c0cc'),[c.x,3,c.z],false);wl.rotation.y=-Math.atan2(PERP.z,PERP.x);s.add(wl);
+   const tw=mesh(new THREE.CylinderGeometry(2.6,3,14,10),std('#c9cfd8'),[DIR.x*250+PERP.x*k*7,5,DIR.z*250+PERP.z*k*7],false);s.add(tw)})}
+ // Ponte-Selo com o posto de triagem: o caminho passa por dentro
+ {const b=DIR.clone().multiplyScalar(107),a=DIR.clone().multiplyScalar(310);const L=a.distanceTo(b),ang=-Math.atan2(b.z-a.z,b.x-a.x);const br=group(s,[(a.x+b.x)/2,0,(a.z+b.z)/2],ang);
   br.add(mesh(new THREE.BoxGeometry(L,1.2,7),std('#e7e9ee',{roughness:.5}),[0,4,0]));[-3.3,3.3].forEach(z=>br.add(mesh(new THREE.BoxGeometry(L,.9,.25),std('#b9c0cc'),[0,5,z])));
-  for(let k=0;k<12;k++)br.add(mesh(new THREE.CylinderGeometry(.6,.8,5,8),std('#d9dbe0'),[-L/2+8+k*(L-16)/11,1.2,0]));
-  const lm=lampPosts(br,Array.from({length:10},(_,k)=>[-L/2+6+k*(L-12)/9,k%2?3:-3]).map(([x,z])=>[x,z]));lm.userData.k=1;w.win.push(lm);br.children.slice(-20).forEach(c=>c.position.y+=4.6);
-  const st=group(br,[L/2-26,4.6,0]);st.add(mesh(new THREE.BoxGeometry(12,7,11),std('#dfe5ea'),[0,3.5,0]));st.add(mesh(new THREE.BoxGeometry(12.6,.6,11.6),std('#3a4a6a'),[0,7.2,0]));
-  w.scan=[];for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(2.6,.2,8,40),glowM('#7fd8ff',2));r.position.set(-8-k*5,2.8,0);r.rotation.y=PI/2;st.add(r);w.scan.push(r)}
-  pick(w,st,'ponte');hot(w,{id:'ponte',name:'Ponte-Selo',at:anchor(st,0,11,0),cam:[-14,10,20],lore:'ponte-selo'});w.brA=a;w.brB=b;w.br=br;
-  w.visitors=walkers(br,14,i=>({c:[rr(-L/2+10,L/2-10),0],r:rr(1,2),e:.1,a:rnd()*TAU,s:rr(.02,.05),y:4.6}))}
+  for(let k=0;k<16;k++)br.add(mesh(new THREE.CylinderGeometry(.7,.9,5,8),std('#d9dbe0'),[-L/2+8+k*(L-16)/15,1.2,0]));
+  const lm=lampPosts(br,Array.from({length:14},(_,k)=>[-L/2+6+k*(L-12)/13,k%2?3:-3]));lm.userData.k=1;w.win.push(lm);br.children.slice(-28).forEach(c=>c.position.y+=4.6);
+  const sx=L/2-24,st=group(br,[sx,4.6,0]);const wallM=std('#dfe5ea'),roofM=std('#2f3f5f',{metalness:.4});
+  st.add(mesh(new THREE.BoxGeometry(16,.6,18),deck2,[0,-.3,0]));[-1,1].forEach(k=>{st.add(mesh(new THREE.BoxGeometry(14,6,4.2),wallM,[0,3,k*6.6]));st.add(mesh(new THREE.BoxGeometry(14.2,1.4,.3),glass,[0,3.4,k*4.45]))});
+  st.add(mesh(new THREE.BoxGeometry(15,1.2,18),roofM,[0,6.6,0]));st.add(mesh(new THREE.BoxGeometry(15,.3,9),glowM('#cfefff',.9),[0,5.95,0],false));
+  w.scan=[];for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(3,.16,8,40),glowM('#7fd8ff',2));r.position.set(-4+k*4,3,0);r.rotation.y=PI/2;st.add(r);w.scan.push(r)}
+  [[-9,-1.8],[-9,1.8]].forEach(([x,z])=>st.add(mesh(new THREE.BoxGeometry(.4,1.1,1.4),std('#3a4a6a'),[x,.55,z])));
+  pick(w,st,'ponte');hot(w,{id:'ponte',name:'Ponte-Selo · Triagem',at:anchor(st,0,10,0),cam:[-14,8,22],lore:'ponte-selo'});w.brA=a;w.brB=b;
+  w.visitors=lineWalkers(br,40,-L/2+6,L/2,4.6,[-1.8,-.7,.7,1.8])}
  // praça central e a Bolsa de Elisita
- const C0=platform(0,0,20);{const b=group(C0,[0,1.6,0]);b.add(mesh(new THREE.CylinderGeometry(9,10,8,8),glass,[0,4,0]));b.add(mesh(new THREE.ConeGeometry(10,6,8),std('#e8eff2'),[0,11,0]));const cr=mesh(new THREE.OctahedronGeometry(2.6,0),glowM('#ff7ad9',1.8),[0,20,0],false);cr.scale.y=1.8;b.add(cr);w.cr=cr;
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.15,6,60),glowM('#ff7ad9',1.4));ring.position.y=20;ring.rotation.x=PI/2;b.add(ring);w.cring=ring;pick(w,b,'bolsa');hot(w,{id:'bolsa',name:'Bolsa de Elisita',at:anchor(b,0,26,0),cam:[10,8,26],lore:'elisita',hint:'O mercado dos cristais'})}
+ ringDeck(0,21);{const b=group(s,[0,DY,0]);b.add(mesh(new THREE.CylinderGeometry(9,10,8,8),glass,[0,4,0]));b.add(mesh(new THREE.ConeGeometry(10,6,8),std('#e8eff2'),[0,11,0]));const cr=mesh(new THREE.OctahedronGeometry(2.6,0),glowM('#ff7ad9',1.8),[0,20,0],false);cr.scale.y=1.8;b.add(cr);w.cr=cr;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.15,6,60),glowM('#ff7ad9',1.4));ring.position.y=20;ring.rotation.x=PI/2;b.add(ring);w.cring=ring;pick(w,b,'bolsa');hot(w,{id:'bolsa',name:'Bolsa de Elisita',at:anchor(b,0,26,0),cam:[12,10,28],lore:'elisita',hint:'O mercado dos cristais'})}
+ // passarelas radiais (uma segue a ponte até o centro)
+ [0,1,2,3].forEach(k=>{const a=TB+k*PI/2;const m=mesh(new THREE.BoxGeometry(88,.8,5),deck2,[Math.cos(a)*64,DY-.2,Math.sin(a)*64],false);m.rotation.y=-a;s.add(m)});
+ const spokeNear=(a,r,pad)=>[0,1,2,3].some(k=>{let d=Math.abs(((a-(TB+k*PI/2))%TAU+TAU*1.5)%TAU-PI);return d*r<pad});
  // Anel das Embaixadas
- {const R=38;const ring=new THREE.Mesh(new THREE.TorusGeometry(R,3.2,8,120),deck);ring.rotation.x=PI/2;ring.position.y=1;ring.scale.z=.35;s.add(ring);
-  const FL=[['#bc002d','#ffffff'],['#003478','#ffffff'],['#de2910','#ffde00'],['#0055a4','#ef4135'],['#000000','#dd0000'],['#012169','#c8102e'],['#009246','#ce2b37'],['#c60b1e','#ffc400'],['#3c3b6e','#b22234'],['#0038a8','#ce1126'],['#007a3d','#ffffff'],['#d52b1e','#ffffff'],['#ff9933','#138808'],['#006aa7','#fecc00']];
-  FL.forEach((f,k)=>{const a=k/FL.length*TAU,x=Math.cos(a)*R,z=Math.sin(a)*R;const g=group(s,[x,1.6,z]);g.lookAt(0,1.6,0);const h=rr(5,9);g.add(mesh(new THREE.BoxGeometry(4.6,h,4),k%3?glass:std('#efe8d8'),[0,h/2,0]));g.add(mesh(new THREE.CylinderGeometry(.06,.06,4,6),std('#888'),[2.6,h+2,0]));
-   const tx=canvasTex(64,40,(c,W,H)=>{c.fillStyle=f[0];c.fillRect(0,0,W,H);c.fillStyle=f[1];k%2?c.fillRect(0,H/2,W,H/2):c.fillRect(W/3,0,W/3,H)});const fl=mesh(new THREE.PlaneGeometry(1.8,1.1),new THREE.MeshStandardMaterial({map:tx,side:THREE.DoubleSide}),[3.5,h+3.3,0],false);g.add(fl);(w.flags=w.flags||[]).push(fl)});
-  [0,1,2,3].forEach(k=>{const a=k/4*TAU+PI/4;const p=group(s,[Math.cos(a)*29,0,Math.sin(a)*29],-a);p.add(mesh(new THREE.BoxGeometry(18,.8,3),deck,[0,1.4,0]))});
-  pick(w,ring,'emb');hot(w,{id:'emb',name:'Anel das Embaixadas',at:[R*Math.cos(1),9,R*Math.sin(1)],cam:[12,10,24],info:{t:'Anel das Embaixadas',sub:'O mundo inteiro em um círculo',cat:'Lugares',body:'<p>Dezenas de países e corporações mantêm sedes num anel flutuante em volta da praça central. Antigos inimigos que viraram armistícios ficam lado a lado. É aqui que o Generalato de Comércio e Relações negocia vistos, pesquisas conjuntas e a cota de Elisita de cada país.</p><p>Desde o ataque, todas as embaixadas passam por varreduras Faro mensais.</p>',rel:['talassa','defesas','generalatos']}})}
- // Anexo de Pesquisa
- {const A=platform(66,-30,13);for(let k=0;k<3;k++)A.add(mesh(new THREE.SphereGeometry(rr(3.4,5),24,14,0,TAU,0,PI/2),glass,[Math.cos(k*2.1)*5,1.6,Math.sin(k*2.1)*5]));pick(w,A,'anexo');
-  hot(w,{id:'anexo',name:'Anexo de Pesquisa',at:anchor(A,0,10,0),cam:[10,10,22],info:{t:'Anexo de Pesquisa',sub:'Ciência estrangeira sob vigilância',cat:'Tecnologia',body:'<p>Laboratórios para cientistas de fora, que podem estudar amostras de Érebo sem pisar na ilha. Tudo o que entra passa pela Ponte-Selo; tudo o que sai é registrado. É aqui que a "energia anômala" da Elisita é medida pelos melhores equipamentos do mundo, e ninguém consegue explicá-la.</p>',rel:['elisita','restituicao']}})}
- // cais e estaleiros
- {const P=platform(30,52,15);for(let k=0;k<4;k++)P.add(mesh(new THREE.BoxGeometry(2,1,22),deck,[-9+k*6,1.2,18]));
-  const cr=group(P,[10,1.6,8]);cr.add(mesh(new THREE.BoxGeometry(1,18,1),std('#f4b400'),[0,9,0]),mesh(new THREE.BoxGeometry(14,1,1),std('#f4b400'),[-5,18,0]));w.crane=cr;
-  pick(w,P,'cais');hot(w,{id:'cais',name:'Cais e estaleiros',at:anchor(P,0,12,10),cam:[18,12,30],info:{t:'Cais de Talassa',sub:'O porto do mundo',cat:'Lugares',body:'<p>Todo navio que chega a Elysium atraca aqui. Pilotos elisianos sobem a bordo ainda em mar aberto para guiar a travessia pelas águas das criaturas. Cargueiros trazem máquinas e levam Elisita; balsas trazem turistas nas épocas de abertura; iates trazem magnatas e famílias nobres.</p>',rel:['regiao','talassa']}})}
- // mirante da Lua Azul
- {const g=group(s,[-30,0,40]);g.add(mesh(new THREE.CylinderGeometry(1.4,2.4,34,10),std('#e8eff2'),[0,17,0]));const deckR=mesh(new THREE.CylinderGeometry(7,6,2,24),glass,[0,34,0]);g.add(deckR);g.add(mesh(new THREE.CylinderGeometry(3,3,1.6,20),plat,[0,.8,0]));
-  pick(w,g,'mirante');hot(w,{id:'mirante',name:'Mirante da Lua',at:anchor(g,0,40,0),cam:[14,4,24],lore:'festival',acts:[{l:'Ver a Lua Azul daqui',f:()=>setLua(true)}]})}
- // o lado sombrio
- {const g=platform(-46,-26,8,1);const rl=pts(30,()=>{const a=rnd()*TAU,d=rr(1,7);return[Math.cos(a)*d,rr(2.4,4),Math.sin(a)*d,'#ff4a4a']},1.2,{opacity:.9});g.add(rl);for(let k=0;k<5;k++)g.add(mesh(new THREE.BoxGeometry(2.2,2.2,2.2),std('#3a3040'),[rr(-5,5),2.1,rr(-5,5)]));
-  pick(w,g,'sombras');hot(w,{id:'sombras',name:'Mercado das Sombras',at:anchor(g,0,8,0),cam:[-10,8,16],info:{t:'O lado sombrio de Talassa',sub:'Contrabando, giros carregados e espionagem',cat:'Lugares',body:'<p>Nas plataformas de serviço, longe das câmeras do Anel, funciona o mercado que ninguém admite. Elisita desviada, peças de Giro com núcleo de cristal (os <b>giros carregados</b>, proibidos), relíquias de Érebo sem licença e informação vendida a quem pagar.</p><p>A Inteligência sabe que a Liga já comprou aqui. Não sabe o quê.</p>',rel:['giros-regras','ganchos','defesas']}})}
- // pontes entre plataformas
- [[20,0,66,-30],[14,14,30,52],[-14,14,-30,40],[-18,-8,-46,-26]].forEach(([x1,z1,x2,z2])=>{const L=Math.hypot(x2-x1,z2-z1);const b=mesh(new THREE.BoxGeometry(L,.8,3),deck,[(x1+x2)/2,1.4,(z1+z2)/2]);b.rotation.y=-Math.atan2(z2-z1,x2-x1);s.add(b)});
- // navios
- const ship=(col,sc)=>{const g=group(s);g.add(mesh(new THREE.BoxGeometry(12*sc,2.4*sc,3.4*sc),std(col),[0,1*sc,0]));g.add(mesh(new THREE.BoxGeometry(3*sc,3*sc,3*sc),std('#f4f1ea'),[-3.5*sc,3.4*sc,0]));for(let k=0;k<3;k++)g.add(mesh(new THREE.BoxGeometry(2*sc,1.6*sc,2.8*sc),std(any(['#c0392b','#2f6fa8','#e0b04a','#4f6f3f'])),[k*2.4*sc,2.9*sc,0]));return g};
- w.ships=[ship('#3a4a6a',1.4),ship('#8a2f2f',1.1),ship('#2f5a4a',1.2),ship('#ffffff',.6),ship('#ffffff',.5)];w.ships.forEach((sh,k)=>sh.userData={t:k/5,r:90+k*14});
- w.people=walkers(s,40,i=>({c:[0,0],r:rr(8,18),a:rnd()*TAU,s:rr(.05,.1)*(rnd()<.5?-1:1),y:1.6}));
- w.ringPeople=walkers(s,30,i=>({c:[0,0],r:38+rr(-1.4,1.4),a:rnd()*TAU,s:rr(.02,.04)*(rnd()<.5?-1:1),y:1.6}));
- hot(w,{id:'talassa',name:'Talassa',at:[0,34,0],cam:[30,30,60],lore:'talassa',near:260});
- const enter=()=>{const a=w.brA,b=w.brB;const d=b.clone().sub(a).normalize();flyPath([{p:[a.x-d.x*20,9,a.z-d.z*20],t:[a.x+d.x*20,6,a.z+d.z*20],d:1.4},{p:[a.x+d.x*80,8.6,a.z+d.z*80],t:[a.x+d.x*130,7,a.z+d.z*130],d:4,f:()=>showInfo('ponte-selo')},{p:[b.x+4,12,b.z+18],t:[0,10,0],d:3},{p:[20,40,70],t:[0,8,0],d:3,f:()=>showInfo('talassa')}])};
- w.acts=[{l:'Entrar pela Ponte-Selo',icon:'play',cls:'gold',f:enter},{l:'Vista geral',icon:'map',f:goHome},{l:'Voltar à ilha',icon:'up',f:()=>go('ilha')}];
- w.update=(dt,now)=>{w.people.update(now);w.ringPeople.update(now);w.visitors.update(now);w.cr.rotation.y+=dt*.6;w.cring.rotation.z+=dt*.4;w.scan.forEach((r,k)=>r.material.emissiveIntensity=1.5+Math.sin(now*4+k)*.8);w.crane.rotation.y=Math.sin(now*.2)*.8;
-  w.flags.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.25);
-  w.ships.forEach((sh,k)=>{const u=sh.userData;u.t=(u.t+dt*.006)%1;const a=u.t*TAU;sh.position.set(30+Math.cos(a)*u.r,.1,30+Math.sin(a)*u.r*.6);sh.rotation.y=-a-PI/2})};
+ ringDeck(32,44);const NAT=[['JP','Japão'],['KR','Coreia do Sul'],['CN','China'],['IN','Índia'],['SG','Singapura'],['PH','Filipinas'],['ID','Indonésia'],['AU','Austrália'],['NZ','Nova Zelândia'],['US','Estados Unidos'],['CA','Canadá'],['MX','México'],['BR','Brasil'],['CL','Chile'],['FR','França'],['GB','Reino Unido'],['DE','Alemanha'],['IT','Itália'],['ES','Espanha'],['NO','Noruega'],['RU','Rússia'],['AE','Emirados Árabes'],['UA','União Africana']];
+ w.flags=[];NAT.forEach(([c],k)=>{let a=TB+.2+k/NAT.length*TAU;if(spokeNear(a,38,4.5))a+=.15;const g=group(s,P(a,38,DY));g.lookAt(0,DY,0);const h=c==='JP'?11:rr(5,9);
+  g.add(mesh(new THREE.BoxGeometry(5.2,h,4.4),k%3?glass:std('#efe8d8'),[0,h/2,0]));g.add(mesh(new THREE.BoxGeometry(5.6,.5,4.8),std('#3a4a6a'),[0,h+.25,0]));g.add(mesh(new THREE.CylinderGeometry(.06,.06,4,6),std('#888'),[2.9,h+2,1.5]));
+  const fl=mesh(new THREE.PlaneGeometry(2.4,1.6),new THREE.MeshStandardMaterial({map:flagTex(c),side:THREE.DoubleSide}),[2.9+1.2,h+3.2,1.5],false);g.add(fl);w.flags.push(fl)});
+ {const a=TB+1.1;hot(w,{id:'emb',name:'Anel das Embaixadas',at:P(a,38,14),cam:[Math.cos(a)*30,24,Math.sin(a)*30+20],info:{t:'Anel das Embaixadas',sub:'Vinte e três nações em um círculo',cat:'Lugares',body:'<p>Cada nação parceira tem uma sede no anel em volta da praça central, com a bandeira na cobertura. Antigos rivais que assinaram armistícios ficam lado a lado. É aqui que o Generalato de Comércio e Relações negocia vistos, pesquisas conjuntas e a cota de Elisita de cada país.</p><p>Desde o ataque, todas as embaixadas passam por varreduras Faro mensais.</p>',rel:['nacoes','talassa','generalatos']}})}
+ // Anel dos Bairros: um bairro para cada região do mundo
+ ringDeck(56,80);const DIST=[
+  {id:'b-japao',n:'Bairro do Sol Nascente',sub:'Japão',body:'<p>Casas baixas de madeira clara e telhado escuro, jardins de pedra e uma pagode de cinco andares no meio. Mora aqui a maior parte dos funcionários japoneses: diplomatas, militares da defesa externa e as famílias do Delegado.</p>',cols:['#efe4d0','#e2d2b6','#7a5a3e'],roof:'pyr',rc:['#3a3a48','#2f3440'],h:[3,6],lm:'pagode'},
+  {id:'b-lotus',n:'Bairro dos Lótus',sub:'China, Coreia do Sul, Índia e Singapura',body:'<p>Torres de vidro misturadas a casas de telhado verde e vermelho, mercados noturnos de comida de rua e a Torre do Lótus, sede das empresas de tecnologia e farmácia. É o bairro mais movimentado à noite.</p>',cols:['#f0e6d8','#e8d0b0','#d9c4a8'],roof:'gable',rc:['#2f7a5a','#b0302a','#3a5a8a'],h:[4,8],tw:9,lm:'lotus'},
+  {id:'b-pacifico',n:'Bairro das Correntes',sub:'Filipinas, Indonésia, Austrália, Nova Zelândia e Chile',body:'<p>Casas sobre palafitas na borda do anel, telhados de palha, coqueiros em vasos gigantes e decks de mergulho. Os vizinhos do Pacífico trazem tripulações, biólogos marinhos e as melhores festas de barco da Lua Azul.</p>',cols:['#d8b887','#e9d7b0','#c9a878'],roof:'pyr',rc:['#9a7a4a','#a8864f'],h:[2.6,4],palm:1},
+  {id:'b-americas',n:'Bairro das Américas',sub:'Estados Unidos, Canadá, México e Brasil',body:'<p>Prédios de vidro dos investidores e das agências de heróis ao lado de casas coloridas com murais, hortas no telhado e uma quadra onde se joga de tudo. O mercado de domingo junta comida mexicana, brasileira e o café da manhã americano.</p>',cols:['#f2c14e','#5fb0d8','#e86a5a','#7fc97f','#f4f1ea'],roof:'flat',rc:['#5f9c4b','#6faa52'],h:[3,6],tw:10,lm:'praca'},
+  {id:'b-europa',n:'Bairro do Velho Mundo',sub:'França, Reino Unido, Alemanha, Itália, Espanha, Noruega e Rússia',body:'<p>Sobrados de fachadas coloridas e telhados íngremes, uma torre de relógio, cafés, livrarias e o Instituto Elisíos, a casa cultural francesa mais antiga da cidade. Escolas de esgrima europeias mantêm salões de treino aqui.</p>',cols:['#e8c9a0','#c96a5a','#8fb0c9','#f0e0b0','#a9c98a'],roof:'gable',rc:['#6a3a2a','#3a3f4a','#7a4a3a'],h:[5,8],lm:'relogio'},
+  {id:'b-golfo',n:'Bairro das Dunas',sub:'Emirados Árabes e União Africana',body:'<p>Casas brancas e cor de areia com cúpulas, pátios internos com fontes e a Torre-Vela, financiada pelos fundos do Golfo que ajudaram a construir os anéis novos. A União Africana mantém aqui o escritório de bolsas e de energia limpa.</p>',cols:['#f2ead8','#e2cfa8','#f4f1ea'],roof:'dome',rc:['#f4f1ea','#e2c07a'],h:[3,5],lm:'vela'}];
+ const roofGeo={};Object.keys(ROOF).forEach(k=>roofGeo[k]=ROOF[k]());const palms=[];
+ DIST.forEach((D,di)=>{const a0=TB+PI/6+di*PI/3-PI/6,a1=a0+PI/3,ac=(a0+a1)/2;const list=[],towers=[];
+  [60,65.5,71,76.5].forEach((r,ri)=>{const step=6.4/r;for(let a=a0+.05;a<a1-.05;a+=step){if(spokeNear(a,r,6))continue;if(Math.hypot(Math.cos(a)*r-Math.cos(ac)*68,Math.sin(a)*r-Math.sin(ac)*68)<8)continue;
+   const x=Math.cos(a)*r,z=Math.sin(a)*r;if(D.tw&&rnd()<.2&&ri%2){towers.push([x,z,rr(12,D.tw*2.4)]);continue}const h=rr(...D.h),wd=rr(3.2,4.6);list.push({x,z,w:wd,d:rr(3,4),h,ry:-a,c:any(D.cols),rc:any(D.rc),rh:D.roof==='flat'?.5:D.roof==='dome'?wd*.5:rr(1.4,2.2)});if(D.palm&&rnd()<.6)palms.push([x+rr(-2,2),z+rr(-2,2)])}});
+  s.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff',{roughness:.8}),list.length,(o,i)=>{const b=list[i];o.position.set(b.x,DY+b.h/2,b.z);o.rotation.y=b.ry;o.scale.set(b.w,b.h,b.d);return b.c}));
+  s.add(inst(roofGeo[D.roof],std('#ffffff',{roughness:.7,flatShading:D.roof!=='dome'}),list.length,(o,i)=>{const b=list[i];o.position.set(b.x,DY+b.h+b.rh/2,b.z);o.rotation.y=b.ry;o.scale.set(b.w*(D.roof==='dome'?.8:1.1),b.rh,b.d*(D.roof==='dome'?.8:1.1));return b.rc}));
+  if(towers.length)s.add(inst(new THREE.BoxGeometry(1,1,1),glass,towers.length,(o,i)=>{const[x,z,h]=towers[i];o.position.set(x,DY+h/2,z);o.rotation.y=-Math.atan2(z,x);o.scale.set(4.4,h,4.4)},true));
+  const lc=P(ac,68,DY),L=group(s,lc);L.lookAt(0,DY,0);
+  if(D.lm==='pagode'){for(let k=0;k<5;k++){const sz=4.6-k*.65;L.add(mesh(new THREE.BoxGeometry(sz*.7,2,sz*.7),std('#b0302a'),[0,1+k*2.6,0]));L.add(mesh(new THREE.ConeGeometry(sz*.85,1.1,4).rotateY(PI/4),std('#2f3440',{flatShading:true}),[0,2.5+k*2.6,0]))}L.add(mesh(new THREE.CylinderGeometry(.08,.08,3,6),gold,[0,15.6,0]))}
+  if(D.lm==='lotus'){L.add(mesh(new THREE.CylinderGeometry(2.6,3.4,30,12),glass,[0,15,0]));for(let k=0;k<8;k++){const p=mesh(new THREE.SphereGeometry(2.4,12,8,0,PI*.5,0,PI/2),glowM('#ff8ac9',1.1),[0,30,0],false);p.rotation.set(-.5,k*TAU/8,0);L.add(p)}}
+  if(D.lm==='praca'){L.add(mesh(new THREE.BoxGeometry(14,.3,9),std('#3f8a5a'),[0,.15,0]));L.add(mesh(new THREE.BoxGeometry(12,.05,7),std('#e9e4d8'),[0,.32,0]));L.add(mesh(new THREE.BoxGeometry(11.6,.06,6.6),std('#3f8a5a'),[0,.36,0]))}
+  if(D.lm==='relogio'){L.add(mesh(new THREE.BoxGeometry(3.4,18,3.4),std('#c9b08a'),[0,9,0]));L.add(mesh(new THREE.ConeGeometry(2.8,5,4).rotateY(PI/4),std('#3f5a4a'),[0,20.5,0]));L.add(mesh(new THREE.CircleGeometry(1.1,24),std('#f4f1ea',{emissive:'#ffe7a8',emissiveIntensity:.3}),[0,15,1.75],false))}
+  if(D.lm==='vela'){const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(7,10,0,34);sh.lineTo(-1.2,34);sh.lineTo(-1.2,0);L.add(mesh(new THREE.ExtrudeGeometry(sh,{depth:3,bevelEnabled:false}).translate(0,0,-1.5),glass,[0,0,0]))}
+  pick(w,L,D.id);hot(w,{id:D.id,name:D.n,at:anchor(L,0,D.lm==='lotus'||D.lm==='vela'?36:22,0),cam:[Math.cos(ac)*34,26,Math.sin(ac)*34],near:360,info:{t:D.n,sub:D.sub,cat:'Talassa',body:D.body,rel:['nacoes','talassa']}})});
+ if(palms.length){s.add(inst(new THREE.CylinderGeometry(.15,.22,6,6),std('#8a6a48'),palms.length,(o,i)=>{o.position.set(palms[i][0],DY+3,palms[i][1]);o.rotation.z=rr(-.15,.15)}));s.add(inst(new THREE.ConeGeometry(2.2,1.2,7),std('#3f8f45',{flatShading:true}),palms.length,(o,i)=>{o.position.set(palms[i][0],DY+6.2,palms[i][1])}))}
+ // Anel do Trabalho: escritórios, escola, hospital, mercado e o Anexo
+ ringDeck(90,110);const SP={anexo:TB+.55,escola:TB+1.5,hospital:TB+2.35,mercado:TB+3.3,mirante:TB+5.6};const busy=Object.values(SP);
+ const off=[];for(let a=TB;a<TB+TAU;a+=.085){if(spokeNear(a,100,7)||busy.some(b=>Math.abs(((a-b)%TAU+TAU*1.5)%TAU-PI)<.13))continue;[95,104].forEach(r=>{if(rnd()<.8)off.push([Math.cos(a)*r,Math.sin(a)*r,rr(4,11),-a])})}
+ s.add(inst(new THREE.BoxGeometry(1,1,1),glass,off.length,(o,i)=>{const[x,z,h,ry]=off[i];o.position.set(x,DY+h/2,z);o.rotation.y=ry;o.scale.set(rr(5,7),h,rr(4,6))}));
+ s.add(inst(new THREE.BoxGeometry(1,1,1),std('#5f9c4b',{roughness:1}),off.length,(o,i)=>{const[x,z,h,ry]=off[i];o.position.set(x,DY+h+.3,z);o.rotation.y=ry;o.scale.set(4.6,.6,3.6)}));
+ {const A=group(s,P(SP.anexo,100,DY));for(let k=0;k<3;k++)A.add(mesh(new THREE.SphereGeometry(rr(3.4,5),24,14,0,TAU,0,PI/2),glass,[Math.cos(k*2.1)*5,0,Math.sin(k*2.1)*5]));pick(w,A,'anexo');
+  hot(w,{id:'anexo',name:'Anexo de Pesquisa',at:anchor(A,0,10,0),cam:[14,14,24],near:360,info:{t:'Anexo de Pesquisa',sub:'Ciência estrangeira sob vigilância',cat:'Tecnologia',body:'<p>Laboratórios para cientistas de fora, que estudam amostras de Érebo sem pisar na ilha. Tudo o que entra passa pela Ponte-Selo; tudo o que sai é registrado e revisado pela Torre de Pesquisa. É aqui que a "energia anômala" da Elisita é medida pelos melhores equipamentos do mundo, e ninguém consegue explicá-la.</p>',rel:['torre','elisita','nacoes']}})}
+ {const E=group(s,P(SP.escola,100,DY));E.lookAt(0,DY,0);const ew=std('#f1e9ec');E.add(mesh(new THREE.BoxGeometry(16,6,5),ew,[0,3,-4]),mesh(new THREE.BoxGeometry(5,6,9),ew,[-6,3,2]),mesh(new THREE.BoxGeometry(5,6,9),ew,[6,3,2]));E.add(mesh(new THREE.BoxGeometry(16.6,.5,5.6),std('#3a5a8a'),[0,6.2,-4]));
+  E.add(mesh(new THREE.BoxGeometry(7,.1,6),std('#c96a4a'),[0,.06,3]));const ec=std('#ffffff');E.add(mesh(new THREE.BoxGeometry(6,.06,.12),ec,[0,.14,3]));pick(w,E,'escola');
+  hot(w,{id:'escola',name:'Escola Internacional',at:anchor(E,0,10,0),cam:[Math.cos(SP.escola)*30,18,Math.sin(SP.escola)*30],near:360,info:{t:'Escola Internacional de Talassa',sub:'Para os filhos de quem mora fora da muralha',cat:'Talassa',body:'<p>Uma escola em três línguas (japonês, inglês e francês) para os filhos de diplomatas e trabalhadores estrangeiros. Os alunos têm aulas sobre a ilha com Ouvintes convidados e podem fazer o exame da Academia Amaranto como "passantes".</p>',rel:['academia','nacoes']}})}
+ {const H=group(s,P(SP.hospital,100,DY));H.lookAt(0,DY,0);H.add(mesh(new THREE.BoxGeometry(14,10,8),std('#f4f6f8'),[0,5,-2]),mesh(new THREE.BoxGeometry(8,6,6),std('#e9eef2'),[0,3,4]));H.add(mesh(new THREE.BoxGeometry(14.4,.6,8.4),std('#5f9c4b'),[0,10.3,-2]));
+  const leaf=new THREE.Mesh(new THREE.CircleGeometry(1.6,5),glowM('#5fe0b0',1.6));leaf.position.set(0,8,2.05);H.add(leaf);H.add(mesh(new THREE.CylinderGeometry(3,3,.2,24),std('#e0b04a'),[0,10.8,-2]));pick(w,H,'hospital');
+  hot(w,{id:'hospital',name:'Hospital das Marés',at:anchor(H,0,14,0),cam:[Math.cos(SP.hospital)*30,18,Math.sin(SP.hospital)*30],near:360,info:{t:'Hospital das Marés',sub:'O hospital de Talassa',cat:'Talassa',body:'<p>Atende moradores, turistas e tripulações. Tem heliponto, uma ala de quarentena para quem chega do mar aberto e médicos treinados na Ala Médica da Torre de Pesquisa. Feridos graves de Érebo nunca vêm para cá: ficam na ilha.</p>',rel:['lab-med','talassa']}})}
+ {const M=group(s,P(SP.mercado,100,DY));M.lookAt(0,DY,0);for(let k=0;k<12;k++){const x=(k%4-1.5)*4,z=(Math.floor(k/4)-1)*4.4;M.add(mesh(new THREE.BoxGeometry(3,2,2.6),std('#c9b08a'),[x,1,z]));const aw=mesh(new THREE.BoxGeometry(3.6,.2,3.2),std(any(['#e86a5a','#f2c14e','#5fb0d8','#7fc97f','#ff8ac9'])),[x,2.4,z]);aw.rotation.x=.18;M.add(aw)}pick(w,M,'mercado');
+  hot(w,{id:'mercado',name:'Mercado do Porto',at:anchor(M,0,8,0),cam:[Math.cos(SP.mercado)*28,16,Math.sin(SP.mercado)*28],near:360,info:{t:'Mercado do Porto',sub:'Comida, peixe e lembranças',cat:'Talassa',body:'<p>Barracas de toalhas coloridas onde se vende o peixe do leilão da manhã, comida de todos os bairros, artesanato elisiano licenciado e peças de Giro para turistas. Toda mercadoria passa pela fiscalização da Bolsa: nada de Elisita, relíquias ou peças com cristal.</p>',rel:['portos','giros']}})}
+ {const g=group(s,P(SP.mirante,100,DY));g.add(mesh(new THREE.CylinderGeometry(1.4,2.4,34,10),std('#e8eff2'),[0,17,0]));g.add(mesh(new THREE.CylinderGeometry(7,6,2,24),glass,[0,34,0]));g.add(mesh(new THREE.CylinderGeometry(3,3,1.6,20),deck,[0,.8,0]));
+  pick(w,g,'mirante');hot(w,{id:'mirante',name:'Mirante da Lua',at:anchor(g,0,40,0),cam:[14,4,24],near:360,lore:'festival',acts:[{l:'Ver a Lua Azul daqui',f:()=>setLua(true)}]})}
+ {const a=TB+4.4;hot(w,{id:'trabalho',name:'Anel do Trabalho',at:P(a,100,22),cam:[Math.cos(a)*40,40,Math.sin(a)*40+30],info:{t:'Anel do Trabalho',sub:'Onde Talassa ganha a vida',cat:'Talassa',body:'<p>O anel externo é feito de escritórios com jardim na cobertura: bancos que operam a Bolsa, seguradoras marítimas, agências de turismo, empresas de tecnologia e as sedes das agências de heróis estrangeiras (que só atuam dentro de Talassa). Também ficam aqui a Escola Internacional, o Hospital das Marés, o Mercado do Porto e o Anexo de Pesquisa.</p>',rel:['talassa','nacoes','portos']}})}
+ // portos
+ const pier=(a,len,wd,mat=deck2)=>{const g=group(s,P(a,108,0),-a);g.add(mesh(new THREE.BoxGeometry(len,1.2,wd),mat,[len/2,DY-.4,0]));for(let k=0;k<len/8;k++)[-1,1].forEach(sd=>g.add(mesh(new THREE.CylinderGeometry(.45,.5,3,8),std('#8a8f98'),[4+k*8,-.6,sd*(wd/2-.6)])));return g};
+ const dock=(par,kind,x,z,ry=0,col)=>{const sh=shipModel(kind,col);sh.position.set(x,0,z);sh.rotation.y=ry;par.add(sh);return sh};
+ const A_CRZ=TB+PI+.55,A_CRG=TB+PI+1.25,A_PES=TB+PI+2.05,A_GRD=TB+PI-.75;
+ {const g=pier(A_CRZ,46,9);const tm=group(g,[14,DY,0]);tm.add(mesh(new THREE.BoxGeometry(20,6,7.6),glass,[0,3,0]));const wave=mesh(new THREE.CylinderGeometry(6,6,22,24,1,false,0,PI).rotateZ(PI/2),std('#f4f6f8',{side:THREE.DoubleSide}),[0,6,0]);wave.scale.set(1,.5,1);tm.add(wave);
+  dock(g,'cruzeiro',26,-11,PI);pick(w,g,'cruzeiros');hot(w,{id:'cruzeiros',name:'Terminal de Cruzeiros',at:anchor(g,20,24,-6),cam:[30,30,50],near:420,info:{t:'Terminal de Cruzeiros',sub:'A porta dos turistas',cat:'Talassa',body:'<p>Nas épocas de abertura, navios de cruzeiro param fora da zona das criaturas e pilotos elisianos sobem a bordo para a travessia final. Os turistas passam pela triagem do terminal e ficam em Talassa; só quem tem visto de Convidado sobe a ponte com escolta.</p>',rel:['portos','ponte-selo']}})}
+ {const g=pier(A_CRG,52,26);g.add(inst(new THREE.BoxGeometry(5,2.2,2.4),std('#ffffff',{roughness:.7}),60,(o,i)=>{o.position.set(10+(i%5)*6,DY+1.3+Math.floor(i/30)*2.3,-8+Math.floor((i%30)/5)*2.7);return any(['#c0392b','#2f6fa8','#e0b04a','#3a8a5a','#e07a2a','#8a8a92'])}));
+  w.cranes=[];for(let k=0;k<3;k++){const c=group(g,[12+k*14,DY,13]);const y=std('#f4b400');[-3,3].forEach(x=>{c.add(mesh(new THREE.BoxGeometry(.8,18,.8),y,[x,9,-2]),mesh(new THREE.BoxGeometry(.8,18,.8),y,[x,9,2]))});c.add(mesh(new THREE.BoxGeometry(7,1,1),y,[0,18,0]).rotateY(PI/2));const boom=group(c,[0,18,0]);boom.add(mesh(new THREE.BoxGeometry(1,1,26),y,[0,0,-6]));const hk=mesh(new THREE.BoxGeometry(1.4,.6,1.4),std('#2a3142'),[0,-6,-10]);boom.add(hk);w.cranes.push({hk,ph:k*2})}
+  dock(g,'carga',28,22,0,'#7a2a2a');pick(w,g,'carga');hot(w,{id:'carga',name:'Porto de Carga',at:anchor(g,26,24,0),cam:[30,34,50],near:420,info:{t:'Porto de Carga',sub:'O que entra e o que sai',cat:'Talassa',body:'<p>Guindastes e pilhas de contêineres. Entram máquinas, remédios, tecidos e alimentos que a ilha não produz; sai Elisita, em cofres lacrados pela Bolsa, e madeira de manejo. Cada contêiner é aberto e escaneado antes de subir a ponte.</p>',rel:['portos','elisita']}})}
+ {const g=pier(A_PES,30,7);for(let k=0;k<4;k++)g.add(mesh(new THREE.BoxGeometry(3,1,14),deck2,[8+k*7,DY-.4,k%2?10:-10]));const mk=group(g,[4,DY,0]);mk.add(mesh(new THREE.BoxGeometry(10,3,5),std('#c9b08a'),[0,1.5,0]));mk.add(mesh(new THREE.BoxGeometry(11,.4,6.4),std('#2f6fa8'),[0,3.2,0]).rotateX(.08));
+  [[11,-11,PI/2],[18,11,-PI/2],[25,-11,PI/2],[32,11,-PI/2]].forEach(([x,z,r],k)=>dock(g,'pesca',x+3,z,r,any(['#2f6fa8','#c0392b','#e0b04a','#3a8a5a'])));pick(w,g,'pesca');
+  hot(w,{id:'pesca',name:'Cais dos Pescadores',at:anchor(g,16,14,0),cam:[24,24,40],near:420,info:{t:'Cais dos Pescadores',sub:'O leilão do amanhecer',cat:'Talassa',body:'<p>Só tripulações elisianas pescam fora da Muralha, porque só elas sabem ler as águas das criaturas. Os barcos saem antes do sol e voltam para o leilão do amanhecer, que abastece a ilha e os restaurantes dos bairros. Cada barco leva um emissor sonoro e uma rede que se solta sozinha se algo grande puxar.</p>',rel:['portos','regiao']}})}
+ {const g=pier(A_GRD,44,12,std('#8a929e'));g.add(mesh(new THREE.BoxGeometry(14,8,10),std('#6a7282'),[10,DY+4,0]),mesh(new THREE.BoxGeometry(14.4,.6,10.4),std('#3a4252'),[10,DY+8.3,0]));const rt=group(g,[22,DY,0]);rt.add(mesh(new THREE.CylinderGeometry(1,1.6,16,8),std('#9aa2b2'),[0,8,0]));const dish=group(rt,[0,16.6,0]);dish.add(mesh(new THREE.BoxGeometry(6,.4,1),std('#cfd6e2'),[0,0,0]));w.radar=dish;
+  w.docked=[dock(g,'patrulha',14,-10,0),dock(g,'patrulha',30,-10,0),dock(g,'arpao',26,12,PI)];pick(w,g,'guarda');
+  hot(w,{id:'guarda',name:'Base da Guarda das Marés',at:anchor(g,16,20,0),cam:[30,30,46],near:420,info:{t:'Guarda das Marés',sub:'A frota que protege Talassa',cat:'Talassa',body:'<p>A base da frota do Generalato das Marés. Lanchas de patrulha rodam a cidade dia e noite; os navios-arpão levam redes sônicas e arpões com cabo para afastar criaturas grandes sem matá-las. Uma linha de boias de sonar cerca Talassa e avisa quando algo se aproxima, criatura ou invasor.</p><p>Depois do ataque da Liga, a Guarda ganhou drones aéreos e um radar ligado à Rede Âncora.</p>',rel:['portos','defesas']}})}
+ // boias de sonar
+ {const n=40,bu=[];for(let k=0;k<n;k++)bu.push(k/n*TAU);s.add(inst(new THREE.CylinderGeometry(.6,.9,1.6,8),std('#e05a3a'),n,(o,i)=>{o.position.set(Math.cos(bu[i])*190,.5,Math.sin(bu[i])*190)}));w.buoy=pts(n,i=>[Math.cos(bu[i])*190,1.8,Math.sin(bu[i])*190,'#ff5a4a'],2.2,{opacity:.9});s.add(w.buoy)}
+ // navios em movimento
+ w.moving=[];const mv=(kind,f,col)=>{const sh=shipModel(kind,col);s.add(sh);w.moving.push({sh,f});return sh};
+ mv('cruzeiro',(t)=>{const a=t*.012;return[Math.cos(a)*330,Math.sin(a)*250,a]});
+ mv('carga',(t)=>{const a=-t*.01+2;return[Math.cos(a)*280,Math.sin(a)*300,a+PI]},'#2f5a7a');mv('carga',(t)=>{const a=t*.008+4;return[Math.cos(a)*360,Math.sin(a)*330,a]},'#3a5a3a');
+ for(let k=0;k<6;k++){const a0=A_PES+rr(-.3,.3),ph=k*1.3;mv('pesca',(t)=>{const u=(Math.sin(t*.05+ph)*.5+.5);const r=130+u*120;return[Math.cos(a0+Math.sin(ph)*.2)*r,Math.sin(a0+Math.sin(ph)*.2)*r,(Math.cos(t*.05+ph)>0?a0:a0+PI)-PI/2]},any(['#2f6fa8','#c0392b','#e0b04a','#3a8a5a']))}
+ for(let k=0;k<4;k++){const ph=k*TAU/4;mv('patrulha',(t)=>{const a=t*.05+ph;return[Math.cos(a)*158,Math.sin(a)*158,a]})}
+ mv('arpao',(t)=>{const a=-t*.025;return[Math.cos(a)*215,Math.sin(a)*215,a+PI]});mv('iate',(t)=>{const a=t*.03+1;return[Math.cos(a)*135,Math.sin(a)*120,a]});
+ // pessoas
+ w.people=walkers(s,40,i=>({c:[0,0],r:rr(10,19),a:rnd()*TAU,s:rr(.05,.1)*(rnd()<.5?-1:1),y:DY}));
+ w.ringPeople=walkers(s,90,i=>{const R=any([[38,3],[68,9],[100,6]]);return{c:[0,0],r:R[0]+rr(-R[1],R[1]),a:rnd()*TAU,s:rr(.008,.025)*(rnd()<.5?-1:1),y:DY}});
+ hot(w,{id:'talassa',name:'Talassa',at:[0,40,0],cam:[40,60,90],lore:'talassa',near:520});
+ const enter=()=>{const a=w.brA,b=w.brB,d=b.clone().sub(a).normalize();const g=b.clone().sub(d.clone().multiplyScalar(24));
+  flyPath([{p:[a.x-d.x*20,12,a.z-d.z*20],t:[a.x+d.x*30,7,a.z+d.z*30],d:1.4},{p:[g.x-d.x*40,8.2,g.z-d.z*40],t:[g.x,7.6,g.z],d:4,f:()=>showInfo('ponte-selo')},{p:[g.x+d.x*10,7.6,g.z+d.z*10],t:[g.x+d.x*40,6,g.z+d.z*40],d:2.6},{p:[b.x*.55,16,b.z*.55+12],t:[0,8,0],d:2.6},{p:[40,60,110],t:[0,4,0],d:3,f:()=>showInfo('talassa')}])};
+
+ w.acts=[{l:'Entrar pela Ponte-Selo',icon:'play',cls:'gold',f:enter},{l:'Passeio pelos anéis',icon:'play',f:()=>{const ids=['emb',...DIST.map(D=>D.id),'trabalho','cruzeiros','carga','pesca','guarda'];let i=0;const nx=()=>{if(i>=ids.length||cur!==w)return;selectHot(ids[i++]);w.tourT=setTimeout(nx,4200)};clearTimeout(w.tourT);nx()}},{l:'Vista geral',icon:'map',f:()=>{clearTimeout(w.tourT);goHome()}},{l:'Voltar à ilha',icon:'up',f:()=>go('ilha')}];
+ w.leave=()=>clearTimeout(w.tourT);
+ w.update=(dt,now)=>{w.people.update(now);w.ringPeople.update(now);w.visitors.update(now,dt);w.cr.rotation.y+=dt*.6;w.cring.rotation.z+=dt*.4;w.scan.forEach((r,k)=>r.material.emissiveIntensity=1.5+Math.sin(now*4+k)*.8);
+  w.flags.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.25);w.radar.rotation.y+=dt*1.4;w.buoy.material.opacity=.4+.5*(Math.sin(now*3)>.6?1:0);
+  w.cranes.forEach(c=>{c.hk.position.y=-6+Math.sin(now*.5+c.ph)*4});
+  w.moving.forEach(m=>{const[x,z,a]=m.f(now);m.sh.position.set(x,Math.sin(now*1.2+x)*.15,z);m.sh.rotation.y=-a-PI/2;if(m.sh.userData.radar)m.sh.userData.radar.rotation.y=now*2});
+  w.docked.forEach(d=>{if(d.userData.radar)d.userData.radar.rotation.y=now*2})};
 }});
 
 /* ================= O POÇO CENTRAL ================= */
@@ -297,31 +399,117 @@ build(w){const s=w.scene;const sky=d.sky;s.background=C(sky[0]);s.fog=new THREE.
   w.fallT.offset.y-=dt*1.2;w.motes.rotation.y+=dt*.02;w.ll.intensity=1.4+Math.sin(now*.7)*.4;if(w.beacons)w.beacons.forEach((b,k)=>{b.rotation.y+=dt;b.position.y=7.6+Math.sin(now*1.5+k)*.3});if(w.flames)w.flames.forEach((f,k)=>f.scale.set(1+.15*Math.sin(now*9+k),1+.35*Math.sin(now*13+k*2),1));if(w.float)w.float.forEach((r,k)=>r.position.y+=Math.sin(now*.8+k)*.015);if(w.core){w.core.rotation.y+=dt*.2;w.core.material.emissiveIntensity=2.2+.6*Math.sin(now*1.4)}};
 }})});
 
-/* ================= ELISITA E MICÉLIO ================= */
-EL.def('elisita',{title:'Torre de Pesquisa',parent:'arcadia',kana:'エリサイト',sub:'Elisita e o Micélio',desc:'O laboratório onde a Elisita é estudada e de onde o Micélio, o mundo digital da ilha, é mantido. O cristal rosa no centro, os cofres-Raiz, as Hifas e o Bosque flutuando acima.',lore:'micelio',seed:121,
-build(w){const s=w.scene;s.background=C('#0a0714');s.fog=new THREE.FogExp2('#0a0714',.009);w.min=10;w.max=170;w.home={p:[10,40,82],t:[0,9,0]};w.bloom=1.05;
- s.add(new THREE.HemisphereLight(0x9a7aff,0x301010,.5));const lava=new THREE.PointLight(0xff6a2a,1.5,90);lava.position.set(0,-2,0);s.add(lava);const cl=new THREE.PointLight(0xff8fe0,2.2,70);cl.position.set(0,8,0);s.add(cl);
- s.add(mesh(new THREE.CircleGeometry(80,64).rotateX(-PI/2),std('#1a1418'),null,false));
- s.add(inst(new THREE.CylinderGeometry(1,1,1,6),std('#2a2226',{flatShading:true}),160,o=>{const a=rnd()*TAU,d=rr(30,60),h=rr(.5,7)*(d/60);o.position.set(Math.cos(a)*d,h/2,Math.sin(a)*d);o.scale.set(rr(1.4,2.4),h,rr(1.4,2.4))}));
- const crys=group(s);const cm=new THREE.MeshStandardMaterial({color:'#ffe9ff',emissive:'#b13dff',emissiveIntensity:1.1,roughness:.08,metalness:.1,transparent:true,opacity:.92,flatShading:true});
- for(let k=0;k<13;k++){const c=mesh(new THREE.OctahedronGeometry(1,0),cm,[rr(-3,3),0,rr(-3,3)]);const h=k?rr(3,7):11;c.scale.set(rr(1,1.6),h,rr(1,1.6));c.position.y=h*.7;c.rotation.set(k?rr(-.5,.5):0,rnd()*PI,k?rr(-.5,.5):0);crys.add(c)}
- pick(w,crys,'elisita');hot(w,{id:'elisita',name:'Elisita',at:anchor(crys,0,18,0),cam:[14,12,26],lore:'elisita'});
- const nodes=[0,1,2,3].map(k=>{const a=k/4*TAU+.4;return V(Math.cos(a)*24,3,Math.sin(a)*24)});const vaults=group(s);
- nodes.forEach(n=>{const v=group(vaults,[n.x,n.y,n.z]);v.add(mesh(new THREE.BoxGeometry(5,5,5),std('#20263a',{metalness:.55,roughness:.3})));v.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.05,5.05,5.05)),new THREE.LineBasicMaterial({color:'#7fd8ff'})));const c=mesh(new THREE.OctahedronGeometry(1,0),cm);c.scale.set(1,2,1);v.add(c)});
- pick(w,vaults,'raizes');hot(w,{id:'raizes',name:'Raízes',at:[nodes[0].x,9,nodes[0].z],cam:[nodes[0].x*.5,10,nodes[0].z*.5+10],lore:'micelio'});
- const bos=group(s,[0,24,0]);const wm=new THREE.MeshBasicMaterial({color:'#7fd8ff',wireframe:true,transparent:true,opacity:.55});for(let k=0;k<40;k++){const a=rnd()*TAU,d=Math.sqrt(rnd())*12,h=rr(2,5);const c=new THREE.Mesh(new THREE.ConeGeometry(h*.35,h,6),wm);c.position.set(Math.cos(a)*d,h/2,Math.sin(a)*d);bos.add(c)}const ring=new THREE.Mesh(new THREE.TorusGeometry(13,.12,6,96),glowM('#7fd8ff',2));ring.rotation.x=PI/2;bos.add(ring);
- pick(w,bos,'bosque');hot(w,{id:'bosque',name:'O Bosque',at:anchor(bos,0,8,0),cam:[0,30,34],info:{t:'O Bosque',sub:'O espaço imersivo do Micélio',cat:'Tecnologia',body:'<p>O mundo digital da ilha se chama <b>Micélio</b>, inspirado nas redes de fungos que ligam florestas inteiras. O Bosque é a parte imersiva, acessada por visores, lentes ou implantes neurais.</p><p>Gancho: alguns usuários veem no Bosque coisas que ninguém programou.</p>',rel:['micelio','enxertos']}});
+/* ================= TORRE DE PESQUISA ================= */
+/* placa de neon que sempre olha para a câmera */
+function neonSign(t,col,w=13){const tx=canvasTex(512,112,(g,W,H)=>{g.fillStyle='rgba(8,10,24,.82)';g.fillRect(0,0,W,H);g.strokeStyle=col;g.lineWidth=4;g.strokeRect(5,5,W-10,H-10);g.fillStyle=col;g.font='700 40px Figtree, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=12;g.fillText(t.toUpperCase(),W/2,H/2+2)});
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,toneMapped:false}));sp.scale.set(w,w*112/512,1);return sp}
+const LABS=[
+ ['lab-bio','Bioteca de Érebo','#5fe0b0'],['lab-flora','Estufa da Restituição','#8fe36b'],['lab-arsenal','Arsenal','#ff7a52'],['lab-eng','Oficina de Engenharia','#ffd36b'],
+ ['lab-med','Ala Médica','#7fd8ff'],['lab-estratos','Sala dos Estratos','#c9a7ff'],['lab-mares','Tanque das Marés','#3fb0ff'],['lab-ceu','Observatório','#a9b8ff']];
+EL.def('elisita',{title:'Torre de Pesquisa',parent:'arcadia',kana:'けんきゅうとう',sub:'O centro de ciência da ilha',desc:'O centro de ciência de Elysium. No meio, o cristal de Elisita e, acima dele, o Bosque do Micélio; em volta, oito laboratórios: Bioteca, Estufa, Arsenal, Engenharia, Ala Médica, Estratos, Marés e Observatório. Use "Passeio pelos laboratórios" para conhecer todos.',lore:'torre',seed:121,
+build(w){const s=w.scene;s.background=C('#080a14');s.fog=new THREE.FogExp2('#080a14',.0055);w.min=8;w.max=150;w.home={p:[0,66,98],t:[0,4,0]};w.bloom=.85;w.polar=[.12,PI*.47];w.water=[];
+ s.add(new THREE.HemisphereLight(0xc8d4ff,0x1a1020,.8));const key=new THREE.DirectionalLight(0xffffff,.6);key.position.set(30,80,40);s.add(key);
+ const cl=new THREE.PointLight(0xff8fe0,2.4,60);cl.position.set(0,8,0);s.add(cl);
+ // piso, anéis e a parede da torre
+ const ft=canvasTex(512,512,(g,W,H)=>{g.fillStyle='#151a2a';g.fillRect(0,0,W,H);g.strokeStyle='rgba(120,170,255,.16)';g.lineWidth=2;for(let i=0;i<=W;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(W,i);g.stroke()}});ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(8,8);
+ const floor=mesh(new THREE.CircleGeometry(60,96).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:ft,roughness:.55,metalness:.35}),null,false);floor.receiveShadow=true;s.add(floor);
+ [11,31.5,53.5].forEach(r=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.22,128).rotateX(-PI/2),glowM('#3fb8ff',1.1));m.position.y=.04;s.add(m)});
+ const wt=canvasTex(1024,256,(g,W,H)=>{g.fillStyle='#161b2e';g.fillRect(0,0,W,H);for(let x=0;x<W;x+=64){g.fillStyle='rgba(127,216,255,.3)';g.fillRect(x+30,0,3,H)}for(let y=40;y<H;y+=72){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,y,W,4)}});wt.wrapS=THREE.RepeatWrapping;wt.repeat.x=6;
+ const wall=new THREE.Mesh(new THREE.CylinderGeometry(58,58,64,96,1,true),new THREE.MeshStandardMaterial({map:wt,side:THREE.BackSide,roughness:.7,emissive:'#0b1430',emissiveIntensity:.7}));wall.position.y=32;s.add(wall);
+ // núcleo de Elisita
+ const core=group(s);core.add(mesh(new THREE.CylinderGeometry(8,9,1.2,48),std('#2a3048',{metalness:.6,roughness:.3}),[0,.6,0]));
+ const rail=new THREE.Mesh(new THREE.TorusGeometry(9.4,.14,6,80),glowM('#ff7ad9',1.6));rail.rotation.x=PI/2;rail.position.y=2.2;core.add(rail);core.add(inst(new THREE.CylinderGeometry(.1,.1,2,6),std('#8a90a8',{metalness:.6}),24,(o,i)=>{const a=i/24*TAU;o.position.set(Math.cos(a)*9.4,1.2,Math.sin(a)*9.4)}));
+ const crys=group(core,[0,1.2,0]);const cm=new THREE.MeshStandardMaterial({color:'#ffe9ff',emissive:'#b13dff',emissiveIntensity:1.1,roughness:.08,metalness:.1,transparent:true,opacity:.92,flatShading:true});
+ for(let k=0;k<13;k++){const c=mesh(new THREE.OctahedronGeometry(1,0),cm,[rr(-2.6,2.6),0,rr(-2.6,2.6)]);const h=k?rr(2.6,6):10;c.scale.set(rr(.9,1.4),h,rr(.9,1.4));c.position.y=h*.7;c.rotation.set(k?rr(-.5,.5):0,rnd()*PI,k?rr(-.5,.5):0);crys.add(c)}
+ pick(w,crys,'elisita');hot(w,{id:'elisita',name:'Núcleo de Elisita',at:anchor(crys,0,16,0),cam:[14,4,24],lore:'elisita'});
+ // Micélio: Raízes (cofres), Hifas, Bosque e Esporos
+ const nodes=[0,1,2,3].map(k=>{const a=k/4*TAU+.4;return V(Math.cos(a)*16,2.2,Math.sin(a)*16)});const vaults=group(s);
+ nodes.forEach(n=>{const v=group(vaults,[n.x,n.y,n.z]);v.add(mesh(new THREE.BoxGeometry(3.6,3.6,3.6),std('#20263a',{metalness:.55,roughness:.3})));v.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.65,3.65,3.65)),new THREE.LineBasicMaterial({color:'#7fd8ff'})));const c=mesh(new THREE.OctahedronGeometry(.8,0),cm);c.scale.set(1,1.8,1);v.add(c)});
+ pick(w,vaults,'raizes');hot(w,{id:'raizes',name:'Micélio: as Raízes',at:[nodes[0].x,6,nodes[0].z],cam:[nodes[0].x*.6,8,nodes[0].z*.6+12],lore:'micelio'});
+ const bos=group(s,[0,30,0]);const wm=new THREE.MeshBasicMaterial({color:'#7fd8ff',wireframe:true,transparent:true,opacity:.5});for(let k=0;k<44;k++){const a=rnd()*TAU,d=Math.sqrt(rnd())*12,h=rr(2,5);const c=new THREE.Mesh(new THREE.ConeGeometry(h*.35,h,6),wm);c.position.set(Math.cos(a)*d,h/2,Math.sin(a)*d);bos.add(c)}
+ const bring=new THREE.Mesh(new THREE.TorusGeometry(13,.12,6,96),glowM('#7fd8ff',2));bring.rotation.x=PI/2;bos.add(bring);bos.add(mesh(new THREE.CircleGeometry(13,64).rotateX(-PI/2),addM('#2fb8ff',.08,{side:THREE.DoubleSide}),null,false));
+ pick(w,bos,'bosque');hot(w,{id:'bosque',name:'O Bosque do Micélio',at:anchor(bos,0,8,0),cam:[0,22,34],info:{t:'O Bosque',sub:'O espaço imersivo do Micélio',cat:'Tecnologia',body:'<p>O mundo digital da ilha se chama <b>Micélio</b>, inspirado nas redes de fungos que ligam florestas inteiras. O Bosque é a parte imersiva, acessada por visores, lentes ou implantes neurais. Na torre, ele aparece como uma floresta de luz girando sobre o cristal.</p><p>Gancho: alguns usuários veem no Bosque coisas que ninguém programou.</p>',rel:['micelio','torre']}});
  w.curves=[];const hm=glowM('#2fb8ff',.75);const lines=group(s);
- const addC=(a,b,lift)=>{const m=a.clone().add(b).multiplyScalar(.5);m.y+=lift;const c=new THREE.QuadraticBezierCurve3(a,m,b);w.curves.push(c);lines.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.12,6,false),hm))};
- nodes.forEach((n,i)=>{addC(V(0,1,0),n,4);addC(n,nodes[(i+1)%4],6);addC(n,V(0,24,0),2)});
- pick(w,lines,'hifas');hot(w,{id:'hifas',name:'Hifas',at:[nodes[1].x*.5,8,nodes[1].z*.5],cam:[nodes[1].x*.4,14,nodes[1].z*.4+14],lore:'micelio'});
- w.pulses=[];const pg=new THREE.SphereGeometry(.35,12,8),pmM=glowM('#ffffff',3);for(let k=0;k<30;k++){const sp=new THREE.Mesh(pg,pmM);sp.userData={c:k%w.curves.length,t:rnd(),sp:rr(.15,.35)};s.add(sp);w.pulses.push(sp)}
- w.spores=[];const spg=group(s);for(let k=0;k<7;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(.8,.12,8,24),glowM('#ffd36b',2));r.userData.a=k/7*TAU;spg.add(r);w.spores.push(r)}
- pick(w,spg,'esporos');hot(w,{id:'esporos',name:'Esporos',at:[nodes[2].x,12,nodes[2].z],cam:[nodes[2].x*.4,12,nodes[2].z*.4+8],lore:'micelio'});
- {const g=group(s,[-30,0,-4]);g.add(mesh(new THREE.CylinderGeometry(1.6,1.6,.4,20),std('#c9cfd8'),[0,.2,0]));const arm=mesh(new THREE.BoxGeometry(.5,4,.5),std('#9aa2b2',{metalness:.5}),[0,2.2,0]);g.add(arm);g.add(mesh(new THREE.SphereGeometry(.6,12,8),std('#c8a670',{metalness:.5}),[0,4.4,0]));g.add(mesh(new THREE.BoxGeometry(.3,2.6,.3),glowM('#ff7ad9',1.4),[.6,3,0],false));
-  pick(w,g,'enx');hot(w,{id:'enx',name:'Enxertos e a Fusão',at:anchor(g,0,7,0),cam:[6,6,12],lore:'enxertos'})}
- w.boost=0;w.acts=[{l:'Enviar pulso pelo Micélio',icon:'play',f:()=>{w.boost=1}},{l:'Vista geral',icon:'map',f:goHome},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
- w.update=(dt,now)=>{cm.emissiveIntensity=.9+.35*Math.sin(now*1.3)+w.boost*1.5;cl.intensity=2+w.boost*3;w.boost=Math.max(0,w.boost-dt*.5);bos.rotation.y+=dt*.08;
+ const addC=(a,b,lift)=>{const m=a.clone().add(b).multiplyScalar(.5);m.y+=lift;const c=new THREE.QuadraticBezierCurve3(a,m,b);w.curves.push(c);lines.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.1,6,false),hm))};
+ nodes.forEach((n,i)=>{addC(V(0,1.5,0),n,3);addC(n,nodes[(i+1)%4],5);addC(n,V(0,30,0),2)});
+ w.pulses=[];const pg=new THREE.SphereGeometry(.3,12,8),pmM=glowM('#ffffff',3);for(let k=0;k<30;k++){const sp=new THREE.Mesh(pg,pmM);sp.userData={c:k%w.curves.length,t:rnd(),sp:rr(.15,.35)};s.add(sp);w.pulses.push(sp)}
+ w.spores=[];const spg=group(s);for(let k=0;k<7;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(.6,.1,8,24),glowM('#ffd36b',2));r.userData.a=k/7*TAU;spg.add(r);w.spores.push(r)}
+ // os oito laboratórios
+ const dk=std('#2a2f42',{metalness:.65,roughness:.35}),met=std('#a3acc0',{metalness:.85,roughness:.25}),glass=new THREE.MeshStandardMaterial({color:'#c8f4ff',transparent:true,opacity:.16,roughness:.05,metalness:.2,depthWrite:false,side:THREE.DoubleSide});
+ w.tanks=[];w.bub=[];w.plants=[];w.drones=[];w.sonar=[];w.anim=[];
+ const B=[
+ // 0 · Bioteca de Érebo: tanques com criaturas
+ (g)=>{[['Medusa-Celeste','#9fd8ff',-7],['Sapo-Sino','#7fbf5a',0],['Raia-de-Vento','#c9a7ff',7]].forEach(([n,c,x],k)=>{const t=group(g,[x,0,-2]);t.add(mesh(new THREE.CylinderGeometry(2.7,2.9,.8,24),dk,[0,.4,0]),mesh(new THREE.CylinderGeometry(2.7,2.7,.6,24),dk,[0,8.5,0]));
+   t.add(mesh(new THREE.CylinderGeometry(2.45,2.45,7.4,24,1,true),glass,[0,4.5,0],false));t.add(mesh(new THREE.CylinderGeometry(2.35,2.35,7.2,24),addM('#2fe0c0',.13),[0,4.5,0],false));
+   const cr=fauna(n,c);cr.g.scale.setScalar(.55);cr.g.position.y=3.8;t.add(cr.g);w.tanks.push({cr,ph:k*2.1});
+   const b=pts(36,()=>[rr(-1.8,1.8),rr(1,8),rr(-1.8,1.8),'#dffcff'],.45,{opacity:.75});t.add(b);w.bub.push(b)});
+  g.add(mesh(new THREE.BoxGeometry(16,1,2),dk,[0,.9,5]));g.add(inst(new THREE.CylinderGeometry(.22,.22,.9,8),std('#ffffff',{transparent:true,opacity:.85,emissive:'#224',emissiveIntensity:.4}),14,(o,i)=>{o.position.set(-7+i*1.07,1.85,5);return any(['#5fe0b0','#ffd36b','#ff7ad9','#7fd8ff'])},false))},
+ // 1 · Estufa da Restituição: plantas que rebrotam
+ (g)=>{g.add(mesh(new THREE.SphereGeometry(9.5,32,16,0,TAU,0,PI/2),new THREE.MeshStandardMaterial({color:'#d8ffe0',transparent:true,opacity:.12,roughness:.05,side:THREE.DoubleSide,depthWrite:false}),[0,0,-1],false));
+  const rb=new THREE.Mesh(new THREE.SphereGeometry(9.55,14,6,0,TAU,0,PI/2),new THREE.MeshBasicMaterial({color:'#8fe36b',wireframe:true,transparent:true,opacity:.3}));rb.position.z=-1;g.add(rb);
+  for(let k=0;k<9;k++){const x=(k%3-1)*4.4,z=-1+(Math.floor(k/3)-1)*4.2;g.add(mesh(new THREE.CylinderGeometry(1.1,.85,1.2,12),std('#8a5a3a'),[x,.6,z]));const p=group(g,[x,1.2,z]);
+   for(let j=0;j<5;j++){const l=mesh(new THREE.ConeGeometry(.45,2.6,5),std(any(['#4fae4f','#6fcf5a','#3f8f45']),{flatShading:true}),[Math.cos(j*1.3)*.4,1.3,Math.sin(j*1.3)*.4]);l.rotation.set(Math.cos(j*1.3)*.35,0,Math.sin(j*1.3)*.35);p.add(l)}
+   p.add(mesh(new THREE.SphereGeometry(.35,8,6),glowM(any(['#ff7ad9','#ffd36b','#9fe6ff']),1.4),[0,2.7,0],false));w.plants.push({p,ph:k*.37})}},
+ // 2 · Arsenal: armaduras, exoarmadura, lâminas e o banco de impacto
+ (g)=>{const sc=std('#5fae8a',{metalness:.5,roughness:.4,flatShading:true});
+  [[-9,met],[-6,sc]].forEach(([x,m])=>{const a=group(g,[x,0,-4]);a.add(mesh(new THREE.CylinderGeometry(.9,.9,.3,16),dk,[0,.15,0]),mesh(new THREE.CylinderGeometry(.12,.12,1.4,6),dk,[0,.9,0]),mesh(new THREE.CylinderGeometry(.8,.55,1.9,8),m,[0,2.5,0]),mesh(new THREE.SphereGeometry(.44,12,8),m,[0,3.85,0]),mesh(new THREE.BoxGeometry(.7,.12,.3),glowM('#7fd8ff',1.6),[0,3.88,.32],false));
+   [-1,1].forEach(sx=>{a.add(mesh(new THREE.SphereGeometry(.45,10,8),m,[sx*.9,3.2,0]),mesh(new THREE.CylinderGeometry(.2,.17,1.6,8),m,[sx*1,2.3,0]))})});
+  {const e=group(g,[1.5,0,-3.5]);e.scale.setScalar(1.7);const fr=std('#3a4058',{metalness:.7,roughness:.3}),pl=std('#c9cfdb',{metalness:.6,roughness:.35});
+   [-1,1].forEach(sx=>{e.add(mesh(new THREE.BoxGeometry(.5,1.6,.6),fr,[sx*.45,.8,0]),mesh(new THREE.BoxGeometry(.6,.25,.9),fr,[sx*.45,.12,.15]),mesh(new THREE.BoxGeometry(.45,1.5,.5),pl,[sx*1.15,2.4,0]),mesh(new THREE.BoxGeometry(.5,.5,.6),fr,[sx*1.15,1.5,.1]))});
+   e.add(mesh(new THREE.BoxGeometry(1.7,1.5,1),pl,[0,2.4,0]),mesh(new THREE.BoxGeometry(1.2,.6,.8),fr,[0,1.5,0]),mesh(new THREE.BoxGeometry(.8,.6,.7),pl,[0,3.45,0]));
+   const ec=mesh(new THREE.OctahedronGeometry(.32,0),glowM('#ff7ad9',2.2),[0,2.5,.55],false);e.add(ec);w.exo=ec}
+  {const r=group(g,[-2,0,-7.5]);r.add(mesh(new THREE.BoxGeometry(5.4,3.8,.3),dk,[0,2.4,0]));for(let k=0;k<6;k++){r.add(mesh(new THREE.BoxGeometry(.12,2.6,.04),met,[-2.1+k*.84,2.8,.25]),mesh(new THREE.TorusGeometry(.22,.05,6,12),std('#c8a670',{metalness:.6}),[-2.1+k*.84,1.45,.25]))}}
+  {const t=group(g,[8,0,1]);t.add(mesh(new THREE.BoxGeometry(6,.4,3),dk,[0,.2,0]));t.add(mesh(new THREE.BoxGeometry(.5,3.2,2.6),std('#6a5a48',{flatShading:true}),[2.2,2,0]));const ram=mesh(new THREE.CylinderGeometry(.45,.45,3,12).rotateZ(PI/2),met,[-1,2,0]);t.add(ram);
+   t.add(mesh(new THREE.BoxGeometry(.4,2.6,.4),dk,[-2.7,1.3,0]));const sp=pts(30,()=>[1.8,2+rr(-.9,.9),rr(-.9,.9),'#ffd36b'],.9,{opacity:0});t.add(sp);w.ram={ram,sp}}},
+ // 3 · Oficina de Engenharia: braço robótico, drones e baterias
+ (g)=>{const arm=group(g,[-4,0,-2]);arm.add(mesh(new THREE.CylinderGeometry(1.2,1.4,.8,16),dk,[0,.4,0]));const j1=group(arm,[0,.8,0]);j1.add(mesh(new THREE.BoxGeometry(.7,3.4,.7),std('#ffb84a',{metalness:.4,roughness:.4}),[0,1.7,0]));
+  const j2=group(j1,[0,3.4,0]);j2.add(mesh(new THREE.SphereGeometry(.5,12,8),dk));j2.add(mesh(new THREE.BoxGeometry(.55,2.8,.55),std('#ffb84a',{metalness:.4,roughness:.4}),[0,1.4,0]));const tip=mesh(new THREE.ConeGeometry(.35,.7,8),met,[0,3,0]);j2.add(tip);w.arm={j1,j2};
+  for(let k=0;k<6;k++){g.add(mesh(new THREE.CylinderGeometry(.6,.6,2.4,16),dk,[4+(k%3)*1.5,1.2,-5+Math.floor(k/3)*1.6]));g.add(mesh(new THREE.CylinderGeometry(.62,.62,.25,16),glowM('#ff7ad9',1.6),[4+(k%3)*1.5,1.6,-5+Math.floor(k/3)*1.6],false))}
+  g.add(mesh(new THREE.BoxGeometry(18,.6,1.6),dk,[0,.8,4.5]));
+  for(let k=0;k<4;k++){const d=group(g);d.add(mesh(new THREE.BoxGeometry(.9,.25,.9),std('#e9eef6',{metalness:.4})));[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>d.add(mesh(new THREE.TorusGeometry(.32,.05,4,14),dk,[a*.6,.1,b*.6]).rotateX(PI/2)));d.add(mesh(new THREE.SphereGeometry(.1,6,4),glowM('#7fff9a',2),[0,-.1,.45],false));w.drones.push({d,ph:k*1.6})}},
+ // 4 · Ala Médica: maca, holograma do corpo e prótese
+ (g)=>{g.add(mesh(new THREE.BoxGeometry(2.4,1,5.4),std('#e8eef4'),[-4,.9,0]),mesh(new THREE.BoxGeometry(2,.3,5),std('#bfe6ff'),[-4,1.55,0]));const pat=mesh(new THREE.CylinderGeometry(.42,.42,3.6,10),std('#6a8aa8'),[-4,2,.2]);pat.rotation.x=PI/2;g.add(pat);g.add(mesh(new THREE.SphereGeometry(.38,12,8),std('#e0b896'),[-4,2.05,-2]));
+  const lamp=new THREE.Mesh(new THREE.TorusGeometry(1.8,.18,8,32),glowM('#e9f6ff',1.4));lamp.rotation.x=PI/2;lamp.position.set(-4,6,0);g.add(lamp);
+  const holo=group(g,[4,0,-1]);holo.add(mesh(new THREE.CylinderGeometry(1.6,1.8,.5,24),dk,[0,.25,0]));const hw=new THREE.MeshBasicMaterial({color:'#7fd8ff',wireframe:true,transparent:true,opacity:.55});const hb=group(holo,[0,.6,0]);
+  hb.add(new THREE.Mesh(new THREE.CylinderGeometry(.55,.4,2.2,10),hw).translateY(2.6),new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),hw).translateY(4.1),new THREE.Mesh(new THREE.CylinderGeometry(.18,.15,2.1,6),hw).translateX(.85).translateY(2.6),new THREE.Mesh(new THREE.CylinderGeometry(.18,.15,2.1,6),hw).translateX(-.85).translateY(2.6),new THREE.Mesh(new THREE.CylinderGeometry(.2,.16,2.2,6),hw).translateX(.3).translateY(.6),new THREE.Mesh(new THREE.CylinderGeometry(.2,.16,2.2,6),hw).translateX(-.3).translateY(.6));
+  hb.add(mesh(new THREE.BoxGeometry(.5,.6,.2),glowM('#ff7ad9',2),[.85,2.4,0],false));w.holo=hb;
+  const pr=group(g,[8.5,0,2]);pr.add(mesh(new THREE.CylinderGeometry(1,1,.4,20),std('#c9cfd8'),[0,.2,0]),mesh(new THREE.BoxGeometry(.5,3.6,.5),std('#9aa2b2',{metalness:.5}),[0,2.2,0]),mesh(new THREE.SphereGeometry(.6,12,8),std('#c8a670',{metalness:.5}),[0,4.2,0]),mesh(new THREE.BoxGeometry(.3,2.6,.3),glowM('#ff7ad9',1.4),[.55,2.8,0],false))},
+ // 5 · Sala dos Estratos: colunas de rocha das sete camadas
+ (g)=>{EL.LAYERS.forEach((L,i)=>{const x=-9+i*3,c=group(g,[x,0,-3]);c.add(mesh(new THREE.CylinderGeometry(1.1,1.1,.4,16),glowM(L.sky[1],1.4),[0,.2,0],false));
+   const cs=[L.side,L.sky[1],L.sky[0],L.side];cs.forEach((col,j)=>c.add(mesh(new THREE.CylinderGeometry(.8,.8,1.5,14),std(col,{roughness:.9,flatShading:true}),[0,1.15+j*1.5,0])));
+   const lab=neonSign('Camada '+L.n,L.sky[1],3.4);lab.position.set(0,7.6,0);c.add(lab)});
+  const tb=group(g,[0,0,4]);tb.add(mesh(new THREE.CylinderGeometry(3,3.2,1,32),dk,[0,.5,0]));const hs=group(tb,[0,1.4,0]);EL.LAYERS.forEach((L,i)=>{const r=new THREE.Mesh(new THREE.TorusGeometry(2.6-i*.3,.08,6,48),glowM(L.sky[1],1.6));r.rotation.x=PI/2;r.position.y=3.6-i*.5;hs.add(r)});w.strata=hs},
+ // 6 · Tanque das Marés: ondas, sonar e uma criatura marinha
+ (g)=>{g.add(mesh(new THREE.CylinderGeometry(8,8.4,1.4,48,1,true),std('#2a3a52',{metalness:.5,side:THREE.DoubleSide}),[0,.7,-1]));g.add(mesh(new THREE.TorusGeometry(8,.3,8,64),std('#3a4a68',{metalness:.6}),[0,1.4,-1]).rotateX(PI/2));
+  const wm2=waterMat('#1f8ac0',{opacity:.85});w.water.push(wm2);const wa=new THREE.Mesh(new THREE.CircleGeometry(7.9,48),wm2);wa.rotation.x=-PI/2;wa.position.set(0,1.1,-1);g.add(wa);
+  const fish=fauna('Dentes-de-Abismo','#3a6a8a');fish.g.scale.setScalar(.45);g.add(fish.g);w.fish={f:fish,g};
+  for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.RingGeometry(.9,1.1,48),addM('#7fd8ff',.6,{side:THREE.DoubleSide}));r.rotation.x=-PI/2;r.position.set(0,1.2,-1);g.add(r);w.sonar.push(r)}},
+ // 7 · Observatório: cúpula, telescópio e a Lua Azul em holograma
+ (g)=>{const d=group(g,[0,0,-2]);d.add(mesh(new THREE.CylinderGeometry(6,6.2,4,32),std('#cfd6e2',{metalness:.3,roughness:.4}),[0,2,0]));const dome=group(d,[0,4,0]);dome.add(mesh(new THREE.SphereGeometry(6,32,16,.35,TAU-.7,0,PI/2),std('#e8ecf2',{metalness:.4,roughness:.3,side:THREE.DoubleSide})));
+  const tel=mesh(new THREE.CylinderGeometry(.7,.9,7,16),std('#3a4058',{metalness:.7}),[0,2.6,1.4]);tel.rotation.x=-.75;dome.add(tel);w.dome=dome;
+  const moon=mesh(new THREE.SphereGeometry(1.6,24,16),glowM('#7fb8ff',1.6),[6,9,3],false);g.add(moon);const mr=new THREE.Mesh(new THREE.TorusGeometry(2.4,.06,6,48),glowM('#bfe0ff',1.4));mr.position.copy(moon.position);mr.rotation.x=1.2;g.add(mr);w.moon=mr;
+  const vane=group(g,[-7,0,2]);vane.add(mesh(new THREE.CylinderGeometry(.1,.12,6,6),met,[0,3,0]));const cup=group(vane,[0,6,0]);for(let k=0;k<3;k++){const p=group(cup);p.rotation.y=k*TAU/3;p.add(mesh(new THREE.SphereGeometry(.3,8,6,0,TAU,0,PI/2),met,[.9,0,0]).rotateZ(PI/2))}w.vane=cup}];
+ w.labs=[];LABS.forEach(([id,name,col],k)=>{const a=PI/2+k*TAU/8;const P=[Math.cos(a)*43,0,-Math.sin(a)*43];const g=group(s,P);g.lookAt(0,0,0);
+  const fl=new THREE.Mesh(new THREE.RingGeometry(32.5,53.4,24,1,a-PI/8+.012,PI/4-.024).rotateX(-PI/2),std(C(col).multiplyScalar(.18).getStyle(),{emissive:col,emissiveIntensity:.06,roughness:.6,metalness:.3}));fl.position.y=.03;s.add(fl);
+  const div=a-PI/8;const pane=mesh(new THREE.BoxGeometry(20,5,.15),glass,[Math.cos(div)*43,2.5,-Math.sin(div)*43],false);pane.rotation.y=div;s.add(pane);s.add(mesh(new THREE.BoxGeometry(20,.18,.3),glowM('#7fd8ff',1.2),[Math.cos(div)*43,5,-Math.sin(div)*43],false).rotateY(div));
+  const lt=new THREE.PointLight(col,.9,26,2);lt.position.set(0,9,2);g.add(lt);
+  const gi=group(g);gi.scale.setScalar(1.3);B[k](gi);const sg=neonSign(name,col,16);sg.position.set(0,14.5,-6);g.add(sg);pick(w,g,id);
+  hot(w,{id,name,at:anchor(g,0,9,0),cam:[-Math.cos(a)*17,11,Math.sin(a)*17],lore:id});w.labs.push({id,a})});
+ // pesquisadores
+ w.people=walkers(s,34,i=>({c:[0,0],r:rr(22,29),a:rnd()*TAU,s:rr(.03,.07)*(rnd()<.5?-1:1)}));
+ const tour=()=>{const st=w.labs.map(L=>{const P=V(Math.cos(L.a)*43,8,-Math.sin(L.a)*43);return{p:[P.x-Math.cos(L.a)*17,19,P.z+Math.sin(L.a)*17],t:[P.x,5,P.z],d:2.2,wait:2600,f:()=>showInfo(L.id)}});
+  flyPath([{p:[0,40,52],t:[0,10,0],d:2,wait:1800,f:()=>showInfo('torre')},...st,{p:[0,28,32],t:[0,22,0],d:2.4,f:()=>showInfo('micelio')}])};
+ w.boost=0;w.acts=[{l:'Passeio pelos laboratórios',icon:'play',cls:'gold',f:tour},{l:'Pulso no Micélio',icon:'play',f:()=>{w.boost=1}},{l:'Vista geral',icon:'map',f:goHome},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
+ w.update=(dt,now)=>{w.people.update(now);cm.emissiveIntensity=.9+.35*Math.sin(now*1.3)+w.boost*1.5;cl.intensity=2.2+w.boost*3;w.boost=Math.max(0,w.boost-dt*.5);bos.rotation.y+=dt*.08;rail.material.emissiveIntensity=1.3+Math.sin(now*2)*.4;
   w.pulses.forEach(sp=>{const u=sp.userData;u.t+=dt*u.sp*(1+w.boost*4);if(u.t>1){u.t=0;u.c=Math.floor(Math.random()*w.curves.length)}sp.position.copy(w.curves[u.c].getPointAt(u.t))});
-  w.spores.forEach((r,k)=>{const a=r.userData.a+now*.6;r.position.set(nodes[2].x+Math.cos(a)*4.5,5+Math.sin(now+k)*1.5,nodes[2].z+Math.sin(a)*4.5);r.rotation.x=now+k;r.rotation.y=now*.7})};
+  w.spores.forEach((r,k)=>{const a=r.userData.a+now*.6;r.position.set(nodes[2].x+Math.cos(a)*3.4,4+Math.sin(now+k),nodes[2].z+Math.sin(a)*3.4);r.rotation.x=now+k;r.rotation.y=now*.7});
+  w.tanks.forEach(t=>{t.cr.anim(now+t.ph,1);t.cr.g.position.y=3.8+Math.sin(now*.8+t.ph)*.6;t.cr.g.rotation.y=now*.3+t.ph});
+  w.bub.forEach(b=>{const p=b.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*1.6;if(y>8)y=1;p.setY(i,y)}p.needsUpdate=true});
+  w.plants.forEach(q=>{const u=(now*.1+q.ph)%1;q.p.scale.set(.5+u*.6,.15+u*1.05,.5+u*.6)});
+  {const c=(now*.7)%1,hit=c>.82;w.ram.ram.position.x=-1+sstep(.55,.82,c)*1.6-sstep(.86,1,c)*1.6;w.ram.sp.material.opacity=hit?(1-(c-.82)/.18):0;w.ram.sp.scale.setScalar(1+(c-.82)*4);w.exo.material.emissiveIntensity=1.8+Math.sin(now*3)*.6;w.exo.rotation.y+=dt*2}
+  w.arm.j1.rotation.y=Math.sin(now*.6)*1.2;w.arm.j2.rotation.z=-.6+Math.sin(now*.9)*.5;
+  w.drones.forEach((d,k)=>{const a=now*.5+d.ph;d.d.position.set(Math.cos(a)*6,6+Math.sin(now*1.3+k),-1+Math.sin(a)*3.5);d.d.rotation.y=-a});
+  w.holo.rotation.y+=dt*.6;w.strata.rotation.y+=dt*.4;w.dome.rotation.y+=dt*.12;w.moon.rotation.z+=dt*.5;w.vane.rotation.y+=dt*3;
+  {const f=w.fish,a=now*.35;f.f.g.position.set(Math.cos(a)*4.6,.55,-1+Math.sin(a)*4.6);f.f.g.rotation.y=-a;f.f.anim(now,1)}
+  w.sonar.forEach((r,k)=>{const u=(now*.35+k/3)%1;r.scale.setScalar(1+u*6.5);r.material.opacity=(1-u)*.6})};
 }});

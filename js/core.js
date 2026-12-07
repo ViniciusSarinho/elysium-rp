@@ -156,7 +156,7 @@ function flyPath(steps,i=0){if(i>=steps.length)return;const s=steps[i];flyTo(V(.
 function selectHot(id){const h=cur.hots.find(x=>x.id===id);if(!h)return;
  if(h.kind==='exit'){if(h.f)h.f();else go(h.to,h.opt||{});return}
  selId=id;const wp=new THREE.Vector3();h.anc.getWorldPosition(wp);if(!h.nofly)flyTo(wp.clone().add(h.cam),wp);
- if(h.f)h.f();if(h.lore||h.info)showInfo(h.info||h.lore);lblEls.forEach((el,i)=>el.classList.toggle('act',cur.hots[i].id===id))}
+ if(h.f)h.f();if(h.lore||h.info){const src=h.info||h.lore;if(h.acts){const b=infoOf(src);if(b)showInfo(Object.assign({},b,{acts:(b.acts||[]).concat(h.acts)}))}else showInfo(src)}lblEls.forEach((el,i)=>el.classList.toggle('act',cur.hots[i].id===id))}
 function goHome(){selId=null;lblEls.forEach(el=>el.classList.remove('act'));flyTo(homeP(),V(...cur.home.t))}
 
 function crumbsOf(id){const a=[];let d=EL.scenes[id];while(d){a.unshift(d);d=EL.scenes[d.parent]}return a}

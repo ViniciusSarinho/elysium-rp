@@ -30,12 +30,12 @@ O `firebase.json` já aponta a pasta raiz como site público e ignora os arquivo
 | --- | --- |
 | `index.html` | Interface: barra do topo, placa do lugar, relógio, painéis, Códex, mapa, mangá |
 | `css/atlas.css` | Identidade visual "laca e latão", texturas de papel e fibra, mangá, responsivo |
-| `js/lore.js` | Todo o texto da lore: lugares, história, escolas de espada, regras |
+| `js/lore.js` | Todo o texto da lore: lugares, história, escolas de espada, regras, nações parceiras e as conversas à mesa |
 | `js/core.js` | Motor: cena 3D, câmera, texturas procedurais, rótulos, navegação |
-| `js/world.js` | Pacífico, ilha e muralha |
-| `js/places.js` | Nova Arcádia, Conclave, Academia Amaranto, vilas, santuário |
+| `js/world.js` | Pacífico, ilha, muralha, vilas do anel médio, Poço Norte e Poço dos Mortos |
+| `js/places.js` | Nova Arcádia e seus bairros, Conclave, Academia Amaranto, Vila da Raiz, Casa da família Fuujin e o Templo do Ciclo (com os ritos animados do Primeiro Sopro e do Chamado) |
 | `js/fauna.js` | Criaturas de Érebo em 3D, pranchas em estilo mangá e avisos |
-| `js/deep.js` | Ilhotas, Talassa, Poço Central, Érebo e as sete camadas |
+| `js/deep.js` | Ilhotas, Talassa (anéis das nações, portos e navios), Poço Central, Érebo, as sete camadas e a Torre de Pesquisa com seus oito laboratórios |
 | `js/culture.js` | Salão das Lâminas da Academia (mangá dos estilos) e Arena dos Giros (jogável) |
 | `js/codex.js` | Códex com busca, texto integral e mapa de lugares |
 | `js/main.js` | Inicialização, atalhos e botões globais |

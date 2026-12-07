@@ -112,18 +112,24 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  const towM=winMat('#c9cfd8','#7fd8ff',1.4);w.win.push(towM);
  s.add(inst(new THREE.CylinderGeometry(1.5,1.9,1,10),wallM,tw.length,(o,i)=>{const p=WALL[(tw[i]+N)%N];o.position.set(p[0],4,p[1]);o.scale.set(1,8,1)}));
  s.add(inst(new THREE.CylinderGeometry(1.1,1.1,1,10),towM,tw.length,(o,i)=>{const p=WALL[(tw[i]+N)%N];o.position.set(p[0],8.6,p[1])},false));
+ // lugares que precisam de chão limpo e plano
+ const ringH=(x,z,R)=>{let lo=1e9,hi=-1e9;for(let k=0;k<16;k++){const a=k/16*TAU;for(const q of[R*.45,R]){const h=islandH(x+Math.cos(a)*q,z+Math.sin(a)*q);lo=Math.min(lo,h);hi=Math.max(hi,h)}}return[lo,hi]};
+ const flatSpot=(x0,z0,R,S=10,avoid=[])=>{let best=[x0,z0],bv=1e9;for(let dx=-S;dx<=S;dx+=2)for(let dz=-S;dz<=S;dz+=2){const x=x0+dx,z=z0+dz;if(landSdf(x,z)>-R-4||avoid.some(([a,b,r])=>Math.hypot(x-a,z-b)<r))continue;const[lo,hi]=ringH(x,z,R);const v=hi-lo+Math.hypot(dx,dz)*.04;if(v<bv){bv=v;best=[x,z]}}return best};
+ const VIL=[[-28,54],[4,74],[32,50],[-62,34]].map(v=>flatSpot(v[0],v[1],6,6,[[...VILA,24],[...CAP,30]]));const vAvoid=VIL.map(v=>[...v,18]);
+ const PN=flatSpot(14,-36,7,10),PS=flatSpot(-12,84,6,8,vAvoid),PM=flatSpot(-62,56,5,8,vAvoid);
+ const keep=[[CAP[0]-12,CAP[1]+8,8],[...PN,13],[...PS,10],[...PM,10],...VIL.map(v=>[...v,15])];const clearOf=(x,z)=>!keep.some(([a,b,r])=>Math.hypot(x-a,z-b)<r);
  // praias da Lua Azul e flores
  const coast=[];for(let x=-200;x<200;x+=1.6)for(let z=-200;z<200;z+=1.6){const d=landSdf(x,z);if(d>-1.4&&d<.4)coast.push([x+rr(-.6,.6),z+rr(-.6,.6)])}
  const beach=pts(coast.length,i=>[coast[i][0],.7,coast[i][1],rnd()<.7?'#5fe6ff':'#c9f6ff'],2.4,{opacity:0});s.add(beach);
- const flw=[];for(let i=0;i<2200;i++){const x=rr(-110,110),z=rr(-120,100);if(landSdf(x,z)<-4&&islandH(x,z)<20)flw.push([x,islandH(x,z)+.8,z])}
+ const flw=[];for(let i=0;i<2200;i++){const x=rr(-110,110),z=rr(-120,100);if(landSdf(x,z)<-4&&islandH(x,z)<20&&clearOf(x,z))flw.push([x,islandH(x,z)+.8,z])}
  const flowers=pts(flw.length,i=>[...flw[i],any(['#9fe6ff','#ffffff','#7fd8ff','#c6a8ff'])],1.6,{opacity:0});s.add(flowers);
  const ff=pts(600,()=>{const x=rr(-90,90),z=rr(-110,90);return[x,Math.max(1,islandH(x,z))+rr(2,9),z,'#d6ff8a']},1.4,{opacity:0});s.add(ff);
  w.onSky=(day,nt,L)=>{beach.material.opacity=L*.95;flowers.material.opacity=L*.9;ff.material.opacity=Math.max(L,nt*.25)*.9;ff.rotation.y+=.0004};
  // floresta
- const tl=[];for(let i=0;i<16000&&tl.length<2600;i++){const x=rr(-110,110),z=rr(-120,90);const fm=forestMask(x,z);if(fm<.53||landSdf(x,z)>-4.5)continue;const h=islandH(x,z);if(h>27)continue;if(Math.hypot(x-CAP[0],z-CAP[1])<20||Math.hypot(x-VILA[0],z-VILA[1])<9)continue;tl.push([x,h,z])}
+ const tl=[];for(let i=0;i<16000&&tl.length<2600;i++){const x=rr(-110,110),z=rr(-120,90);const fm=forestMask(x,z);if(fm<.53||landSdf(x,z)>-4.5)continue;const h=islandH(x,z);if(h>27)continue;if(Math.hypot(x-CAP[0],z-CAP[1])<20||Math.hypot(x-VILA[0],z-VILA[1])<9||!clearOf(x,z))continue;tl.push([x,h,z])}
  const treeM=std('#ffffff',{flatShading:true,roughness:.9});
  const tr=inst(new THREE.ConeGeometry(1,1,7),treeM,tl.length,(o,i)=>{const[x,h,z]=tl[i],sz=rr(1.1,2);o.position.set(x,h+sz*1.7,z);o.scale.set(sz,sz*3.4,sz);return any(['#2e6b3f','#25593a','#3c7d45','#2f6d4a','#477f3e'])});s.add(tr);
- const rt=[];for(let i=0;i<1800&&rt.length<500;i++){const x=rr(-110,110),z=rr(-120,90);if(landSdf(x,z)>-5||forestMask(x,z)>.45||Math.hypot(x-CAP[0],z-CAP[1])<22)continue;const h=islandH(x,z);if(h>22)continue;rt.push([x,h,z])}
+ const rt=[];for(let i=0;i<1800&&rt.length<500;i++){const x=rr(-110,110),z=rr(-120,90);if(landSdf(x,z)>-5||forestMask(x,z)>.45||Math.hypot(x-CAP[0],z-CAP[1])<22||!clearOf(x,z))continue;const h=islandH(x,z);if(h>22)continue;rt.push([x,h,z])}
  s.add(inst(new THREE.IcosahedronGeometry(1,0),treeM,rt.length,(o,i)=>{const[x,h,z]=rt[i],sz=rr(1.2,2.2);o.position.set(x,h+sz*1.3,z);o.scale.set(sz,sz*1.2,sz);return any(['#5f9c4b','#6faa52','#4f8f45','#e7a6c2'])}));
  // capital em miniatura
  {const cg=group(s,[CAP[0],9.5,CAP[1]]);const glass=winMat('#d3edf2','#8fe3ff',1.2,{metalness:.35,roughness:.15});w.win.push(glass);
@@ -143,27 +149,58 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   const hm=winMat('#7a5a3e','#ffb75e',1.5,{roughness:.9});w.win.push(hm);
   for(let k=0;k<12;k++){const a=k/12*TAU+.2,d=rr(10,14),x=Math.cos(a)*d,z=Math.sin(a)*d;const hg=group(vg,[x,islandH(VILA[0]+x,VILA[1]+z)-vh,z]);const r=rr(1.3,1.9);hg.add(mesh(new THREE.CylinderGeometry(r,r*1.15,r*1.8,10),hm,[0,r*.9,0]));hg.add(mesh(new THREE.ConeGeometry(r*1.5,r*1.3,10),std('#3d6b3a',{flatShading:true}),[0,r*2.3,0]))}
   pick(w,vg,'go-vila')}
- // vilas do anel médio com moinhos
- w.mills=[];[[-30,50],[2,72],[30,48],[-48,30]].forEach(([cx,cz],vi)=>{const hs=[];for(let j=0;j<10;j++){const x=cx+rr(-6,6),z=cz+rr(-6,6);hs.push([x,islandH(x,z),z,rr(1,1.7),rr(0,PI)])}
-  const hm=winMat('#efe4cf','#ffc46b',1.2);w.win.push(hm);s.add(inst(new THREE.BoxGeometry(1,1,1),hm,hs.length,(o,i)=>{const[x,h,z,sz,r]=hs[i];o.position.set(x,h+sz*.5,z);o.rotation.y=r;o.scale.set(sz*1.4,sz,sz)}));
-  s.add(inst(new THREE.ConeGeometry(.95,1,4),std('#8a5a3a'),hs.length,(o,i)=>{const[x,h,z,sz,r]=hs[i];o.position.set(x,h+sz+sz*.35,z);o.rotation.y=r+PI/4;o.scale.set(sz*1.4,sz*.75,sz*1.05)}));
-  const mx=cx+8,mz=cz-4,mh=islandH(mx,mz);const mg=group(s,[mx,mh,mz]);mg.add(mesh(new THREE.CylinderGeometry(.9,1.4,6,8),std('#e9e0cf'),[0,3,0]));const bl=group(mg,[0,5.6,1.2]);for(let k=0;k<4;k++){const b=mesh(new THREE.BoxGeometry(.4,4.4,.1),std('#d8c9a8'),[0,2.2,0]);const p=group(bl);p.rotation.z=k*PI/2;p.add(b)}w.mills.push(bl);
-  pick(w,mg,'vilas')});
+ // vilas do anel médio: praça, casas em roda, moinho, campos e pomares
+ w.mills=[];w.vpeople=[];{const VH=[],CROP=[],ORCH=[],HAY=[];const stoneP=std('#d9d3c4',{roughness:.9});
+  const at=(b,lx,ly,lz)=>{const c=Math.cos(b.ry),sn=Math.sin(b.ry);return[b.x+lx*c+lz*sn,ly,b.z-lx*sn+lz*c]};
+  VIL.forEach(([cx,cz],vi)=>{const[lo,hi]=ringH(cx,cz,5);const pl=group(s,[cx,hi+.05,cz]);const dp=hi-lo+1.6;pl.add(mesh(new THREE.CylinderGeometry(5,5.4,dp,28),stoneP,[0,-dp/2+.15,0]));
+   pl.add(mesh(new THREE.CylinderGeometry(1.3,1.4,.4,18),std('#8d8a84'),[0,.35,0]),mesh(new THREE.CylinderGeometry(1.05,.6,.3,18),std('#3a4660',{metalness:.4}),[0,.56,0]));
+   {const g=group(pl,[3.2,0,-2.4],.5);const st=std('#d9d4c7');g.add(mesh(new THREE.CylinderGeometry(.12,.14,1.9,6),st,[-.75,.95,0]),mesh(new THREE.CylinderGeometry(.12,.14,1.9,6),st,[.75,.95,0]),mesh(new THREE.BoxGeometry(2.1,.18,.3),st,[0,1.95,0]));g.add(mesh(new THREE.TorusGeometry(.3,.06,6,16),glowM('#7fd8ff',1.6),[0,1.45,0],false))}
+   {const g=group(pl,[-3,0,2.4]);g.add(mesh(new THREE.BoxGeometry(3.4,.5,.9),std('#7a5a3e'),[0,.6,0]));g.add(mesh(new THREE.CylinderGeometry(.5,.55,.8,12),std('#9a948a'),[1.6,.4,-1.4]))}
+   pick(w,pl,'vilas');
+   const n=13+vi%2*2;for(let j=0;j<n;j++){const a=j/n*TAU+rr(-.08,.08),d=rr(7.5,10.5);const x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(landSdf(x,z)>-3)continue;const[l2,h2]=ringH(x,z,1.5);
+    VH.push({x,z,ry:-a-PI/2,y:l2-.3,base:h2-l2+.3,w:rr(2.2,3),d:rr(1.7,2.3),h:rr(1.4,1.9),c:any(['#efe4cf','#e9d8b8','#d9c4a0','#c9a878','#b07a48']),rc:any(['#b89a5a','#a8864f','#8a4a3a','#6a3a2a','#9a7a4a'])})}
+   for(let f=0;f<7;f++){const a=f/7*TAU+vi+rr(-.2,.2),d=rr(15,21),fx=cx+Math.cos(a)*d,fz=cz+Math.sin(a)*d,ang=a+rr(-.3,.3);const kind=f%3,col=any(['#c7b65e','#8db352','#a8c25a','#6f9e3a','#d9c27a']);
+    for(let i=0;i<6;i++)for(let j=0;j<5;j++){const lx=(i-2.5)*1.1,lz=(j-2)*1.3;const x=fx+lx*Math.cos(ang)-lz*Math.sin(ang),z=fz+lx*Math.sin(ang)+lz*Math.cos(ang);if(landSdf(x,z)>-3||!clearOf(x,z)&&Math.hypot(x-cx,z-cz)<15)continue;const h=islandH(x,z);
+     if(kind===2&&(i+j)%2===0)ORCH.push([x,h,z]);else if(kind!==2)CROP.push([x,h,z,col,kind])}
+    if(f%2)HAY.push([fx+rr(-3,3),fz+rr(-3,3)])}
+   const mx=cx+Math.cos(vi*1.7+.5)*13,mz=cz+Math.sin(vi*1.7+.5)*13,[ml,mh]=ringH(mx,mz,1.4);const mg=group(s,[mx,ml,mz]);mg.add(mesh(new THREE.CylinderGeometry(1,1.5,6+mh-ml,8),std('#e9e0cf'),[0,(6+mh-ml)/2,0]));mg.add(mesh(new THREE.ConeGeometry(1.4,1.6,8),std('#8a4a3a'),[0,6.8+mh-ml,0]));
+   const bl=group(mg,[0,5.8+mh-ml,1.3]);for(let k=0;k<4;k++){const b=mesh(new THREE.BoxGeometry(.5,4.6,.08),std('#d8c9a8'),[0,2.3,0]);const pp=group(bl);pp.rotation.z=k*PI/2;pp.add(b)}w.mills.push(bl);pick(w,mg,'vilas');
+   w.vpeople.push(walkers(s,9,i=>({c:[cx,cz],r:rr(2.4,6.5),a:rnd()*TAU,s:rr(.05,.1)*(rnd()<.5?-1:1),y:hi+.05})));w.vpeople.at=hi});
+  const BX=new THREE.BoxGeometry(1,1,1);
+  s.add(inst(BX,std('#ffffff',{roughness:.85}),VH.length,(o,i)=>{const b=VH[i];o.position.set(b.x,b.y+(b.base+b.h)/2,b.z);o.rotation.y=b.ry;o.scale.set(b.w,b.base+b.h,b.d);return b.c}));
+  s.add(inst(new THREE.CylinderGeometry(.5,.5,1,3).rotateY(PI/2).rotateZ(PI/2).scale(1,1.333,1.155).translate(0,-.1667,0),std('#ffffff',{flatShading:true,roughness:.9}),VH.length,(o,i)=>{const b=VH[i];o.position.set(b.x,b.y+b.base+b.h+.55,b.z);o.rotation.y=b.ry;o.scale.set(b.w*1.18,1.1,b.d*1.25);return b.rc}));
+  const vw=winMat('#5a3a28','#ffc46b',1.4);w.win.push(vw);s.add(inst(BX,vw,VH.length,(o,i)=>{const b=VH[i];o.position.set(...at(b,0,b.y+b.base+.45,b.d/2+.03));o.rotation.y=b.ry;o.scale.set(.5,.9,.06)},false));
+  s.add(inst(BX,std('#7a5a3e'),VH.length,(o,i)=>{const b=VH[i];o.position.set(...at(b,0,b.y+b.base+.04,b.d/2+.5));o.rotation.y=b.ry;o.scale.set(b.w*.9,.12,1)},false));
+  s.add(inst(new THREE.IcosahedronGeometry(.38,0),std('#ffffff',{flatShading:true}),CROP.length,(o,i)=>{const[x,h,z,c,k]=CROP[i];o.position.set(x,h+.25,z);o.scale.set(1,k?.7:1.2,1);return c},false));
+  s.add(inst(new THREE.IcosahedronGeometry(1,0),std('#ffffff',{flatShading:true}),ORCH.length,(o,i)=>{const[x,h,z]=ORCH[i];o.position.set(x,h+1.1,z);o.scale.setScalar(rr(.6,.85));return any(['#e7a6c2','#d0567e','#6faa52'])}));
+  s.add(inst(new THREE.CylinderGeometry(.6,.7,.9,10),std('#d9c27a'),HAY.length,(o,i)=>{const[x,z]=HAY[i];o.position.set(x,islandH(x,z)+.45,z)}));s.add(inst(new THREE.ConeGeometry(.72,.6,10),std('#c9b06a'),HAY.length,(o,i)=>{const[x,z]=HAY[i];o.position.set(x,islandH(x,z)+1.2,z)}))}
  // campos solares e turbinas
  {const pn=[];for(let i=0;i<220;i++){const x=rr(30,58),z=rr(10,38);if(landSdf(x,z)>-6)continue;pn.push([x,islandH(x,z),z])}
   s.add(inst(new THREE.BoxGeometry(2.4,.12,1.4),std('#24345a',{metalness:.5,roughness:.25,emissive:'#0d2a5a',emissiveIntensity:.3}),pn.length,(o,i)=>{const[x,h,z]=pn[i];o.position.set(x,h+1,z);o.rotation.x=-.5}));
   w.turb=[];for(let k=0;k<9;k++){const x=MONT[0]+rr(-22,26),z=MONT[1]+rr(8,24);const h=islandH(x,z);if(landSdf(x,z)>-5)continue;const tg2=group(s,[x,h,z]);tg2.add(mesh(new THREE.CylinderGeometry(.18,.3,11,6),std('#f2f2f2'),[0,5.5,0]));const hub=group(tg2,[0,11,.4]);for(let b=0;b<3;b++){const p=group(hub);p.rotation.z=b*TAU/3;p.add(mesh(new THREE.BoxGeometry(.3,4.6,.08),std('#f7f7f7'),[0,2.3,0]))}w.turb.push(hub)}
   const sp=group(s,[44,0,24]);pick(w,sp,'solar');w.solarA=anchor(s,44,10,24)}
- // Poços (elevadores para Érebo)
- const poco=(x,z,col,id,big)=>{const h=islandH(x,z),p=group(s,[x,h,z]);const rim=new THREE.Mesh(new THREE.TorusGeometry(big?3.4:2.4,.45,10,40),glowM(col,1.6));rim.rotation.x=-PI/2;rim.position.y=.4;p.add(rim);
-  p.add(mesh(new THREE.CircleGeometry(big?3:2.1,32).rotateX(-PI/2),basicM('#05060c'),[0,.45,0],false));const fr=std('#d7dbe2',{metalness:.4,roughness:.4});
-  const H2=big?22:14;for(let k=0;k<4;k++){const a=k/4*TAU+PI/4;p.add(mesh(new THREE.BoxGeometry(.45,H2,.45),fr,[Math.cos(a)*(big?3:2.1),H2/2,Math.sin(a)*(big?3:2.1)]))}
-  p.add(mesh(new THREE.CylinderGeometry(big?3.6:2.6,big?3.6:2.6,.8,16),fr,[0,H2,0]));const cab=mesh(new THREE.BoxGeometry(1.6,2.2,1.6),winMat('#e9f6ff','#7fd8ff',2),[0,4,0],false);w.win.push(cab.material);p.add(cab);(w.cabs=w.cabs||[]).push([cab,H2]);
-  const b=new THREE.Mesh(new THREE.CylinderGeometry(1.4,2,60,20,1,true),addM(col,0,{side:THREE.DoubleSide}));b.position.y=30;p.add(b);(w.beams=w.beams||[]).push(b.material);pick(w,p,id);return p};
- const pc=poco(CAP[0]-12,CAP[1]+8,'#ff9a5a','go-elevador',true);poco(14,-36,'#7fd8ff','pocos');poco(-6,78,'#7fd8ff','pocos');
- // Poço dos Mortos
- {const x=-62,z=56;const p=group(s,[x,islandH(x,z)+.2,z]);p.add(mesh(new THREE.CircleGeometry(3.2,32).rotateX(-PI/2),basicM('#020205'),[0,.3,0],false));const r=new THREE.Mesh(new THREE.TorusGeometry(3.5,.3,8,40),glowM('#c9a7ff',1.2));r.rotation.x=-PI/2;r.position.y=.4;p.add(r);
-  for(let k=0;k<6;k++){const a=k/6*TAU;p.add(mesh(new THREE.BoxGeometry(.5,rr(2,3.4),.5),std('#8a8580'),[Math.cos(a)*5,1.2,Math.sin(a)*5]))}pick(w,p,'mortos')}
+ // Poços (elevadores para Érebo): colar de pedra que desce até o chão mais baixo
+ const stoneM=std('#9a948a',{flatShading:true,roughness:1});
+ const pitTex=canvasTex(128,128,(g,W,H)=>{const gr=g.createRadialGradient(W/2,H/2,4,W/2,H/2,W/2);gr.addColorStop(0,'#000');gr.addColorStop(.7,'#05060c');gr.addColorStop(1,'#2a2a34');g.fillStyle=gr;g.fillRect(0,0,W,H)});
+ const collar=(p,R,dep,top=.3)=>{p.add(mesh(new THREE.CylinderGeometry(R+1.3,R+1.9,dep,28),stoneM,[0,top-dep/2,0]));p.add(mesh(new THREE.CircleGeometry(R,32).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:pitTex}),[0,top+.03,0],false))};
+ const poco=(x,z,col,id,big)=>{const R=big?3.2:2.3;const[lo,hi]=ringH(x,z,R+2);const p=group(s,[x,hi+.1,z]);collar(p,R,hi-lo+3);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(R+.6,.4,10,40),glowM(col,1.6));rim.rotation.x=-PI/2;rim.position.y=.45;p.add(rim);const fr=std('#d7dbe2',{metalness:.4,roughness:.4});
+  const H2=big?22:14;for(let k=0;k<4;k++){const a=k/4*TAU+PI/4;p.add(mesh(new THREE.BoxGeometry(.45,H2,.45),fr,[Math.cos(a)*(R+.4),H2/2,Math.sin(a)*(R+.4)]))}
+  p.add(mesh(new THREE.CylinderGeometry(R+.9,R+.9,.8,16),fr,[0,H2,0]));const cab=mesh(new THREE.BoxGeometry(1.6,2.2,1.6),winMat('#e9f6ff','#7fd8ff',2),[0,4,0],false);w.win.push(cab.material);p.add(cab);(w.cabs=w.cabs||[]).push([cab,H2]);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(1.4,2,60,20,1,true),addM(col,0,{side:THREE.DoubleSide}));b.position.y=30;p.add(b);(w.beams=w.beams||[]).push(b.material);
+  if(!big){const FR=R+6.5,[l2,h2]=ringH(x,z,FR),top=Math.max(hi,h2)-hi+2.2,bot=l2-hi-1,wm2=std('#b9c0cc',{roughness:.7});
+   const wall=new THREE.Mesh(new THREE.CylinderGeometry(FR,FR,top-bot,40,1,true,.45,TAU-.9),std('#b9c0cc',{roughness:.7,side:THREE.DoubleSide}));wall.position.y=(top+bot)/2;p.add(wall);
+   for(let k=0;k<4;k++){const a=k/4*TAU+PI/4+.45,tx=Math.cos(a)*FR,tz=Math.sin(a)*FR,th=islandH(x+tx,z+tz)-hi;p.add(mesh(new THREE.CylinderGeometry(1.1,1.3,top-th+2.4,10),wm2,[tx,(top+th+2.4)/2-.6,tz]));p.add(mesh(new THREE.CylinderGeometry(.6,.6,.6,10),winMat('#c9cfd8','#7fd8ff',1.4),[tx,top+2.3,tz],false))}
+   p.add(mesh(new THREE.BoxGeometry(3,2.6,2.4),wm2,[FR-3.4,1.3,-3]),mesh(new THREE.BoxGeometry(3.2,.3,2.6),std('#3a4a6a'),[FR-3.4,2.7,-3]))}
+  pick(w,p,id);return p};
+ const pc=poco(CAP[0]-12,CAP[1]+8,'#ff9a5a','go-elevador',true);const pN=poco(PN[0],PN[1],'#7fd8ff','pocos');poco(PS[0],PS[1],'#7fd8ff','pocos');
+ // Poço dos Mortos: boca de pedra, pedras em pé, portal e névoa violeta
+ {const[x,z]=PM,R=3;const[lo,hi]=ringH(x,z,R+2);const p=group(s,[x,hi+.1,z]);collar(p,R,hi-lo+3);w.pmY=hi;
+  const r=new THREE.Mesh(new THREE.TorusGeometry(R+.5,.28,8,40),glowM('#c9a7ff',1.3));r.rotation.x=-PI/2;r.position.y=.42;p.add(r);
+  for(let k=0;k<7;k++){const a=k/7*TAU+.3,sx=Math.cos(a)*6.2,sz=Math.sin(a)*6.2,th=islandH(x+sx,z+sz)-hi-.1,hh=rr(2.4,3.6);const m=mesh(new THREE.BoxGeometry(.7,hh+1,.55),stoneM,[sx,th+hh/2-.4,sz]);m.rotation.y=-a;p.add(m)}
+  {const a=Math.atan2(-z,-x),gx=Math.cos(a)*8.4,gz=Math.sin(a)*8.4,gh=islandH(x+gx,z+gz)-hi-.1;const g=group(p,[gx,gh,gz]);g.rotation.y=-a+PI/2;const gm=std('#3a3440');g.add(mesh(new THREE.CylinderGeometry(.22,.26,3.6,8),gm,[-1.4,1.6,0]),mesh(new THREE.CylinderGeometry(.22,.26,3.6,8),gm,[1.4,1.6,0]),mesh(new THREE.BoxGeometry(3.8,.3,.4),gm,[0,3.4,0]),mesh(new THREE.BoxGeometry(3.2,.2,.3),gm,[0,2.9,0]))}
+  p.add(pts(40,()=>{const a=rnd()*TAU,d=rr(R+.8,R+1.6);return[Math.cos(a)*d,.55,Math.sin(a)*d,any(['#ffffff','#c9a7ff','#ffd36b'])]},1.1,{opacity:.95}));
+  w.pmMist=pts(90,()=>[rr(-2,2),rr(0,8),rr(-2,2),'#c9a7ff'],2.4,{opacity:.35});p.add(w.pmMist);pick(w,p,'mortos')}
  // santuários espalhados
  const shrine=(x,z,ry)=>{const h=islandH(x,z),g=group(s,[x,h,z],ry);const st=std('#d9d4c7');g.add(mesh(new THREE.CylinderGeometry(.3,.35,4,8),st,[-1.6,2,0]),mesh(new THREE.CylinderGeometry(.3,.35,4,8),st,[1.6,2,0]),mesh(new THREE.BoxGeometry(4.4,.4,.6),st,[0,4.1,0]));const sp=mesh(new THREE.TorusGeometry(.55,.12,6,20),glowM('#7fd8ff',1.6),[0,3.2,0],false);g.add(sp);return g};
  [[-20,-20,.3],[18,40,1],[-52,40,-.4],[-74,-52,.6],[60,-50,-.5],[44,62,.2]].forEach(a=>shrine(...a));
@@ -204,17 +241,17 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  door(w,'elevador',anchor(pc,0,26,0),{name:'Poço Central',verb:'Descer pelo'});
  hot(w,{id:'muralha',name:'Muralha das Marés',at:[WALL[150][0],10,WALL[150][1]],cam:[-40,40,40],lore:'muralha'});
  hot(w,{id:'montes',name:'Montes do Vigia',at:[MONT[0],46,MONT[1]],cam:[60,40,70],lore:'montes'});
- hot(w,{id:'vilas',name:'Vilas do Anel Médio',at:[-30,10,52],cam:[30,40,60],lore:'vilas-campo'});
+ hot(w,{id:'vilas',name:'Vilas do Anel Médio',at:[VIL[0][0],islandH(...VIL[0])+9,VIL[0][1]],cam:[18,22,26],lore:'vilas-campo'});
  hot(w,{id:'solar',name:'Campos Solares',at:w.solarA,cam:[40,30,50],lore:'solarpunk'});
- hot(w,{id:'mortos',name:'Poço dos Mortos',at:[-62,8,56],cam:[-30,25,40],lore:'poco-mortos'});
- hot(w,{id:'pocos',name:'Poço Norte',at:[14,20,-36],cam:[30,30,40],lore:'pocos',near:330});
+ hot(w,{id:'mortos',name:'Poço dos Mortos',at:[PM[0],w.pmY+8,PM[1]],cam:[-14,16,22],lore:'poco-mortos'});
+ hot(w,{id:'pocos',name:'Poço Norte',at:anchor(pN,0,18,0),cam:[20,22,30],lore:'pocos',near:330});
  hot(w,{id:'praias',name:'Praias da Lua',at:[-20,4,-48],cam:[-30,30,50],lore:'lua-azul',near:330,f:()=>{if(!EL.lua)setLua(true)}});
  hot(w,{id:'defesas',name:'Defesas contra a Liga',at:[WALL[40][0],12,WALL[40][1]],cam:[40,40,30],lore:'defesas',near:330});
  w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Sobrevoar a ilha',icon:'play',f:()=>{flyPath([{p:[-150,70,40],t:[-30,0,0],d:3},{p:[-60,60,-170],t:[0,0,-70],d:3},{p:[140,60,-60],t:[40,0,0],d:3},{p:[200,50,180],t:[100,0,100],d:3},{p:[10,200,265],t:[0,0,-8],d:3}])}},{l:'Mapa do Pacífico',icon:'up',f:()=>go('regiao')}];
  w.enter=()=>{};
  w.update=(dt,now)=>{const nt=rig.night||0,L=EL.luaK;
   if(w.train){const a=now*.35;w.train.position.set(Math.cos(a)*15,3.8,Math.sin(a)*15);w.train.rotation.y=-a}
-  w.mills.forEach((m,k)=>m.rotation.z=now*(1.2+k*.1));w.turb.forEach((t,k)=>t.rotation.z=now*(1.6+k*.07));
+  w.mills.forEach((m,k)=>m.rotation.z=now*(1.2+k*.1));w.vpeople.forEach(v=>v.update(now));{const p=w.pmMist.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*.5;if(y>8)y=0;p.setY(i,y)}p.needsUpdate=true}w.turb.forEach((t,k)=>t.rotation.z=now*(1.6+k*.07));
   if(w.beams)w.beams.forEach(m=>m.opacity=.02+nt*.12+L*.1);w.cabs.forEach(([c,H2],k)=>{c.position.y=2+(Math.sin(now*.3+k*2)*.5+.5)*(H2-4)});
   w.tcry.rotation.y+=dt*.6;
   w.boats.forEach(b=>{const u=b.userData;u.a+=dt*u.sp;b.position.set(u.c[0]+Math.cos(u.a)*u.r,.15+Math.sin(now*2+u.r)*.08,u.c[1]+Math.sin(u.a)*u.r);b.rotation.y=-u.a+(u.sp>0?-PI/2:PI/2)});

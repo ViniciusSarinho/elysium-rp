@@ -543,3 +543,13 @@ body.vista #top>:not(.top-r),body.vista .top-r>:not(#bVista),body.vista #scard,b
 @keyframes cxFlick{0%{opacity:0}30%{opacity:1}45%{opacity:.2}60%{opacity:1}}
 .cx-scr{color:var(--neo)}
 @media (prefers-reduced-motion:reduce){#cxMain .entry,.cx .ch.in .yr,.cx-bar .prog,.cx-sync i,.cx-bar .dot{animation:none}}
+/* conversas à mesa, ritos e papéis de promessa */
+.dlg{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}
+.dlg p{margin:0;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04);border-left:2px solid var(--line);transition:background .3s,border-color .3s}
+.dlg p b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.dlg p.on{background:rgba(226,192,122,.14);border-left-color:var(--gold)}
+.gloss{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;font-size:13px}
+.gloss dt{color:var(--moon);font-style:italic}.gloss dd{margin:0;color:var(--mute)}
+.rite-bar{height:4px;margin-top:12px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.rite-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--moon),var(--gold));transition:width .6s}
+blockquote.paper{margin:4px 0 12px;padding:14px 16px;border-radius:6px;background:#efe4c8;color:#2a2420;font-family:'Marcellus',serif;font-size:15px;line-height:1.55;box-shadow:inset 0 0 24px rgba(120,90,40,.25)}
