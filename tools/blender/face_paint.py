@@ -164,6 +164,21 @@ def mouth(F, ex, P=None):
         F.ribbon(bez((-.0115, -.0738), (-.004, -.0748), (.005, -.0742), (.0125, -.0702), 24), .0011, .0007, prof=taper(.25, .2))
         F.ribbon(bez((-.004, -.0812), (-.001, -.082), (.002, -.082), (.005, -.0812), 10), .0007, .0004, col='#c08a7a', prof=taper())
         return
+    if kind == 'grin':  # sorrisão de caçador: dentes à mostra, cantos bem erguidos
+        top = bez((-.0165, -.069), (-.007, -.0738), (.007, -.0738), (.0165, -.069), 24)
+        bot = bez((.0165, -.069), (.01, -.0835), (-.01, -.0835), (-.0165, -.069), 24)
+        shape = top + bot[1:]
+
+        def inside(g):
+            g.poly(shape, hexc('#fbf8f2'))
+            g.poly(bez((.012, -.0745), (.006, -.0815), (-.006, -.0815), (-.012, -.0745), 16), hexc('#7a2a2c'))
+            g.ribbon(bez((-.016, -.0752), (-.006, -.0776), (.006, -.0776), (.016, -.0752), 16), .0006, .0006, col='#8a8890')
+        clip_draw(F, shape, inside)
+        F.ribbon(top, .0013, .0013, prof=taper(.15, .15))
+        F.ribbon(bot, .0007, .0007, prof=taper(.3, .3))
+        for s_ in (1, -1):
+            F.ribbon([(s_ * z * mw, y) for z, y in _gb((.0158, -.0675), (.0175, -.0682), (.0186, -.0702), (.019, -.0722), 6)], .001, .0003)
+        return
     if kind == 'smile':  # sorriso contido: cantos sobem um pouco
         F.ribbon(bez((-.0125, -.0715), (-.005, -.0752), (.005, -.0752), (.0125, -.0715), 24), .0011, .0007, prof=taper(.25, .25))
         F.ribbon(bez((-.004, -.0808), (-.001, -.0816), (.002, -.0816), (.005, -.0808), 10), .0007, .0004, col='#cf8f86', prof=taper())
@@ -229,6 +244,14 @@ def stache(F, P):
         F.ribbon(tip, .0018, .0004, col=col)
 
 
+def scars(F, P):
+    """Marcas de Caça: três riscos de garra na bochecha esquerda e um corte no nariz"""
+    for (z0, y0), (z1, y1) in P.get('scars', []):
+        pts = bez((z0, y0), (z0 + (z1 - z0) * .3, y0 + (y1 - y0) * .35 + .002), (z0 + (z1 - z0) * .7, y0 + (y1 - y0) * .7 + .001), (z1, y1), 20)
+        F.ribbon(pts, .0024, .0024, col='#d8907f', prof=taper(.3, .3))
+        F.ribbon(pts, .0007, .0007, col='#8c4c44', prof=taper(.35, .35))
+
+
 def bang_shadow(F, P):
     """sombra dura da franja na testa (pontas para baixo)"""
     pts = [(.1, .09), (.1, .045)]
@@ -267,6 +290,18 @@ STYLE = {
                            'shout': dict(open=.95, iris=.86, pupil=.85, brow_in=.006, mouth='ha'),
                            'grit': dict(open=.74, iris=.88, brow_in=.008, mouth='grit'),
                            'blink': dict(open=.06, mouth='smirk')}),
+    # Ordem do Montante: caçador grandalhão, olhos estreitos e sobrancelha pesada, íris verde (a cor da ordem),
+    # pele queimada de sol e Marcas de Caça (cicatrizes de garra)
+    'montante': dict(zc=.043, yc=-.018, iris=.0098, scale=1.04, tall=.8, mw=1.08,
+                     brow_w=(.0092, .003), brow_y=-.001, iris_dk='#1d3214', iris_c='#4f7a3a', iris_lt='#a8cf86',
+                     skin='#eabf9e', skin_sh='#cb9172', bang_tips=[],
+                     scars=[((-.03, -.026), (-.062, -.058)), ((-.022, -.034), (-.054, -.068)), ((-.016, -.045), (-.044, -.076)),
+                            ((.004, -.03), (.016, -.024))],
+                     expr={'calm': dict(open=.9, iris=.95, brow_in=.002, mouth='grin'),
+                           'focus': dict(open=.72, iris=.9, brow_in=.008, brow_out=-.002, mouth='line'),
+                           'shout': dict(open=.98, iris=.8, pupil=.75, brow_in=.01, brow_out=.002, mouth='shout'),
+                           'grit': dict(open=.7, iris=.85, brow_in=.01, mouth='grit'),
+                           'blink': dict(open=.06, mouth='grin')}),
 }
 EXPR = {
     'calm': dict(open=1.0, mouth='line'),
@@ -288,6 +323,7 @@ def paint(style, expr, path, S=2048):
     mouth(F, ex, P)
     if P.get('stache'):
         stache(F, P)
+    scars(F, P)
     F.save(path, S)
 
 
