@@ -617,3 +617,9 @@ blockquote.paper{margin:4px 0 12px;padding:14px 16px;border-radius:6px;backgroun
 .cta i{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;background:var(--cc);font:800 15px/1 'Shippori Mincho B1',serif;font-style:normal;writing-mode:vertical-rl;letter-spacing:.05em}
 .cta span{flex:1;min-width:0}.cta b{display:block;font:400 18px/1.2 'Bodoni Moda',serif}.cta small{display:block;margin-top:3px;font:12px/1.35 Figtree;opacity:.72}
 .cta svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* cartão com o nome da técnica no instante do golpe */
+.tcard{position:absolute;z-index:2;left:12px;top:58px;display:flex;flex-direction:column;align-items:center;gap:.45em;padding:.55em .38em;background:#0b0b0c;color:#f6f2ea;border:3px solid #f6f2ea;outline:3px solid #0b0b0c;box-shadow:6px 6px 0 var(--sc);opacity:0;transform:translateX(-40%) skewY(-5deg);transition:opacity .1s,transform .22s cubic-bezier(.2,1.7,.4,1);pointer-events:none}
+.tcard b{writing-mode:vertical-rl;font:400 clamp(24px,2.7vw,44px)/1 'Dela Gothic One',sans-serif;letter-spacing:.05em}
+.tcard i{writing-mode:vertical-rl;font:700 10px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:color-mix(in srgb,var(--sc) 55%,#f6f2ea)}
+.tcard.on{opacity:1;transform:none}
+.pn.inv .tcard{background:#f6f2ea;color:#0b0b0c;border-color:#0b0b0c;outline-color:#f6f2ea}
