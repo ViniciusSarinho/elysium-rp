@@ -81,7 +81,7 @@ def eye(F, s, P, ex):
     k_ = P.get('scale', 1.0)
     W = lambda dx, dy: (s * (zc + dx * k_), yc + dy * k_)
     I = (-.021, -.0055)
-    O = (.0255, .0015 - .004 * (1 - op))
+    O = (.0255, .0015 - .004 * (1 - op) + P.get('tilt', 0.0))
     tall = P.get('tall', 1.0)
     top = .0158 * op * tall
     up = bez(I, (-.017, top * .85), (.008, top * 1.12), O, 50)
@@ -121,7 +121,8 @@ def eye(F, s, P, ex):
     F.ellipse(W(ic[0] + .0046, ic[1] - .0052), .0011, .001, '#ffffff', ld)
     F.im.paste(lay, (0, 0), Image.composite(lay, Image.new('RGBA', lay.size, (0, 0, 0, 0)), m).split()[3])
     # pálpebra de cima: grossa, com a ponta de fora caindo
-    tail = bez(O, (.027, -.0005), (.029, -.002), (.0305, -.0045), 10)
+    tl_ = P.get('tilt', 0.0)
+    tail = bez(O, (.027, -.0005 + tl_), (.029, -.002 + tl_ * 1.3), (.0305, -.0045 + tl_ * 1.8), 10)
     F.ribbon([W(*p) for p in up + tail[1:]], .0011, .0034, prof=lambda t: (.45 + .55 * math.sin(min(1, t * 1.5) * math.pi / 2)) * (1 if t < .9 else max(.15, (1 - t) / .1)), side=.85)
     if P.get('lashes'):  # cílios: duas pontas grossas no canto de fora, como asa
         q = up[-1]
@@ -163,6 +164,20 @@ def mouth(F, ex, P=None):
     if kind == 'smirk':  # meio sorriso de quem já calculou o golpe: só o canto direito sobe
         F.ribbon(bez((-.0115, -.0738), (-.004, -.0748), (.005, -.0742), (.0125, -.0702), 24), .0011, .0007, prof=taper(.25, .2))
         F.ribbon(bez((-.004, -.0812), (-.001, -.082), (.002, -.082), (.005, -.0812), 10), .0007, .0004, col='#c08a7a', prof=taper())
+        return
+    if kind == 'fang':  # sorriso de canto, boca entreaberta com um caninho à mostra
+        top = bez((-.0135, -.0712), (-.005, -.0742), (.006, -.0738), (.0145, -.0688), 24)
+        bot = bez((.0145, -.0688), (.008, -.0792), (-.006, -.0796), (-.0135, -.0712), 24)
+        shape = top + bot[1:]
+
+        def inside(g):
+            g.poly(shape, hexc('#4a1418'))
+            g.ellipse((.001, -.0792), .0075, .0035, '#b9505c')
+            g.poly(top + [(p[0], p[1] - .0022) for p in top][::-1], hexc('#fbf8f2'))
+            g.poly([(.006 * mw, -.0738), (.0088 * mw, -.0731), (.0076 * mw, -.0772)], hexc('#fbf8f2'))
+        clip_draw(F, shape, inside)
+        F.ribbon(top, .0012, .0012, prof=taper(.15, .1))
+        F.ribbon(bot, .0006, .0006, prof=taper(.3, .3))
         return
     if kind == 'grin':  # sorrisão de caçador: dentes à mostra, cantos bem erguidos
         top = bez((-.0165, -.069), (-.007, -.0738), (.007, -.0738), (.0165, -.069), 24)
@@ -302,6 +317,16 @@ STYLE = {
                            'shout': dict(open=.98, iris=.8, pupil=.75, brow_in=.01, brow_out=.002, mouth='shout'),
                            'grit': dict(open=.7, iris=.85, brow_in=.01, mouth='grit'),
                            'blink': dict(open=.06, mouth='grin')}),
+    # Kazekiri: olhos grandes e puxados para cima, íris violeta (a cor da escola), sorriso de canto com caninho
+    'kazekiri': dict(zc=.043, yc=-.017, iris=.0122, scale=1.15, tall=1.02, tilt=.0042, mw=.9,
+                     brow_w=(.0058, .0014), brow_y=.001, iris_dk='#26133f', iris_c='#6a4aa8', iris_lt='#c9b0f2',
+                     skin='#f7d9c5', skin_sh='#e2aa98',
+                     bang_tips=[(.078, .036), (.05, .03), (.026, .046), (.002, .024), (-.024, .044), (-.05, .028), (-.078, .04)],
+                     expr={'calm': dict(open=.95, iris=.96, brow_out=.002, mouth='fang'),
+                           'focus': dict(open=.8, iris=.9, brow_in=.007, brow_out=.001, look=.002, mouth='line'),
+                           'shout': dict(open=1.0, iris=.84, pupil=.8, brow_in=.008, brow_out=.003, mouth='shout'),
+                           'grit': dict(open=.76, iris=.88, brow_in=.009, mouth='grit'),
+                           'blink': dict(open=.06, mouth='fang')}),
 }
 EXPR = {
     'calm': dict(open=1.0, mouth='line'),
