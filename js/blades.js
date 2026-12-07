@@ -619,7 +619,7 @@ function mInit(){if(MS)return MS;const r3=new THREE.WebGLRenderer({antialias:tru
  scene.add(shadow,ring,props.pell,props.target,trail,drops,drops2,spin,beast);const sh2=shadow.clone();scene.add(sh2);
  return MS={r3,scene,cam,shadow,sh2,ring,props,trail,N,drops,drops2,spin,beast,heroes:{},rivals:{},sw:{},mv:null}}
 /* ===== modelos feitos no Blender (traço de anime): carregados sob demanda e movidos pelo mesmo esqueleto do site ===== */
-const GLBF={shiokaze:'models/shiokaze.glb',salle:'models/salle.glb',destreza:'models/destreza.glb',montante:'models/montante.glb'},GLBA={},FTX={},GEXP=['calm','focus','shout','grit','blink'];
+const GLBF={shiokaze:'models/shiokaze.glb',salle:'models/salle.glb',destreza:'models/destreza.glb',montante:'models/montante.glb',kazekiri:'models/kazekiri.glb'},GLBA={},FTX={},GEXP=['calm','focus','shout','grit','blink'];
 const SKV=`#include <common>
 #include <skinning_pars_vertex>
 `,SKB=`
@@ -639,11 +639,11 @@ function glbFaceMat(look){return new THREE.ShaderMaterial({uniforms:{tF:{value:F
  vertexShader:SKV+`varying vec2 vUv;void main(){vUv=uv;`+SKB+`gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`,
  fragmentShader:`uniform sampler2D tF;uniform float uInv;varying vec2 vUv;void main(){vec4 a=texture2D(tF,vUv);if(a.a<.05)discard;float l=dot(a.rgb,vec3(.3,.59,.11));float k=smoothstep(.16,.6,l);if(l>.7&&l<.86&&a.a>.9)k=.82;
  gl_FragColor=vec4(vec3(mix(k,1.-k,uInv)*mix(.035,1.,step(.02,k))),a.a);}`})}
-const GMAP={skin:'skin',tabi:'w',skin_sh:'l',gi:'w',hak:'d',red:'red',hair:'hairG',ink:'line',hairhi:'hairL',jac:'w',pants:'w',sock:'w',shoe:'d',glove:'l',hairln:'line',dub:'d',gold:'l',ruff:'w',breech:'m',boot:'d',hat:'d',plume:'w',cape:'d',lining:'l',gamb:'w',leather:'d',green:'m',steel:'metal'},GOV={salle:{hair:'hairL'},destreza:{glove:'m',hat:'hairG'},montante:{pants:'m',hair:'d'}},GNOL=new Set(['ink','hairhi','hairln']);
+const GMAP={skin:'skin',tabi:'w',skin_sh:'l',gi:'w',hak:'d',red:'red',hair:'hairG',ink:'line',hairhi:'hairL',jac:'w',pants:'w',sock:'w',shoe:'d',glove:'l',hairln:'line',dub:'d',gold:'l',ruff:'w',breech:'m',boot:'d',hat:'d',plume:'w',cape:'d',lining:'l',gamb:'w',leather:'d',green:'m',steel:'metal',jacket:'d',violet:'red',sole:'d',pad:'d',metal:'metal'},GOV={salle:{hair:'hairL'},destreza:{glove:'m',hat:'hairG'},montante:{pants:'m',hair:'d'},kazekiri:{hair:'hairL',pants:'l',shoe:'w',glove:'d'}},GNOL=new Set(['ink','hairhi','hairln']);
 const GBONE={hips:'pel',spine:'tor',neck:'neck',head:'head'};['R','L'].forEach(s=>Object.assign(GBONE,{['upperarm.'+s]:'ua'+s,['forearm.'+s]:'fa'+s,['hand.'+s]:'fi'+s,['thigh.'+s]:'th'+s,['shin.'+s]:'sh'+s,['foot.'+s]:'ft'+s}));
 function glbFetch(look){if(!GLBA[look]){const ld=new THREE.TextureLoader();FTX[look]={};
-  GEXP.forEach(e=>{const t=ld.load(`models/face_${look}_${e}.png?b=69`);t.flipY=false;t.anisotropy=4;FTX[look][e]=t});
-  GLBA[look]=fetch(GLBF[look]+'?b=69').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}return GLBA[look]}
+  GEXP.forEach(e=>{const t=ld.load(`models/face_${look}_${e}.png?b=70`);t.flipY=false;t.anisotropy=4;FTX[look][e]=t});
+  GLBA[look]=fetch(GLBF[look]+'?b=70').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}return GLBA[look]}
 /* nós do site na pose de repouso (a mesma pose A em que o modelo foi feito) */
 let GREST=null;
 function glbRest(){if(GREST)return GREST;const J=newJ(),D={sw:new THREE.Object3D()};['pel','tor','neck','head'].concat(...['R','L'].map(s=>['ua','fa','fi','th','sh','ft'].map(k=>k+s))).forEach(k=>D[k]=new THREE.Object3D());
@@ -652,7 +652,7 @@ function glbRest(){if(GREST)return GREST;const J=newJ(),D={sw:new THREE.Object3D
  for(const s of ['R','L']){const z=s==='R'?1:-1;J['s'+s].set(-.01,1.465,.175*z);J['e'+s].copy(J['s'+s]).addScaledVector(T1.set(DA.x,DA.y,DA.z*z),.29);J['h'+s].copy(J['e'+s]).addScaledVector(T1,.33);
   J['hip'+s].set(0,.94,.095*z);J['k'+s].copy(J['hip'+s]).addScaledVector(T2.set(DL.x,DL.y,DL.z*z),.44);J['a'+s].copy(J['k'+s]).addScaledVector(T2,.43);J['a'+s].y=Math.max(J['a'+s].y,.075);J['t'+s].copy(J['a'+s]).add(T3.set(.15,-.045,.01*z))}
  place(D,J,{sw:'hand'});return GREST=D}
-function chainRest(c){const out=[],hd=V(.02,1.68,0),bk=V(-1,0,0);let p=c.at.clone().add(hd);for(let i=0;i<c.n;i++){const d=V(0,-c.gv,0).addScaledVector(bk,c.bk*(1-i*.08)).normalize(),q=p.clone().addScaledVector(d,c.len),o=new THREE.Object3D();aim(o,p,q,bk);out.push(o);p=q}return out}
+function chainRest(c){const out=[],hd=c.par==='head'?V(.02,1.68,0):V(0,1.06,0),bk=V(-1,0,0);let p=c.at.clone().add(hd);for(let i=0;i<c.n;i++){const d=V(0,-c.gv,0).addScaledVector(bk,c.bk*(1-i*.08)).normalize(),q=p.clone().addScaledVector(d,c.len),o=new THREE.Object3D();aim(o,p,q,bk);out.push(o);p=q}return out}
 function glbAttach(R,look){if(!GLBF[look]||!THREE.GLTFLoader)return;R.glbP=glbFetch(look).then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no))).then(gl=>{
   const sc=gl.scene,M=inkSet(),RS=glbRest(),hold=new THREE.Group(),B=[];sc.updateMatrixWorld(true);
   const ps=V(0,0,0),qs=new THREE.Quaternion(),ss=V(0,0,0);let fmat=null;
