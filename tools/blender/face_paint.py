@@ -82,16 +82,21 @@ def eye(F, s, P, ex):
     W = lambda dx, dy: (s * (zc + dx * k_), yc + dy * k_)
     I = (-.021, -.0055)
     O = (.0255, .0015 - .004 * (1 - op))
-    top = .0158 * op
+    tall = P.get('tall', 1.0)
+    top = .0158 * op * tall
     up = bez(I, (-.017, top * .85), (.008, top * 1.12), O, 50)
-    lo = bez(O, (.021, -.0135 * (.75 + .25 * op)), (-.006, -.0148 * (.75 + .25 * op)), I, 50)
+    lo = bez(O, (.021, -.0135 * (.75 + .25 * op) * tall), (-.006, -.0148 * (.75 + .25 * op) * tall), I, 50)
     if op < .3:  # olho fechado: só a linha da pálpebra, curvada para baixo, com a ponta de fora
         shut = bez(I, (-.01, -.0085), (.014, -.0085), (O[0], -.003), 40)
         F.ribbon([W(*p) for p in shut], .0012, .0032, prof=lambda t: .5 + .5 * math.sin(min(1, t * 1.4) * math.pi / 2), side=.6)
         F.ribbon([W(*p) for p in bez((O[0] - .002, -.003), (.028, -.0035), (.03, -.0055), (.0315, -.008), 8)], .0026, .0006)
+        if P.get('lashes'):
+            q = shut[-1]
+            F.ribbon([W(*p) for p in bez((q[0] - .003, q[1]), (q[0] + .001, q[1] - .001), (q[0] + .004, q[1] - .0025), (q[0] + .0065, q[1] - .004), 10)], .002, .0003, prof=taper(.1, .6))
         bi, bo = ex.get('brow_in', 0), ex.get('brow_out', 0)
-        br = bez((-.019, .0215 - bi), (-.006, .0285 - bi * .6), (.016, .0305 + bo * .5), (.033, .0225 + bo), 30)
-        F.ribbon([W(*p) for p in br], .0066, .0019, prof=taper(.06, .45))
+        by, (bw0, bw1) = P.get('brow_y', 0), P.get('brow_w', (.0066, .0019))
+        br = bez((-.019, .0215 - bi + by), (-.006, .0285 - bi * .6 + by), (.016, .0305 + bo * .5 + by), (.033, .0225 + bo + by), 30)
+        F.ribbon([W(*p) for p in br], bw0, bw1, prof=taper(.06, .45))
         return
     white = up + lo[1:]
     # máscara do branco do olho
@@ -118,6 +123,10 @@ def eye(F, s, P, ex):
     # pálpebra de cima: grossa, com a ponta de fora caindo
     tail = bez(O, (.027, -.0005), (.029, -.002), (.0305, -.0045), 10)
     F.ribbon([W(*p) for p in up + tail[1:]], .0011, .0034, prof=lambda t: (.45 + .55 * math.sin(min(1, t * 1.5) * math.pi / 2)) * (1 if t < .9 else max(.15, (1 - t) / .1)), side=.85)
+    if P.get('lashes'):  # cílios: duas pontas grossas no canto de fora, como asa
+        q = up[-1]
+        F.ribbon([W(*p) for p in bez((q[0] - .004, q[1] + .0012), (q[0] + .001, q[1] + .0022), (q[0] + .0045, q[1] + .0035), (q[0] + .0068, q[1] + .0062), 12)], .0026, .0003, prof=taper(.1, .6))
+        F.ribbon([W(*p) for p in bez((q[0] - .001, q[1] - .0004), (q[0] + .003, q[1] - .0002), (q[0] + .0058, q[1] + .0002), (q[0] + .0082, q[1] + .0008), 12)], .0022, .0003, prof=taper(.1, .6))
     # canto interno
     F.ribbon([W(*p) for p in bez(I, (-.019, -.006), (-.017, -.0075), (-.0145, -.0085), 8)], .0009, .0003)
     # pálpebra de baixo: só o terço de fora
@@ -127,8 +136,9 @@ def eye(F, s, P, ex):
         F.ribbon([W(*p) for p in bez((-.012, .0175 * op + .002), (-.002, .0215 * op + .002), (.012, .021 * op + .002), (.023, .0125), 20)], .0007, .0003, prof=taper())
     # sobrancelha grossa
     bi, bo = ex.get('brow_in', 0), ex.get('brow_out', 0)
-    br = bez((-.019, .0215 - bi), (-.006, .0285 - bi * .6), (.016, .0305 + bo * .5), (.033, .0225 + bo), 30)
-    F.ribbon([W(*p) for p in br], .0066, .0019, prof=taper(.06, .45))
+    by, (bw0, bw1) = P.get('brow_y', 0), P.get('brow_w', (.0066, .0019))
+    br = bez((-.019, .0215 - bi + by), (-.006, .0285 - bi * .6 + by), (.016, .0305 + bo * .5 + by), (.033, .0225 + bo + by), 30)
+    F.ribbon([W(*p) for p in br], bw0, bw1, prof=taper(.06, .45))
 
 
 def clip_draw(F, outline, draw):
@@ -142,9 +152,30 @@ def clip_draw(F, outline, draw):
     F.im.alpha_composite(a)
 
 
-def mouth(F, ex):
+def mouth(F, ex, P=None):
     kind = ex.get('mouth', 'line')
     ink = '#1d1418'
+    mw = (P or {}).get('mw', 1.0)
+    _gb = globals()['bez']
+
+    def bez(*a):
+        return [(x * mw, y) for x, y in _gb(*a)]
+    if kind == 'smile':  # sorriso contido: cantos sobem um pouco
+        F.ribbon(bez((-.0125, -.0715), (-.005, -.0752), (.005, -.0752), (.0125, -.0715), 24), .0011, .0007, prof=taper(.25, .25))
+        F.ribbon(bez((-.004, -.0808), (-.001, -.0816), (.002, -.0816), (.005, -.0808), 10), .0007, .0004, col='#cf8f86', prof=taper())
+        return
+    if kind == 'ha':  # expiração curta e firme: boca pequena aberta, sem grito
+        top = bez((-.011, -.0705), (-.004, -.0695), (.004, -.0695), (.011, -.0705), 20)
+        bot = bez((.011, -.0705), (.008, -.0835), (-.008, -.0835), (-.011, -.0705), 24)
+        shape = top + bot[1:]
+
+        def inside(g):
+            g.poly(shape, hexc('#4a1418'))
+            g.ellipse((0, -.0815), .007, .004, '#b9505c')
+            g.poly(top + [(p[0], p[1] - .0028) for p in top][::-1], hexc('#fbf8f2'))
+        clip_draw(F, shape, inside)
+        F.ribbon(shape + [top[0], top[1]], .0011, .0011, col=ink)
+        return
     if kind == 'line':
         pts = bez((-.0125, -.0725), (-.004, -.0735), (.005, -.0735), (.0125, -.0745), 20)
         F.ribbon(pts, .0011, .0007, prof=taper(.2, .3))
@@ -175,6 +206,10 @@ def mouth(F, ex):
 
 
 def nose(F, P):
+    if P.get('nose') == 'small':  # nariz feminino de anime: só um traço curto e a sombra da ponta
+        F.ribbon(bez((-.003, -.036), (-.0038, -.04), (-.003, -.0435), (-.0005, -.045), 10), .0004, .0009, col='#c08878', prof=taper(.3, .2))
+        F.poly(bez((-.002, -.0452), (0, -.0468), (.003, -.0468), (.005, -.0454), 10), hexc('#e2ab9c'))
+        return
     # traço do lado da sombra + sombrinha embaixo da ponta
     F.ribbon(bez((-.0035, -.026), (-.005, -.034), (-.0045, -.04), (-.001, -.0445), 14), .0005, .0011, col='#b97e6e', prof=taper(.3, .2))
     F.poly(bez((-.004, -.0445), (-.001, -.047), (.004, -.047), (.007, -.0448), 12) + [(.002, -.0442)], hexc('#d9a291'))
@@ -197,6 +232,16 @@ STYLE = {
     'shiokaze': dict(zc=.043, yc=-.017, iris=.0112, scale=1.16, iris_dk='#132a4a', iris_c='#2b5f93', iris_lt='#6ea4cf',
                      skin='#f6d6c0', skin_sh='#e0ab98',
                      bang_tips=[(.074, .04), (.046, .05), (.016, .038), (-.014, .049), (-.046, .037), (-.076, .048)]),
+    # Salle Elisíos: olhos maiores e mais redondos, cílios, sobrancelha fina, íris granada (a cor da escola)
+    'salle': dict(zc=.042, yc=-.016, iris=.0128, scale=1.2, tall=1.16, lashes=True, nose='small', mw=.78,
+                  brow_w=(.0042, .0011), brow_y=.002, iris_dk='#3a0c18', iris_c='#992a3d', iris_lt='#e48a93',
+                  skin='#f8ddcc', skin_sh='#e8b6a6',
+                  bang_tips=[(.082, .028), (.058, .046), (.03, .058), (.004, .062), (-.024, .052), (-.05, .04), (-.078, .022)],
+                  expr={'calm': dict(open=1.0, mouth='smile'),
+                        'focus': dict(open=.86, iris=.95, brow_in=.005, brow_out=-.001, mouth='line'),
+                        'shout': dict(open=.95, iris=.88, pupil=.85, brow_in=.007, mouth='ha'),
+                        'grit': dict(open=.78, iris=.88, brow_in=.008, mouth='grit'),
+                        'blink': dict(open=.06, mouth='smile')}),
 }
 EXPR = {
     'calm': dict(open=1.0, mouth='line'),
@@ -208,13 +253,14 @@ EXPR = {
 
 
 def paint(style, expr, path, S=2048):
-    P, ex = STYLE[style], EXPR[expr]
+    P = STYLE[style]
+    ex = P.get('expr', EXPR)[expr]
     F = Face(S, P['skin'])
     bang_shadow(F, P)
     for s in (1, -1):
         eye(F, s, P, ex)
     nose(F, P)
-    mouth(F, ex)
+    mouth(F, ex, P)
     F.save(path, S)
 
 
