@@ -34,8 +34,9 @@ O `firebase.json` já aponta a pasta raiz como site público e ignora os arquivo
 | `js/core.js` | Motor: cena 3D, câmera, texturas procedurais, rótulos, navegação |
 | `js/world.js` | Pacífico, ilha e muralha |
 | `js/places.js` | Nova Arcádia, Conclave, Academia Amaranto, vilas, santuário |
-| `js/deep.js` | Ilhotas, Talassa, elevador, Érebo e as sete camadas |
-| `js/culture.js` | Rua das Lâminas (mangá dos estilos) e Arena dos Giros (jogável) |
+| `js/fauna.js` | Criaturas de Érebo em 3D, pranchas em estilo mangá e avisos |
+| `js/deep.js` | Ilhotas, Talassa, Poço Central, Érebo e as sete camadas |
+| `js/culture.js` | Salão das Lâminas da Academia (mangá dos estilos) e Arena dos Giros (jogável) |
 | `js/codex.js` | Códex com busca, texto integral e mapa de lugares |
 | `js/main.js` | Inicialização, atalhos e botões globais |
 

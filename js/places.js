@@ -17,7 +17,7 @@ function lampPosts(par,list){const pm=std('#2f3442',{metalness:.5,roughness:.4})
 function spiralGlyph(r,mat,w=.12){const g=new THREE.Group();for(let k=0;k<3;k++){const p=[];for(let j=0;j<=40;j++){const a=k*TAU/3+j/40*TAU*1.1,q=.1*r+j/40*r;p.push([Math.cos(a)*q,Math.sin(a)*q,0])}g.add(tube(p,w,mat,80))}return g}
 
 /* ================= NOVA ARCÁDIA ================= */
-EL.def('arcadia',{title:'Nova Arcádia',parent:'ilha',kana:'ノヴァ・アルカディア',sub:'A capital solarpunk',desc:'O coração da ilha, no planalto central. Jardins em cada andar, trens levitando sobre trilhos cobertos de musgo e a grande cúpula do Conclave. Daqui saem as portas para a Academia, a Arena dos Giros, a Rua das Lâminas e o Poço Central.',lore:'arcadia',seed:21,
+EL.def('arcadia',{title:'Nova Arcádia',parent:'ilha',kana:'ノヴァ・アルカディア',sub:'A capital solarpunk',desc:'O coração da ilha, no planalto central. Jardins em cada andar, trens levitando sobre trilhos cobertos de musgo e a grande cúpula do Conclave. Daqui saem as portas para o Conclave, a Academia Amaranto, a Arena dos Giros, a Torre de Pesquisa e o Poço Central.',lore:'arcadia',seed:21,
 build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',140,620);w.min=18;w.max=150;w.home={p:[0,52,92],t:[0,8,0]};w.polar=[.25,PI*.45];w.bound=[0,0,40];w.water=[];w.bloom=.5;
  const rig=skyRig(w,{R:700,shadow:70,D:200});backdrop(s,260,{h0:40,h1:90});
  groundDisc(s,120,'#86b860','#5f9c4b',{f:.04});
@@ -56,11 +56,6 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',140,620);w.min=18;w.max=1
   g.add(mesh(new THREE.CylinderGeometry(8.8,8.8,.6,40),std('#2c3552',{metalness:.5,roughness:.3}),[0,.3,0]));const lr=new THREE.Mesh(new THREE.TorusGeometry(13,.18,6,60),glowM('#7fd8ff',1.8));lr.rotation.x=PI/2;lr.position.y=5.8;g.add(lr);
   for(let k=0;k<4;k++){const a2=k/4*TAU+.4;g.add(mesh(new THREE.CylinderGeometry(.2,.25,12,6),std('#2f3442'),[Math.cos(a2)*14,6,Math.sin(a2)*14]));g.add(mesh(new THREE.BoxGeometry(1.6,.8,.6),winMat('#fff','#ffffff',2),[Math.cos(a2)*14,12,Math.sin(a2)*14],false))}
   pick(w,g,'go-giros');door(w,'giros',anchor(g,0,13,0),{name:'Arena dos Giros'})}
- // Rua das Lâminas: arco de entrada com estandartes
- {const g=group(s,[-46,0,-14],1.25);const st=std('#8a7f72');g.add(mesh(new THREE.BoxGeometry(1.4,10,1.4),st,[-4.5,5,0]),mesh(new THREE.BoxGeometry(1.4,10,1.4),st,[4.5,5,0]),mesh(new THREE.BoxGeometry(11.5,1.6,1.8),st,[0,10.4,0]));
-  EL.SCHOOLS.forEach((sc,k)=>{const b=mesh(new THREE.PlaneGeometry(1.4,4.2),std(sc.color,{side:THREE.DoubleSide}),[-3.6+k*1.8,7.2,.95],false);g.add(b)});
-  for(let k=0;k<6;k++){const h=group(g,[k%2?-6:6,0,-4-Math.floor(k/2)*6]);h.add(mesh(new THREE.BoxGeometry(5,6,5),std('#e6dccb'),[0,3,0]));h.add(mesh(new THREE.ConeGeometry(4,2.6,4),std('#39404c'),[0,7.3,0]).rotateY(PI/4))}
-  pick(w,g,'go-laminas');door(w,'laminas',anchor(g,0,13,0),{name:'Rua das Lâminas'})}
  // Poço Central
  {const g=group(s,[24,0,-4]);const fr=std('#d7dbe2',{metalness:.4,roughness:.4});for(let k=0;k<4;k++){const a=k/4*TAU+PI/4;g.add(mesh(new THREE.BoxGeometry(.6,30,.6),fr,[Math.cos(a)*3.4,15,Math.sin(a)*3.4]))}
   for(let y=4;y<30;y+=4.5)g.add(mesh(new THREE.TorusGeometry(4.8,.18,6,4),fr,[0,y,0]).rotateX(PI/2));const rim=new THREE.Mesh(new THREE.TorusGeometry(4.6,.5,10,40),glowM('#ff9a5a',1.8));rim.rotation.x=PI/2;rim.position.y=.4;g.add(rim);
@@ -89,72 +84,196 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',140,620);w.min=18;w.max=1
 }});
 
 /* ================= CONCLAVE (interior) ================= */
-EL.def('conclave',{title:'O Conclave',parent:'arcadia',kana:'コンクラーヴェ',sub:'Sob a grande cúpula',desc:'O salão circular onde Generais, Guardiões, o Sumo-Ouvinte e o Delegado do Japão decidem o destino da ilha. Os sete tronos no alto são dos Guardiões: só três acendem.',lore:'conclave',seed:31,
-build(w){const s=w.scene;s.background=C('#0a0d1c');s.fog=new THREE.Fog('#0a0d1c',60,140);w.min=8;w.max=48;w.home={p:[0,15,32],t:[0,4,0]};w.polar=[.2,PI*.48];w.bloom=.8;w.bound=[0,0,14];
- s.add(new THREE.HemisphereLight(0xbfd0ff,0x2a2030,.45));const sp=new THREE.SpotLight(0xdff6ff,1.25,90,.42,.6,1);sp.position.set(0,46,0);sp.target.position.set(0,0,0);sp.castShadow=true;s.add(sp,sp.target);
- const warm=new THREE.PointLight(0xffc27a,1.1,60,2);warm.position.set(0,8,0);s.add(warm);
- // piso com espiral e paredes
- groundDisc(s,24,'#d7d0c0','#bfb6a3',{f:.2,rough:.5});const sg=spiralGlyph(5,glowM('#7fd8ff',1.4),.16);sg.rotation.x=-PI/2;sg.position.y=.08;s.add(sg);w.sg=sg;
- const wall=new THREE.Mesh(new THREE.CylinderGeometry(24,24,22,64,1,true),std('#2a3350',{side:THREE.BackSide,roughness:.7}));wall.position.y=11;s.add(wall);
- const dome=new THREE.Mesh(new THREE.SphereGeometry(24,48,20,0,TAU,0,PI/2),std('#1c2440',{side:THREE.BackSide,metalness:.3,roughness:.5}));dome.position.y=22;s.add(dome);
- const ribs=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(23.6,2)),new THREE.LineBasicMaterial({color:'#9fe6ff',transparent:true,opacity:.25}));ribs.position.y=22;s.add(ribs);
- const oc=new THREE.Mesh(new THREE.CylinderGeometry(3,6,46,32,1,true),addM('#dff6ff',.09,{side:THREE.DoubleSide}));oc.position.y=23;s.add(oc);
- for(let k=0;k<16;k++){const a=k/16*TAU;const win=mesh(new THREE.PlaneGeometry(1.6,12),basicM('#9fd8ff',{transparent:true,opacity:.35,side:THREE.DoubleSide}),[Math.cos(a)*23.8,11,Math.sin(a)*23.8],false);win.lookAt(0,11,0);s.add(win)}
- // mesa-holograma com a ilha
- {const t=group(s,[0,0,0]);t.add(mesh(new THREE.CylinderGeometry(4.2,4.8,2.2,40),std('#3a4660',{metalness:.5,roughness:.35}),[0,1.1,0]));const paw=group(t,[0,3,0]);paw.scale.setScalar(.03);const hm=addM('#7fd8ff',.28);
-  [...PAW.pad,...PAW.toes].forEach(([x,z,r])=>paw.add(mesh(new THREE.CylinderGeometry(r,r,20,24),hm,[x,0,z],false)));w.paw=paw;pick(w,t,'mesa');hot(w,{id:'mesa',name:'Mesa do Conclave',at:[0,6,0],cam:[6,8,12],lore:'conclave'})}
- // assentos dos Generais (número em aberto)
- const gen=[['Defesa','#c0392b'],['Descida','#ff7a45'],['Marés','#2f6fa8'],['Saúde','#7ed6a5'],['Formação','#e2c07a'],['Ciência e Engenharia','#8fe3ff'],['Comércio e Relações','#d0567e'],['Inteligência','#6a4aa8'],['Terra e Colheita','#6faa52']];
- gen.forEach(([n,c],k)=>{const a=PI*.62+k*(PI*1.76)/(gen.length-1)*.98,r=12,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=group(s,[x,0,z]);g.lookAt(0,0,0);g.add(mesh(new THREE.BoxGeometry(2,1,1.8),std('#5a4a3a'),[0,.5,0]));g.add(mesh(new THREE.BoxGeometry(2,3,.4),std('#6a5a48'),[0,2,-.8]));
-  const b=mesh(new THREE.PlaneGeometry(1.4,5),std(c,{side:THREE.DoubleSide}),[Math.cos(a)*23.4,13,Math.sin(a)*23.4],false);b.lookAt(0,13,0);s.add(b);pick(w,g,'generais');pick(w,b,'generais')});
- hot(w,{id:'generais',name:'Assentos dos Generais',at:[Math.cos(PI*1.5)*12,4.5,Math.sin(PI*1.5)*12],cam:[0,6,14],lore:'generalatos'});
- // Sumo-Ouvinte e Delegado do Japão
- {const g=group(s,[-6,0,10]);g.lookAt(0,0,0);g.add(mesh(new THREE.BoxGeometry(2.2,1,2),std('#e9e4d8'),[0,.5,0]),mesh(new THREE.BoxGeometry(2.2,4,.4),std('#e9e4d8'),[0,2.5,-.9]));const gl=spiralGlyph(.6,glowM('#7fd8ff',2),.06);gl.position.set(0,3.4,-.6);g.add(gl);pick(w,g,'ouvinte');hot(w,{id:'ouvinte',name:'Sumo-Ouvinte',at:anchor(g,0,5.6,0),cam:[-4,4,8],lore:'clero'})}
- {const g=group(s,[6,0,10]);g.lookAt(0,0,0);g.add(mesh(new THREE.BoxGeometry(2.2,1,2),std('#e9e4d8'),[0,.5,0]),mesh(new THREE.BoxGeometry(2.2,3.4,.4),std('#e9e4d8'),[0,2.2,-.9]));const fl=mesh(new THREE.PlaneGeometry(1.5,1),std('#ffffff',{side:THREE.DoubleSide}),[1.6,4.4,0],false);g.add(fl);g.add(mesh(new THREE.CircleGeometry(.28,24),std('#bc002d',{side:THREE.DoubleSide}),[1.6,4.4,.01],false));g.add(mesh(new THREE.CylinderGeometry(.04,.04,3,6),std('#888'),[.85,3.4,0]));
-  pick(w,g,'delegado');hot(w,{id:'delegado',name:'Delegado do Japão',at:anchor(g,0,5.6,0),cam:[4,4,8],info:{t:'O Delegado do Japão',sub:'Voz sem voto',cat:'Organização',body:'<p>Elysium é um <b>Território Especial Autônomo</b>. O Japão compartilha a diplomacia e a defesa externa e mantém um Delegado no Conclave, que fala em nome de Tóquio mas não vota.</p><p>Desde o ataque da Liga, a relação ficou mais tensa: Tóquio pressiona por mais presença de heróis profissionais, e a ilha só os aceita na superfície, nunca em Érebo sem a Licença de Descida.</p>',rel:['conclave','ascensao']}})}
- // os sete tronos dos Guardiões
- w.thr=[];SEATS.forEach(([n,c],k)=>{const a=PI*1.18+k*(PI*.64)/6,r=19,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=group(s,[x,4,z]);g.lookAt(0,4,0);
-  g.add(mesh(new THREE.BoxGeometry(3,1,2.6),std('#4a4652'),[0,0,0]));g.add(mesh(new THREE.BoxGeometry(3,7,.6),std('#5a5662',{flatShading:true}),[0,4,-1.1]));const em=new THREE.MeshStandardMaterial({color:'#111',emissive:c,emissiveIntensity:0});g.add(mesh(new THREE.CircleGeometry(.8,32),em,[0,6,-.78],false));
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.6,1.4,24,16,1,true),addM(c,0,{side:THREE.DoubleSide}));beam.position.y=14;g.add(beam);w.thr.push({em,beam});pick(w,g,'tronos')});
- s.add(mesh(new THREE.CylinderGeometry(21,21,4,64,1,false,PI*1.12,PI*.76),std('#3a3646'),[0,2,0]));
- hot(w,{id:'tronos',name:'Tronos dos Guardiões',at:[0,15,-19],cam:[0,2,22],lore:'guardioes',f:()=>{}});
- hot(w,{id:'hierarquia',name:'Hierarquia',at:[0,1.5,6],cam:[0,10,14],lore:'hierarquia'});
- hot(w,{id:'ascensao',name:'Círculo do Desafio',at:[0,.6,-6],cam:[0,12,10],lore:'ascensao'});
- w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Olhar os tronos',f:()=>selectHot('tronos')},{l:'Sair para a praça',icon:'up',f:()=>go('arcadia')}];
- w.update=(dt,now)=>{w.paw.rotation.y+=dt*.3;w.sg.rotation.z-=dt*.1;w.thr.forEach((t,k)=>{const on=EL.occ[k];t.em.emissiveIntensity+=((on?2.6:0)-t.em.emissiveIntensity)*.1;t.beam.material.opacity+=((on?.16:0)-t.beam.material.opacity)*.1})};
+/* setor de anel extrudado (degraus, mesas curvas). a0/a1 em radianos; PI/2 aponta para -z */
+function annSector(r0,r1,a0,a1,h,mat,y=0){const sh=new THREE.Shape();sh.absarc(0,0,r1,a0,a1,false);sh.absarc(0,0,r0,a1,a0,true);const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:48});g.rotateX(-PI/2);g.translate(0,y,0);return mesh(g,mat)}
+const polar=(a,r,y=0)=>[Math.cos(a)*r,y,-Math.sin(a)*r];
+function hallBanner(title,sub,col){return canvasTex(160,512,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(0,0,0,.25)');gr.addColorStop(.5,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(255,240,200,.85)';g.lineWidth=5;g.strokeRect(10,10,W-20,H-60);g.beginPath();g.moveTo(0,H-50);g.lineTo(W/2,H);g.lineTo(W,H-50);g.fillStyle='rgba(0,0,0,0)';g.globalCompositeOperation='destination-out';g.fill();g.globalCompositeOperation='source-over';
+ g.save();g.translate(W/2,H*.45);g.rotate(-PI/2);g.fillStyle='#fff8e6';g.font='600 40px Marcellus';g.textAlign='center';g.textBaseline='middle';g.fillText(title.toUpperCase(),0,0);g.restore();
+ g.fillStyle='rgba(255,248,230,.85)';g.beginPath();g.arc(W/2,72,22,0,TAU);g.fill();g.fillStyle=col;g.beginPath();g.arc(W/2,72,13,0,TAU);g.fill();if(sub){g.fillStyle='#fff8e6';g.font='700 16px Figtree';g.textAlign='center';g.fillText(sub,W/2,H-78)}})}
+EL.def('conclave',{title:'O Conclave',parent:'arcadia',kana:'コンクラーヴェ',sub:'Sob a grande cúpula',desc:'O salão de decisões da ilha. No alto do estrado, os sete tronos dos Guardiões (só três acendem); em volta da mesa-holograma, as bancadas dos Generais; na frente, o Sumo-Ouvinte e o Delegado do Japão. O público assiste da galeria.',lore:'conclave',seed:31,
+build(w){const s=w.scene;s.background=C('#121a33');s.fog=new THREE.Fog('#121a33',70,160);w.min=8;w.max=30;w.home={p:[0,14,21],t:[0,4,-7]};w.polar=[.2,PI*.48];w.bloom=.75;w.bound=[0,0,14];
+ s.add(new THREE.HemisphereLight(0xfff3dc,0x3a3040,.75));const sun=new THREE.DirectionalLight(0xffe2b0,.9);sun.position.set(30,40,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30});s.add(sun);
+ const sp=new THREE.SpotLight(0xdff6ff,1.1,80,.35,.6,1);sp.position.set(0,46,0);sp.target.position.set(0,0,0);s.add(sp,sp.target);const warm=new THREE.PointLight(0xffc27a,.8,50,2);warm.position.set(0,6,0);s.add(warm);
+ const R=26,gold=std('#d7b35a',{metalness:.6,roughness:.3}),marble=std('#efe9dd',{roughness:.55}),stone=std('#d9d0be',{roughness:.7});
+ // piso de mármore com a rosa dos sete assentos
+ const ft=canvasTex(1024,1024,(g,W)=>{const c=W/2;const gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'#f4efe4');gr.addColorStop(1,'#d8cfbd');g.fillStyle=gr;g.fillRect(0,0,W,W);
+  for(let i=0;i<260;i++){g.strokeStyle=`rgba(120,110,95,${Math.random()*.08})`;g.lineWidth=Math.random()*2;g.beginPath();let x=Math.random()*W,y=Math.random()*W;g.moveTo(x,y);for(let k=0;k<6;k++){x+=rr(-60,60);y+=rr(-60,60);g.lineTo(x,y)}g.stroke()}
+  [.2,.34,.5,.92].forEach(r=>{g.strokeStyle='#b8953f';g.lineWidth=r>.9?10:5;g.beginPath();g.arc(c,c,c*r,0,TAU);g.stroke()});
+  SEATS.forEach(([n,col],k)=>{const a0=-PI/2+k/7*TAU+.04,a1=-PI/2+(k+1)/7*TAU-.04;g.strokeStyle=col;g.lineWidth=c*.1;g.beginPath();g.arc(c,c,c*.42,a0,a1);g.stroke()});
+  for(let k=0;k<16;k++){const a=k/16*TAU;g.strokeStyle='rgba(184,149,63,.55)';g.lineWidth=3;g.beginPath();g.moveTo(c+Math.cos(a)*c*.5,c+Math.sin(a)*c*.5);g.lineTo(c+Math.cos(a)*c*.92,c+Math.sin(a)*c*.92);g.stroke()}});
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(R,96).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:ft,roughness:.35,metalness:.05}));floor.receiveShadow=true;s.add(floor);
+ // paredes claras, pilastras e janelas em arco
+ s.add(mesh(new THREE.CylinderGeometry(R,R,22,96,1,true),std('#eee6d6',{side:THREE.BackSide,roughness:.8}),[0,11,0],false));
+ const winT=canvasTex(128,256,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#fff6dc');gr.addColorStop(1,'#bfe6ff');g.fillStyle=gr;g.beginPath();g.moveTo(8,H);g.lineTo(8,W/2);g.arc(W/2,W/2,W/2-8,PI,0);g.lineTo(W-8,H);g.fill();g.strokeStyle='#8a6a2a';g.lineWidth=5;g.beginPath();g.moveTo(W/2,10);g.lineTo(W/2,H);g.moveTo(8,H*.55);g.lineTo(W-8,H*.55);g.stroke()});
+ const shafts=[];for(let k=0;k<16;k++){const a=(k+.5)/16*TAU;const p=polar(a,R-.25,0);s.add(mesh(new THREE.BoxGeometry(1.3,22,1.3),marble,polar(k/16*TAU,R-.6,11)));
+  const wd=mesh(new THREE.PlaneGeometry(3.6,7.2),new THREE.MeshBasicMaterial({map:winT,transparent:true,side:THREE.DoubleSide}),[p[0],14.4,p[2]],false);wd.lookAt(0,14.4,0);s.add(wd);
+  if(k>=2&&k<=5){const sh=new THREE.Mesh(new THREE.PlaneGeometry(3.4,30),addM('#fff1cc',.07,{side:THREE.DoubleSide,depthWrite:false}));sh.position.set(p[0]*.55,9,p[2]*.55);sh.lookAt(0,9,0);sh.rotateX(-.75);s.add(sh);shafts.push(sh)}}
+ const cornice=new THREE.Mesh(new THREE.TorusGeometry(R-.5,.45,8,120),gold);cornice.rotation.x=PI/2;cornice.position.y=21.6;s.add(cornice);
+ // cúpula azul com nervuras douradas e óculo
+ s.add(mesh(new THREE.SphereGeometry(R,64,24,0,TAU,0,PI/2),std('#2b3d6e',{side:THREE.BackSide,roughness:.6}),[0,22,0],false));
+ for(let k=0;k<16;k++){const rib=new THREE.Mesh(new THREE.TorusGeometry(R-.3,.22,6,48,PI/2-.12),gold);rib.position.y=22;rib.rotation.y=k/16*TAU;s.add(rib)}
+ const stars=pts(260,()=>{const u=rnd()*TAU,v=rr(.15,1.35);return[Math.cos(u)*Math.cos(v)*(R-.6),22+Math.sin(v)*(R-.6),Math.sin(u)*Math.cos(v)*(R-.6),rnd()<.3?'#ffe7a8':'#cfe6ff']},.6,{opacity:.85});s.add(stars);
+ const ocul=new THREE.Mesh(new THREE.TorusGeometry(3.4,.5,8,40),gold);ocul.rotation.x=PI/2;ocul.position.y=R+21.2;s.add(ocul);
+ const oc=new THREE.Mesh(new THREE.CylinderGeometry(3,4.2,46,32,1,true),addM('#dff6ff',.022,{side:THREE.DoubleSide,depthWrite:false}));oc.position.y=23;s.add(oc);
+ // galeria do público, a meia altura
+ s.add(annSector(R-3.6,R-.2,0,TAU,.5,stone,7));const rail=new THREE.Mesh(new THREE.TorusGeometry(R-3.6,.12,6,120),gold);rail.rotation.x=PI/2;rail.position.y=8.6;s.add(rail);
+ s.add(inst(new THREE.CylinderGeometry(.08,.08,1.1,5),gold,96,(o,i)=>{const a=i/96*TAU;o.position.set(...polar(a,R-3.6,8))},false));
+ w.gal=walkers(s,34,i=>({c:[0,0],r:R-1.8+rr(-.6,.6),a:rnd()*TAU,s:rr(.004,.012)*(rnd()<.5?-1:1),y:7.5}));
+ hot(w,{id:'galeria',name:'Galeria do Povo',at:polar(-PI/2+.6,R-2,10.5),cam:[6,4,-10],info:{t:'Galeria do Povo',sub:'As sessões são abertas',cat:'Organização',body:'<p>Qualquer elisiano pode subir à galeria e assistir às sessões. Não se aplaude nem se vaia: quem quer se manifestar deixa uma fita da cor do assento que apoia no parapeito. No fim do dia, as fitas são contadas e registradas no Micélio.</p>',rel:['conclave','hierarquia']}});
+ // estrado dos Guardiões: três degraus no fundo do salão
+ const A0=PI/2-.62,A1=PI/2+.62;[[14.5,1.1],[17,2.2],[19.4,3.3]].forEach(([r0,h],k)=>{s.add(annSector(r0,R-.3,A0-k*.02,A1+k*.02,h,k===2?std('#e6dcc8',{roughness:.5}):stone));const ed=new THREE.Mesh(new THREE.TorusGeometry(r0,.1,6,60,A1-A0),gold);ed.rotation.x=-PI/2;ed.rotation.z=A0-k*.02;ed.position.y=h+.02;s.add(ed)});
+ w.thr=[];SEATS.forEach(([n,c],k)=>{const a=PI/2+(3-k)*.155,p=polar(a,21.6,3.3);const g=group(s,p);g.lookAt(0,3.3,0);
+  g.add(mesh(new THREE.BoxGeometry(2.4,1.1,2.2),std('#f2ead8',{roughness:.5}),[0,.55,0]));
+  const bs=new THREE.Shape();bs.moveTo(-1.3,0);bs.lineTo(-1.3,5.2);bs.quadraticCurveTo(-1.3,7.2,0,8.4);bs.quadraticCurveTo(1.3,7.2,1.3,5.2);bs.lineTo(1.3,0);const bk=mesh(new THREE.ExtrudeGeometry(bs,{depth:.5,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:2}),std('#f2ead8',{roughness:.5}),[0,0,-1.3]);g.add(bk);
+  [-1.2,1.2].forEach(x=>g.add(mesh(new THREE.BoxGeometry(.3,1.6,2),gold,[x,1.3,-.1])));
+  g.add(mesh(new THREE.BoxGeometry(2.1,.3,1.9),std(c,{roughness:.8}),[0,1.25,.05]));const em=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0,metalness:.3,roughness:.4});g.add(mesh(new THREE.CircleGeometry(.75,40),em,[0,5.6,-.72],false));
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.82,.08,6,40),gold);rim.position.set(0,5.6,-.7);g.add(rim);
+  const veil=mesh(new THREE.PlaneGeometry(2.7,5.2,6,10),std('#f7f3ea',{side:THREE.DoubleSide,transparent:true,opacity:.82,roughness:1}),[0,3.2,.15],false);{const vp=veil.geometry.attributes.position;for(let i=0;i<vp.count;i++){vp.setZ(i,Math.sin(vp.getX(i)*4)*.08+(1-(vp.getY(i)+2.6)/5.2)*.5)}veil.geometry.computeVertexNormals()}g.add(veil);
+  const ban=mesh(new THREE.PlaneGeometry(2.1,6.7),new THREE.MeshStandardMaterial({map:hallBanner(n,'',c),transparent:true,side:THREE.DoubleSide,roughness:.9}),[0,13.2,-2.6],false);g.add(ban);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.7,1.6,20,20,1,true),addM(c,0,{side:THREE.DoubleSide,depthWrite:false}));beam.position.y=10;g.add(beam);
+  w.thr.push({em,beam,veil});pick(w,g,'tronos')});
+ hot(w,{id:'tronos',name:'Tronos dos Guardiões',at:[0,13,-20],cam:[0,1,18],lore:'guardioes'});
+ // Círculo do Desafio, aos pés do estrado
+ {const ring=new THREE.Mesh(new THREE.RingGeometry(2.4,2.8,64).rotateX(-PI/2),glowM('#e2c07a',1.6));ring.position.set(0,.04,-10.5);s.add(ring);w.dring=ring;hot(w,{id:'ascensao',name:'Círculo do Desafio',at:[0,1.2,-10.5],cam:[0,9,10],lore:'ascensao'})}
+ // mesa-holograma com a ilha em pontos de luz
+ {const t=group(s);t.add(mesh(new THREE.CylinderGeometry(4.6,5.2,1.1,64),std('#2c3552',{metalness:.6,roughness:.3}),[0,.55,0]));const tr=new THREE.Mesh(new THREE.TorusGeometry(4.6,.1,6,80),glowM('#7fd8ff',2));tr.rotation.x=PI/2;tr.position.y=1.12;t.add(tr);
+  t.add(mesh(new THREE.CylinderGeometry(4.4,4.4,.06,64),glowM('#0e3a5a',.6),[0,1.12,0],false));
+  const sdf=EL.island.landSdf,P=[];for(let x=-130;x<=130;x+=3)for(let z=-130;z<=130;z+=3){const d=sdf(x,z);if(d<0)P.push([x*.03,1.4+Math.min(1.4,-d*.02),z*.03,d<-25?'#bff3ff':'#5fd0ff'])}
+  const holo=pts(P.length,i=>P[i],.16,{opacity:.95});t.add(holo);w.holo=holo;
+  const cone=new THREE.Mesh(new THREE.CylinderGeometry(4.3,4.3,3.2,48,1,true),addM('#7fd8ff',.06,{side:THREE.DoubleSide,depthWrite:false}));cone.position.y=2.7;t.add(cone);
+  w.hrings=[0,1].map(k=>{const r=new THREE.Mesh(new THREE.TorusGeometry(4.2-k*.5,.04,4,80),glowM('#7fd8ff',1.6));r.rotation.x=PI/2;r.position.y=1.6+k;t.add(r);return r});
+  pick(w,t,'mesa');hot(w,{id:'mesa',name:'Mesa do Conclave',at:[0,5,0],cam:[6,7,11],lore:'conclave'})}
+ // bancadas curvas: Generais nos lados, Sumo-Ouvinte e Delegado de frente para os tronos
+ const gen=[['Defesa','#c0392b'],['Descida','#ff7a45'],['Marés','#2f6fa8'],['Saúde','#7ed6a5'],['Formação','#e2c07a'],['Ciência e Engenharia','#8fe3ff'],['Comércio e Relações','#d0567e'],['Inteligência','#6a4aa8'],['Terra e Colheita','#6faa52'],['Assento em aberto','#8a8f9a']];
+ const desk=std('#7a5a3e',{roughness:.5}),top=std('#3a2a1e',{roughness:.4});const step=(TAU-2.1)/12;let gi=0;
+ for(let j=0;j<13;j++){const a=PI/2+1.05+j*step;if(j===6)continue;const kind=j===5?'ouvinte':j===7?'delegado':'gen';const[n,c]=kind==='gen'?gen[gi++]:kind==='ouvinte'?['Sumo-Ouvinte','#7fd8ff']:['Delegado do Japão','#bc002d'];
+  const g=group(s);g.add(annSector(11.6,13,a-.15,a+.15,1.25,desk));g.add(annSector(11.5,13.1,a-.155,a+.155,.12,top,1.25));
+  const strip=annSector(11.55,11.62,a-.13,a+.13,.25,glowM(c,kind==='gen'&&gi===10?.2:1.4),.8);g.add(strip);
+  const ch=group(g,polar(a,14.3,0));ch.lookAt(0,0,0);ch.add(mesh(new THREE.BoxGeometry(1.3,.9,1.2),std('#5a2f3a'),[0,.45,0]),mesh(new THREE.BoxGeometry(1.3,2.2,.25),std('#5a2f3a'),[0,1.6,-.55]));
+  if(kind==='ouvinte'){const gl=spiralGlyph(.55,glowM('#7fd8ff',2),.06);gl.position.set(...polar(a,12.3,2.4));gl.lookAt(0,2.4,0);g.add(gl);w.ogl=gl}
+  if(kind==='delegado'){const fp=polar(a+.1,13.4,0);g.add(mesh(new THREE.CylinderGeometry(.04,.04,3.4,6),std('#888'),[fp[0],1.7,fp[2]]));const fl=mesh(new THREE.PlaneGeometry(1.5,1),new THREE.MeshStandardMaterial({map:canvasTex(96,64,(x,W,H)=>{x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#bc002d';x.beginPath();x.arc(W/2,H/2,H*.3,0,TAU);x.fill()}),side:THREE.DoubleSide}),[fp[0]+.78,3,fp[2]],false);g.add(fl);w.jflag=fl}
+  if(kind==='gen'){const bp=polar(a,R-.4,15.5);const b=mesh(new THREE.PlaneGeometry(1.7,5.4),new THREE.MeshStandardMaterial({map:hallBanner(n==='Assento em aberto'?'Em aberto':n.split(' ')[0],'',c),transparent:true,side:THREE.DoubleSide,roughness:.9}),[bp[0]*.985,15.5,bp[2]*.985],false);b.lookAt(0,15.5,0);s.add(b)}
+  const id=kind==='gen'?'generais':kind;pick(w,g,id)}
+ hot(w,{id:'generais',name:'Bancadas dos Generais',at:polar(PI/2+1.05+2*step,12.4,3.6),cam:[4,6,12],lore:'generalatos'});
+ hot(w,{id:'ouvinte',name:'Sumo-Ouvinte',at:polar(PI/2+1.05+5*step,12.4,3.8),cam:[-3,5,9],lore:'clero'});
+ hot(w,{id:'delegado',name:'Delegado do Japão',at:polar(PI/2+1.05+7*step,12.4,4.2),cam:[3,5,9],info:{t:'O Delegado do Japão',sub:'Voz sem voto',cat:'Organização',body:'<p>Elysium é um <b>Território Especial Autônomo</b>. O Japão compartilha a diplomacia e a defesa externa e mantém um Delegado no Conclave, que fala em nome de Tóquio mas não vota.</p><p>Desde o ataque da Liga, a relação ficou mais tensa: Tóquio pressiona por mais presença de heróis profissionais, e a ilha só os aceita na superfície, nunca em Érebo sem a Licença de Descida.</p>',rel:['conclave','ascensao']}});
+ hot(w,{id:'hierarquia',name:'Hierarquia',at:[0,1.2,15],cam:[0,9,12],lore:'hierarquia'});
+ // porta de entrada
+ {const p=polar(-PI/2,R-.3,0);const g=group(s,p);g.lookAt(0,0,0);const ds=new THREE.Shape();ds.moveTo(-2.2,0);ds.lineTo(-2.2,5);ds.absarc(0,5,2.2,PI,0,true);ds.lineTo(2.2,0);g.add(mesh(new THREE.ShapeGeometry(ds),std('#5a3a22',{side:THREE.DoubleSide}),[0,0,.15],false));const fr=new THREE.Mesh(new THREE.TorusGeometry(2.4,.25,6,30,PI),gold);fr.position.set(0,5,.2);g.add(fr)}
+ w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Tronos dos Guardiões',f:()=>selectHot('tronos')},{l:'Bancadas dos Generais',f:()=>selectHot('generais')},{l:'Mesa-holograma',f:()=>selectHot('mesa')},{l:'Sair para a praça',icon:'up',cls:'gold',f:()=>go('arcadia')}];
+ w.update=(dt,now)=>{w.gal.update(now);w.holo.rotation.y+=dt*.12;w.hrings.forEach((r,k)=>{r.position.y=1.5+((now*.35+k*.5)%1)*2.6;r.material.opacity=1});if(w.ogl)w.ogl.rotation.z+=dt*.4;if(w.jflag)w.jflag.rotation.y=Math.sin(now*1.6)*.2;w.dring.material.emissiveIntensity=1.2+.6*Math.sin(now*2);shafts.forEach((sh,k)=>sh.material.opacity=.05+.025*Math.sin(now*.4+k));
+  w.thr.forEach((t,k)=>{const on=EL.occ[k];t.em.emissiveIntensity+=((on?.9+.25*Math.sin(now*2+k):0)-t.em.emissiveIntensity)*.1;t.beam.material.opacity+=((on?.045:0)-t.beam.material.opacity)*.1;t.veil.visible=!on})};
 }});
 
 /* ================= ACADEMIA AMARANTO ================= */
-EL.def('academia',{title:'Academia Amaranto',parent:'arcadia',kana:'アマラント学院',sub:'Grau não se espera, grau se arranca',desc:'O pátio da escola da ilha. Os sete pilares mostram os cordões de cada Grau, o campo de treino recebe as matilhas e o pavilhão d\'água é onde se pratica a Escuta.',lore:'academia',seed:41,
-build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',120,520);w.min=12;w.max=90;w.home={p:[0,32,58],t:[0,5,0]};w.polar=[.25,PI*.46];w.bound=[0,0,26];w.water=[];
- skyRig(w,{R:600,shadow:50,D:150});backdrop(s,220);groundDisc(s,90,'#8cbd66','#6aa552',{f:.05});
- const pav=new THREE.Mesh(new THREE.CircleGeometry(16,48).rotateX(-PI/2),std('#ece4d6'));pav.position.y=.05;pav.receiveShadow=true;s.add(pav);
- // prédio em U
- const wm=winMat('#f4eef0','#ffd6e6',1.2);w.win.push(wm);const roof=std('#c9557c');
- [[0,-24,30,9,0],[-20,-10,22,9,PI/2],[20,-10,22,9,PI/2]].forEach(([x,z,l,h,r])=>{const g=group(s,[x,0,z],r);g.add(mesh(new THREE.BoxGeometry(l,h,7),wm,[0,h/2,0]));const rf=mesh(new THREE.CylinderGeometry(4.6,4.6,l+1,3),roof,[0,h+1.2,0]);rf.rotation.z=PI/2;g.add(rf)});
- {const t=group(s,[0,0,-24]);t.add(mesh(new THREE.CylinderGeometry(2.4,3,22,10),wm,[0,11,0]));const ring=new THREE.Mesh(new THREE.TorusGeometry(3,.3,8,40),glowM('#ff6fae',2.4));ring.position.y=23;t.add(ring);w.ring=ring}
+EL.def('academia',{title:'Academia Amaranto',parent:'arcadia',kana:'アマラント学院',sub:'Grau não se espera, grau se arranca',desc:'O campus da Academia Amaranto. No pátio, a Amaranteira e os sete pilares dos Graus; em volta, a Grande Biblioteca, os Campos de Individualidade, o Ginásio de Força, as Quadras, o Anfiteatro, o Salão das Lâminas, o Pavilhão da Escuta e, ao longe, o Monte do Silêncio. Use "Passeio pela Academia" para conhecer tudo em sequência.',lore:'academia',seed:41,
+build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',160,620);w.min=14;w.max=190;w.home={p:[0,78,128],t:[0,0,-8]};w.polar=[.22,PI*.46];w.bound=[0,0,70];w.water=[];w.pan=true;w.bloom=.55;
+ skyRig(w,{R:700,shadow:110,D:240});backdrop(s,300,{h0:30,h1:80});groundDisc(s,150,'#8cbd66','#6aa552',{f:.04});forestRing(s,104,140,170);
+ const pave=std('#e3dccb',{roughness:.85}),plaster=std('#f4eef0'),stone=std('#d9d0be',{roughness:.8}),wood=std('#6b4a32'),roofM=std('#c9557c');
+ const path=(x1,z1,x2,z2,wd=4)=>{const L=Math.hypot(x2-x1,z2-z1);const m=new THREE.Mesh(new THREE.PlaneGeometry(L,wd).rotateX(-PI/2),pave);m.position.set((x1+x2)/2,.06,(z1+z2)/2);m.rotation.y=-Math.atan2(z2-z1,x2-x1);m.receiveShadow=true;s.add(m)};
+ const pav=new THREE.Mesh(new THREE.CircleGeometry(17,64).rotateX(-PI/2),pave);pav.position.y=.07;pav.receiveShadow=true;s.add(pav);
+ [[0,-46],[46,-40],[62,-14],[-62,-14],[44,48],[-44,48],[-70,-64],[34,12],[-34,12]].forEach(([x,z])=>path(0,0,x,z));
+ // prédio principal em U
+ const wm=winMat('#f4eef0','#ffd6e6',1.2);w.win.push(wm);
+ [[0,-26,32,10,0],[-21,-11,22,9,PI/2],[21,-11,22,9,PI/2]].forEach(([x,z,l,h,r])=>{const g=group(s,[x,0,z],r);g.add(mesh(new THREE.BoxGeometry(l,h,7),wm,[0,h/2,0]));const rf=mesh(new THREE.CylinderGeometry(4.6,4.6,l+1,3),roofM,[0,h+1.2,0]);rf.rotation.z=PI/2;g.add(rf)});
+ {const t=group(s,[0,0,-26]);t.add(mesh(new THREE.CylinderGeometry(2.4,3,24,10),wm,[0,12,0]));const ring=new THREE.Mesh(new THREE.TorusGeometry(3,.3,8,40),glowM('#ff6fae',2.4));ring.position.y=25;t.add(ring);w.ring=ring}
  // amaranteira central
  {const t=group(s,[0,0,0]);t.add(mesh(new THREE.CylinderGeometry(.8,1.4,8,8),std('#6b4a3a'),[0,4,0]));[[0,9,0,4.5],[3,8,1,3],[-3,8.5,-1,3.2],[1,11,-2,2.8]].forEach(([x,y,z,r])=>t.add(mesh(new THREE.IcosahedronGeometry(r,1),std('#e05a8a',{flatShading:true}),[x,y,z])));
   const pet=pts(160,()=>[rr(-8,8),rr(0,12),rr(-8,8),'#ff9cc0'],.7,{opacity:.8,blending:THREE.NormalBlending});t.add(pet);w.pet=pet;pick(w,t,'academia');hot(w,{id:'academia',name:'A Amaranteira',at:[0,15,0],cam:[8,4,16],lore:'academia'})}
  // sete pilares com cordões dos Graus
  const GR=[['I · Semente','#f4f4f4'],['II · Raiz','#8a5a3a'],['III · Caule','#5faa5a'],['IV · Ramo','#3f7fd8'],['V · Copa','#c9d0da'],['VI · Flor','#ff8fc6'],['VII · Fruto','#e2b33a']];
- w.cords=[];GR.forEach(([n,c],k)=>{const a=PI*.15+k*(PI*.7)/6,r=13,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=group(s,[x,0,z]);g.add(mesh(new THREE.CylinderGeometry(.6,.75,7+k*.6,10),std('#e9e4d8'),[0,(7+k*.6)/2,0]));
+ w.cords=[];GR.forEach(([n,c],k)=>{const a=PI*.15+k*(PI*.7)/6,r=13.5,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=group(s,[x,0,z]);g.add(mesh(new THREE.CylinderGeometry(.6,.75,7+k*.6,10),std('#e9e4d8'),[0,(7+k*.6)/2,0]));
   const cm=std(c,{emissive:c,emissiveIntensity:.2});const cord=tube([[0,7+k*.6,.7],[.5,5,.9],[-.4,3.4,.85],[.3,1.6,.9]],.14,cm,24);g.add(cord);w.cords.push(cm);pick(w,g,'grau'+k);
-  hot(w,{id:'grau'+k,name:n,at:anchor(g,0,8.6+k*.6,0),cam:[x*.2,4,z*.2+10],lore:'graus',hint:'Cordão '+n,near:60})});
- // campo de treino
+  hot(w,{id:'grau'+k,name:n,at:anchor(g,0,8.6+k*.6,0),cam:[x*.2,4,z*.2+10],lore:'graus',hint:'Cordão '+n,near:70})});
+ // ---------- Grande Biblioteca ----------
+ {const B=group(s,[0,0,-66]);B.add(mesh(new THREE.CylinderGeometry(21,22,8,72),stone,[0,4,0]));
+  for(let k=0;k<24;k++){const a=k/24*TAU;B.add(mesh(new THREE.BoxGeometry(1.2,8,1.2),plaster,[Math.cos(a)*21.6,4,Math.sin(a)*21.6]))}
+  const gl=new THREE.MeshStandardMaterial({color:'#d6f2ff',transparent:true,opacity:.26,metalness:.4,roughness:.05,side:THREE.DoubleSide,depthWrite:false});B.add(mesh(new THREE.SphereGeometry(20.6,64,24,0,TAU,0,PI/2),gl,[0,8,0],false));
+  const met=std('#9aa7b8',{metalness:.6,roughness:.3});for(let k=0;k<14;k++){const rib=new THREE.Mesh(new THREE.TorusGeometry(20.7,.18,5,40,PI/2),met);rib.position.y=8;rib.rotation.y=k/14*TAU;B.add(rib)}
+  [6,12].forEach(h=>{const r=Math.sqrt(20.7*20.7-h*h);const t=new THREE.Mesh(new THREE.TorusGeometry(r,.18,5,80),met);t.rotation.x=PI/2;t.position.y=8+h;B.add(t)});
+  // a árvore que atravessa a cúpula
+  B.add(mesh(new THREE.CylinderGeometry(1.8,3.4,30,12),std('#6b4a3a'),[0,15,0]));[[0,31,0,7],[5,28,3,5],[-5,29,-2,5.5],[2,34,-4,4.5],[-3,33,4,4.2]].forEach(([x,y,z,r])=>B.add(mesh(new THREE.IcosahedronGeometry(r,1),std('#4f9b4d',{flatShading:true}),[x,y,z])));
+  [0,1,2,3,4].forEach(k=>{const a=k/5*TAU;B.add(tube([[Math.cos(a)*2,1,Math.sin(a)*2],[Math.cos(a)*7,.4,Math.sin(a)*7],[Math.cos(a)*12,.3,Math.sin(a)*12]],.5,std('#5b4334'),20))});
+  // estantes-holograma em anéis e drones de busca
+  const shelves=group(B);w.shelves=shelves;[[9,1.2],[13,4.6],[17,1.2]].forEach(([r,y],j)=>{const n=Math.round(r*2.2);shelves.add(inst(new THREE.BoxGeometry(2.2,3,.25),std('#ffffff',{emissive:'#7fd8ff',emissiveIntensity:.5,transparent:true,opacity:.75}),n,(o,i)=>{const a=i/n*TAU;o.position.set(Math.cos(a)*r,y+1.5,Math.sin(a)*r);o.rotation.y=-a+PI/2;return['#bfe8ff','#ffd6e6','#fff1c4'][j]},false))});
+  w.drones=[];for(let k=0;k<10;k++){const d=mesh(new THREE.OctahedronGeometry(.45,0),glowM('#7fd8ff',2.4),null,false);B.add(d);w.drones.push({d,r:rr(6,16),y:rr(10,20),s:rr(.3,.7)*(k%2?1:-1),p:rnd()*TAU})}
+  B.add(tube([[-21,7.5,4],[-21.6,4,6],[-21.8,1,9]],.3,std('#3f8f5f'),12),tube([[21,7.5,-4],[21.6,4,-7],[21.8,1,-9]],.3,std('#3f8f5f'),12));
+  pick(w,B,'biblioteca');hot(w,{id:'biblioteca',name:'Grande Biblioteca',at:[0,40,-66],cam:[18,16,40],lore:'biblioteca'})}
+ // ---------- Campos de Individualidade ----------
+ {const F=group(s,[64,0,-14]);F.add(mesh(new THREE.BoxGeometry(36,.5,36),std('#cfd6e2',{roughness:.6}),[0,.25,0]));const edge=new THREE.LineBasicMaterial({color:'#7fd8ff',transparent:true,opacity:.8});
+  const cell=(x,z,col)=>{const c=group(F,[x,.5,z]);c.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(15.4,7,15.4)),edge).translateY(3.5));c.add(mesh(new THREE.BoxGeometry(15.4,7,15.4),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}),[0,3.5,0],false));return c};
+  const fire=cell(-8.6,-8.6,'#ff7a45');fire.add(mesh(new THREE.BoxGeometry(15,.1,15),std('#3a2a26'),[0,.05,0]));const cr=new THREE.Mesh(new THREE.RingGeometry(3,3.6,40).rotateX(-PI/2),glowM('#ff6a2a',2));cr.position.y=.12;fire.add(cr);
+  w.cflames=[];for(let k=0;k<6;k++){const a=k/6*TAU;const f=mesh(new THREE.ConeGeometry(.7,2.6,10),glowM('#ffb347',2.6),[Math.cos(a)*5,1.3,Math.sin(a)*5],false);fire.add(f);w.cflames.push(f)}
+  const water=cell(8.6,-8.6,'#38b4e8');const pool=new THREE.Mesh(new THREE.PlaneGeometry(14.6,14.6).rotateX(-PI/2),waterMat('#2f9ccf'));pool.position.y=.2;water.add(pool);w.water.push(pool.material);
+  w.cols=[];for(let k=0;k<4;k++){const c=mesh(new THREE.CylinderGeometry(.6,.9,1,16),new THREE.MeshStandardMaterial({color:'#bfeaff',transparent:true,opacity:.6,roughness:.05}),[(k%2?3:-3),.5,(k<2?3:-3)],false);water.add(c);w.cols.push(c)}
+  const wind=cell(-8.6,8.6,'#c9f6ff');const tw=group(wind,[0,0,0]);tw.add(mesh(new THREE.CylinderGeometry(.3,.4,5.4,8),std('#e9edf2'),[0,2.7,0]));const hub=group(tw,[0,5.4,0]);for(let b=0;b<3;b++){const bl=group(hub);bl.rotation.y=b*TAU/3;bl.add(mesh(new THREE.BoxGeometry(5,.12,.8),std('#f4f4f4'),[2.5,0,0]))}w.hub=hub;
+  const sw=pts(160,()=>[0,0,0,'#e8fbff'],.8,{opacity:.8});wind.add(sw);w.swirl=sw;
+  const grav=cell(8.6,8.6,'#c9a7ff');w.blocks=[];for(let k=0;k<7;k++){const b=mesh(new THREE.BoxGeometry(1.6,1.6,1.6),std(any(['#c9a7ff','#e9e3f2','#8fe3ff']),{flatShading:true}),[rr(-5,5),rr(1.5,5.5),rr(-5,5)]);grav.add(b);w.blocks.push(b)}
+  [-4,4].forEach(x=>grav.add(mesh(new THREE.CylinderGeometry(.5,.6,2.4,10),std('#d8c9a8'),[x,1.2,-5])));
+  const tower=group(F,[19,0,19]);tower.add(mesh(new THREE.CylinderGeometry(1.4,1.8,12,10),std('#e9edf2'),[0,6,0]),mesh(new THREE.CylinderGeometry(3.4,2.4,2.6,10),winMat('#d6f2ff','#8fe3ff',1.2),[0,13,0]));
+  w.trainees=walkers(F,10,i=>({c:[i%2?8.6:-8.6,i<5?-8.6:8.6],r:rr(2,5),a:rnd()*TAU,s:rr(.2,.5)*(i%2?1:-1),y:.5}));
+  pick(w,F,'campos-dom');hot(w,{id:'campos-dom',name:'Campos de Individualidade',at:[64,14,-14],cam:[16,18,30],lore:'campos-dom'})}
+ // ---------- Ginásio de Força e pista ----------
+ {const G=group(s,[-64,0,-14]);const tr=new THREE.Mesh(new THREE.RingGeometry(19,23,72).rotateX(-PI/2),std('#c0583e',{roughness:.9}));tr.scale.z=1.45;tr.position.y=.06;G.add(tr);
+  [20.3,21.7].forEach(r=>{const l=new THREE.Mesh(new THREE.RingGeometry(r,r+.12,96).rotateX(-PI/2),std('#ffffff'));l.scale.z=1.45;l.position.y=.08;G.add(l)});
+  G.add(mesh(new THREE.BoxGeometry(22,.6,30),stone,[0,.3,0]));const roof=new THREE.Mesh(new THREE.CylinderGeometry(10.5,10.5,30,40,1,true,-PI/2,PI),new THREE.MeshStandardMaterial({color:'#d6f2ff',transparent:true,opacity:.35,metalness:.4,roughness:.08,side:THREE.DoubleSide,depthWrite:false}));roof.rotation.x=PI/2;roof.position.y=.6;G.add(roof);
+  for(let k=0;k<7;k++){const a=new THREE.Mesh(new THREE.TorusGeometry(10.5,.25,6,30,PI),std('#9aa7b8',{metalness:.6}));a.position.set(0,.6,-15+k*5);G.add(a)}
+  const end=new THREE.Mesh(new THREE.CircleGeometry(10.5,40,0,PI),plaster);end.position.set(0,.6,-15);G.add(end);
+  const iron=std('#2f3442',{metalness:.6,roughness:.4});for(let k=0;k<4;k++){const r=group(G,[-6,.6,-10+k*5]);r.add(mesh(new THREE.BoxGeometry(.2,2.4,.2),iron,[-1.2,1.2,0]),mesh(new THREE.BoxGeometry(.2,2.4,.2),iron,[1.2,1.2,0]),mesh(new THREE.CylinderGeometry(.06,.06,4,6).rotateZ(PI/2),iron,[0,2.2,0]));[-1.8,1.8].forEach(x=>r.add(mesh(new THREE.CylinderGeometry(.7,.7,.25,16).rotateZ(PI/2),std('#c0392b'),[x,2.2,0])))}
+  const wall=group(G,[7,.6,-6]);wall.add(mesh(new THREE.BoxGeometry(.6,8,10),std('#8a7f72',{flatShading:true}),[0,4,0]));wall.add(pts(60,()=>[-.4,rr(.5,7.6),rr(-4.6,4.6),any(['#ff7aa2','#7fd8ff','#ffd36b','#7ed6a5'])],1.1,{opacity:1}));
+  for(let k=0;k<3;k++){const p=group(G,[5,.6,6+k*3.4]);p.add(mesh(new THREE.CylinderGeometry(.5,.55,3,12),std('#d8c9a8'),[0,1.5,0]))}
+  w.gym=walkers(G,12,i=>({c:[0,0],r:i<6?rr(2,5):0,a:rnd()*TAU,s:i<6?rr(.1,.2):0,y:.6}));w.runners=walkers(G,10,i=>({c:[0,0],r:21,e:1.45,a:i/10*TAU,s:.35}));
+  pick(w,G,'ginasio');hot(w,{id:'ginasio',name:'Ginásio de Força',at:[-64,15,-14],cam:[-18,14,32],lore:'ginasio'})}
+ // ---------- Quadras ----------
+ {const Q=group(s,[44,0,48],-.5);const ct=(col)=>canvasTex(256,416,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(10,10,W-20,H-20);g.beginPath();g.moveTo(10,H/2);g.lineTo(W-10,H/2);g.stroke();g.beginPath();g.arc(W/2,H/2,38,0,TAU);g.stroke();g.strokeRect(W/2-60,10,120,60);g.strokeRect(W/2-60,H-70,120,60)});
+  [[-8.5,'#3f7f5f'],[8.5,'#2f5f9a']].forEach(([x,c])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(15,24).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:ct(c),roughness:.8}));m.position.set(x,.1,0);m.receiveShadow=true;Q.add(m);
+   [-11,11].forEach(z=>Q.add(mesh(new THREE.BoxGeometry(4,2.4,.15),std('#f4f4f4'),[x,1.2,z])))});
+  for(let k=0;k<4;k++)Q.add(mesh(new THREE.BoxGeometry(2,1+k*.5,30),stone,[19+k*2,.5+k*.25,0]));
+  w.drill=walkers(Q,20,i=>({c:[i<10?-8.5:8.5,0],r:rr(2,7),e:1.6,a:rnd()*TAU,s:rr(.25,.5)*(i%2?1:-1),y:.1}));
+  pick(w,Q,'quadras');hot(w,{id:'quadras',name:'Quadras das Matilhas',at:[44,8,48],cam:[10,16,28],lore:'quadras'})}
+ // ---------- Anfiteatro ----------
+ {const P=group(s,[-44,0,48]);for(let k=0;k<6;k++)P.add(annSector(9+k*1.7,9+(k+1)*1.7,PI+.2,TAU-.2,.55+k*.55,k%2?stone:std('#e6dcc8')));
+  P.add(mesh(new THREE.BoxGeometry(14,1.2,7),std('#7a5a3e'),[0,.6,-1.5]));const shell=new THREE.Mesh(new THREE.SphereGeometry(8,40,16,0,PI,0,PI/2),std('#d9cbb6',{side:THREE.DoubleSide,roughness:.7}));shell.rotation.y=PI;shell.position.set(0,1.2,-2);P.add(shell);
+  const scr=mesh(new THREE.PlaneGeometry(9,4.2),new THREE.MeshBasicMaterial({map:canvasTex(512,240,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#1d2a63');gr.addColorStop(1,'#6a1d48');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#ffd6e6';g.font='600 34px Marcellus';g.textAlign='center';g.fillText('PALESTRA DO MÊS',W/2,80);g.fillStyle='#fff';g.font='400 26px Figtree';g.fillText('“O que Érebo ensina a quem volta”',W/2,140);g.fillStyle='#7fd8ff';g.font='700 18px Figtree';g.fillText('GRAU COPA · PALCO DAS VOZES',W/2,196)}),transparent:true,opacity:.92,side:THREE.DoubleSide}),[0,6.4,-2.6],false);P.add(scr);w.scr=scr;
+  w.audience=walkers(P,40,i=>{const k=i%5;return{c:[0,0],r:9.85+k*1.7,a:.35+rnd()*(PI-.7),s:.00001,y:.55+k*.55}});
+  const sp=new THREE.SpotLight(0xffe2b0,1.4,40,.5,.5,1);sp.position.set(0,14,10);sp.target.position.set(0,1,-2);P.add(sp,sp.target);
+  pick(w,P,'palco');hot(w,{id:'palco',name:'Anfiteatro · Palco das Vozes',at:[-44,11,44],cam:[0,10,26],lore:'palco'})}
+ // ---------- Monte do Silêncio ----------
+ {const M=group(s,[-74,0,-70]);const geo=new THREE.ConeGeometry(30,30,64,12);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=fbm(x*.08+3,z*.08+1,3);const k=1+(n-.5)*.35;if(y<14.9){p.setX(i,x*k);p.setZ(i,z*k)}p.setY(i,y+(y>13?-2.5:0))}geo.computeVertexNormals();
+  const hill=mesh(geo,std('#6f9a52',{flatShading:true}),[0,13,0]);M.add(hill);M.add(inst(new THREE.DodecahedronGeometry(1,0),std('#8a8f84',{flatShading:true}),30,o=>{const a=rnd()*TAU,h=rr(2,22),r=(30-h)*.97;o.position.set(Math.cos(a)*r,h,Math.sin(a)*r);o.scale.setScalar(rr(1,2.6))}));
+  const sp=[];for(let j=0;j<=60;j++){const t=j/60,h=1+t*24,r=(30-h)*1.0+.6,a=t*TAU*2.2;sp.push([Math.cos(a)*r,h+.2,Math.sin(a)*r])}M.add(tube(sp,.7,pave,200));
+  const top=group(M,[0,25.5,0]);top.add(mesh(new THREE.CylinderGeometry(3.4,3.4,.5,6),std('#d9cdb5'),[0,.25,0]));for(let k=0;k<6;k++){const a=k/6*TAU;top.add(mesh(new THREE.CylinderGeometry(.16,.16,3.4,6),wood,[Math.cos(a)*3,2,Math.sin(a)*3]))}top.add(mesh(new THREE.ConeGeometry(4.4,2,6),std('#3b4a5a'),[0,4.6,0]));
+  const tr=group(M,[4.5,25,2]);tr.add(mesh(new THREE.CylinderGeometry(.3,.5,4,6),std('#6b4a3a'),[0,2,0]),mesh(new THREE.IcosahedronGeometry(2,1),std('#c0392b',{flatShading:true}),[0,4.6,0]));
+  [[10,11,14],[-12,8,9],[2,14,-12]].forEach(([x,y,z])=>{const c=group(M,[x*1.05,y,z*1.05]);c.lookAt(0,y,0);c.add(mesh(new THREE.BoxGeometry(3,2.6,3),std('#a49b8c',{flatShading:true}),[0,1.3,0]),mesh(new THREE.BoxGeometry(.9,1.6,.1),std('#2a2622'),[0,.8,1.52]))});
+  const fl=[];for(let k=0;k<9;k++){const t=k/8;fl.push([-3+t*6,26.6+Math.sin(t*PI)*-.6,-3+t*2])}M.add(tube(fl,.03,std('#555'),20));w.flagsM=[];for(let k=1;k<8;k++){const f=mesh(new THREE.PlaneGeometry(.6,.8),std(['#c0392b','#2f6fa8','#e2c07a','#4f6f3f','#f4f4f4'][k%5],{side:THREE.DoubleSide}),[-3+k/8*6,26.1+Math.sin(k/8*PI)*-.6,-3+k/8*2],false);M.add(f);w.flagsM.push(f)}
+  w.hermit=walkers(top,1,()=>({c:[0,0],r:.0001,a:0,s:0,y:.5}));
+  pick(w,M,'monte');hot(w,{id:'monte',name:'Monte do Silêncio',at:[-74,34,-70],cam:[30,12,46],lore:'monte'})}
+ // ---------- Salão das Lâminas ----------
+ {const L=group(s,[46,0,-42],-.35);L.add(mesh(new THREE.BoxGeometry(24,.8,14),stone,[0,.4,0]));L.add(mesh(new THREE.BoxGeometry(22,8,12),std('#efe6d6'),[0,4.8,0]));
+  for(let k=0;k<7;k++)L.add(mesh(new THREE.BoxGeometry(.6,8,.6),wood,[-10.5+k*3.5,4.8,6.1]));const rf=mesh(new THREE.CylinderGeometry(8.4,8.4,25,3),std('#39404c'),[0,10.6,0]);rf.rotation.z=PI/2;rf.scale.set(1,1,.62);L.add(rf);
+  EL.SCHOOLS.forEach((sc,k)=>{const b=mesh(new THREE.PlaneGeometry(2,5.4),std(sc.color,{side:THREE.DoubleSide}),[-7+k*3.5,5.4,6.5],false);L.add(b);(w.lban=w.lban||[]).push(b)});
+  const sg=group(L,[0,9.6,6.4]);[-1,1].forEach(d=>{const bl=mesh(new THREE.BoxGeometry(5,.22,.06),std('#e6ecf4',{metalness:.6,roughness:.2}),[0,0,0]);bl.rotation.z=d*.6;sg.add(bl)});
+  pick(w,L,'go-laminas');door(w,'laminas',anchor(L,0,15,0),{name:'Salão das Lâminas',verb:'Entrar no'})}
+ // ---------- Campo das Matilhas ----------
  {const g=group(s,[-34,0,12]);g.add(mesh(new THREE.CylinderGeometry(9,9,.3,40),std('#c9a873'),[0,.15,0]));const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.15,6,40),std('#f4f4f4'));ring.rotation.x=PI/2;ring.position.y=.35;g.add(ring);
   for(let k=0;k<5;k++){const a=k/5*TAU;const d=group(g,[Math.cos(a)*7.5,0,Math.sin(a)*7.5]);d.add(mesh(new THREE.CylinderGeometry(.12,.12,3,6),std('#6b4a3a'),[0,1.5,0]),mesh(new THREE.CylinderGeometry(.5,.45,1.6,10),std('#d8c9a8'),[0,2.4,0]),mesh(new THREE.BoxGeometry(2,.2,.2),std('#6b4a3a'),[0,2.6,0]))}
   w.spar=walkers(g,8,i=>({c:[0,0],r:i%2?2.2:2.6,a:i*PI/4,s:i%2?.6:-.6}));pick(w,g,'matilhas');hot(w,{id:'matilhas',name:'Campo das Matilhas',at:[-34,6,12],cam:[-6,10,18],lore:'matilhas'})}
- // pavilhão da Escuta
+ // ---------- Pavilhão da Escuta ----------
  {const g=group(s,[34,0,12]);const pool=new THREE.Mesh(new THREE.CircleGeometry(9,40).rotateX(-PI/2),waterMat('#3fa6c8'));pool.position.y=.1;g.add(pool);w.water.push(pool.material);
-  g.add(mesh(new THREE.CylinderGeometry(4,4,.5,6),std('#d9cdb5'),[0,.6,0]));for(let k=0;k<6;k++){const a=k/6*TAU;g.add(mesh(new THREE.CylinderGeometry(.2,.2,4,6),std('#6b4a3a'),[Math.cos(a)*3.6,2.8,Math.sin(a)*3.6]))}g.add(mesh(new THREE.ConeGeometry(5.4,2.4,6),std('#3b4a5a'),[0,6,0]));
+  g.add(mesh(new THREE.CylinderGeometry(4,4,.5,6),std('#d9cdb5'),[0,.6,0]));for(let k=0;k<6;k++){const a=k/6*TAU;g.add(mesh(new THREE.CylinderGeometry(.2,.2,4,6),wood,[Math.cos(a)*3.6,2.8,Math.sin(a)*3.6]))}g.add(mesh(new THREE.ConeGeometry(5.4,2.4,6),std('#3b4a5a'),[0,6,0]));
   w.monks=walkers(g,4,i=>({c:[0,0],r:1.6,a:i*PI/2,s:.0001,y:.85}));const lot=pts(30,()=>{const a=rnd()*TAU,d=rr(5,8.5);return[Math.cos(a)*d,.3,Math.sin(a)*d,'#ffc6e0']},1.2,{opacity:.9});g.add(lot);
   pick(w,g,'escuta');hot(w,{id:'escuta',name:'Pavilhão da Escuta',at:[34,8,12],cam:[6,8,16],lore:'escuta'})}
- w.win.push(lampPosts(s,[[-10,12],[10,12],[-14,-2],[14,-2]]));
- w.people=walkers(s,22,i=>({c:[0,0],r:rr(5,15),a:rnd()*TAU,s:rr(.05,.1)*(rnd()<.5?-1:1)}));
- w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Os sete Graus',f:()=>selectHot('grau3')},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
- w.update=(dt,now)=>{w.people.update(now);w.spar.update(now);w.ring.rotation.y+=dt;w.pet.rotation.y+=dt*.1;const p=w.pet.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.8;if(y<0)y=12;p.setY(i,y)}p.needsUpdate=true;
-  w.cords.forEach((m,k)=>m.emissiveIntensity=.2+.25*Math.sin(now*2+k))};
+ w.win.push(lampPosts(s,[[-10,12],[10,12],[-14,-2],[14,-2],[0,-40],[30,-30],[-30,-30],[40,20],[-40,20]]));
+ w.people=walkers(s,40,i=>({c:[0,0],r:rr(5,40),a:rnd()*TAU,s:rr(.03,.07)*(rnd()<.5?-1:1)}));
+ const tour=()=>{closePanel();flyPath([{p:[30,40,-20],t:[0,14,-66],d:2.6,f:()=>showInfo('biblioteca'),wait:3200},{p:[90,30,16],t:[64,2,-14],d:2.6,f:()=>showInfo('campos-dom'),wait:3200},{p:[-30,28,20],t:[-64,4,-14],d:2.6,f:()=>showInfo('ginasio'),wait:3200},{p:[60,24,84],t:[44,0,48],d:2.4,f:()=>showInfo('quadras'),wait:3200},{p:[-44,20,82],t:[-44,3,44],d:2.4,f:()=>showInfo('palco'),wait:3200},{p:[-30,40,-30],t:[-74,18,-70],d:2.6,f:()=>showInfo('monte'),wait:3200},{p:[70,20,-10],t:[46,5,-42],d:2.6,f:()=>showInfo('escolas-lamina'),wait:3000},{p:[0,78,128],t:[0,0,-8],d:2.6}])};
+ w.acts=[{l:'Passeio pela Academia',icon:'play',cls:'gold',f:tour},{l:'Vista geral',icon:'map',f:goHome},{l:'Grande Biblioteca',f:()=>selectHot('biblioteca')},{l:'Campos de Individualidade',f:()=>selectHot('campos-dom')},{l:'Os sete Graus',f:()=>selectHot('grau3')},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
+ w.update=(dt,now)=>{w.people.update(now);w.spar.update(now);w.trainees.update(now);w.gym.update(now);w.runners.update(now);w.drill.update(now);w.audience.update(now);w.hermit.update(now);
+  w.ring.rotation.y+=dt;w.pet.rotation.y+=dt*.1;const p=w.pet.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.8;if(y<0)y=12;p.setY(i,y)}p.needsUpdate=true;
+  w.cords.forEach((m,k)=>m.emissiveIntensity=.2+.25*Math.sin(now*2+k));w.shelves.rotation.y+=dt*.04;w.drones.forEach(D=>{const a=now*D.s+D.p;D.d.position.set(Math.cos(a)*D.r,D.y+Math.sin(now+D.p),Math.sin(a)*D.r);D.d.rotation.y+=dt*2});
+  w.cflames.forEach((f,k)=>f.scale.set(1+.2*Math.sin(now*9+k),1+.5*Math.abs(Math.sin(now*5+k*2)),1));w.cols.forEach((c,k)=>{const h=1+5*Math.abs(Math.sin(now*.8+k));c.scale.y=h;c.position.y=h/2});w.hub.rotation.y+=dt*4;
+  const sp=w.swirl.geometry.attributes.position;for(let i=0;i<sp.count;i++){const a=now*2+i*.4,r=1+(i%20)*.3,y=(i*.13+now*1.5)%6.5;sp.setXYZ(i,Math.cos(a)*r,y,Math.sin(a)*r)}sp.needsUpdate=true;
+  w.blocks.forEach((b,k)=>{b.position.y=2.5+Math.sin(now*.9+k)*1.6;b.rotation.x+=dt*.3;b.rotation.y+=dt*.2});w.flagsM.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.4);w.lban.forEach((b,k)=>b.rotation.y=Math.sin(now*1.2+k)*.12)};
 }});
 
 /* ================= VILA DA RAIZ ================= */

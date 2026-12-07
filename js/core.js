@@ -141,7 +141,7 @@ function showInfo(x,opt={}){const info=infoOf(x);if(!info)return;const was=panel
  if(info.scene&&EL.scenes[info.scene]&&(!cur||info.scene!==cur.id))acts.push({l:'Ir até '+EL.scenes[info.scene].title,go:true,f:()=>go(info.scene,{then:()=>showInfo(info.id||info)})});
  acts.forEach(a=>{const b=document.createElement('button');b.className='b sm'+(a.go?' gold':'');b.innerHTML=(a.go?'<svg><use href="#i-door"/></svg>':'')+'<span></span>';b.querySelector('span').textContent=a.l;b.onclick=a.f;pa.appendChild(b)});
  const rl=$('#pRel');rl.innerHTML='';if(info.rel&&info.rel.length){rl.innerHTML='<span>Leia também</span>';info.rel.forEach(id=>{if(!EL.byId[id])return;const c=document.createElement('button');c.className='chip';c.textContent=relTitle(id);c.onclick=()=>showInfo(id);rl.appendChild(c)})}
- panel.scrollTop=0;if(EL.onInfo)EL.onInfo(info)}
+ panel.scrollTop=0;if(EL.fillPortraits)EL.fillPortraits($("#pBody"));if(EL.onInfo)EL.onInfo(info)}
 function closePanel(){if(panel.hidden)return;panel.hidden=true;document.body.classList.remove('panel-open');selId=null;lblEls.forEach(e=>e.classList.remove('act'));resize()}
 $('#pClose').onclick=closePanel;
 
