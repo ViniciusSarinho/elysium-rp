@@ -110,14 +110,16 @@ function faceGeo(part,fem){const L=[];[-1,1].forEach(s=>{const az=.4*s,ry=-az,ex
  const P=(f,dy=0,dz=0)=>[ex+nx*f,ey+dy,ez+nz*f+dz];
  if(part==='w')L.push([new THREE.SphereGeometry(1,16,12),MX([ex,ey,ez],q,[.0085,EH,EW])]);
  if(part==='i')L.push([new THREE.SphereGeometry(1,14,12),MX(P(.0042,-.003),q,[.0064,EH*.86,EW*.7])]);
+ if(part==='t')L.push([new THREE.SphereGeometry(1,10,8),MX(P(.0078,-.001),q,[.004,EH*.2,EW*.2])]);
  if(part==='p')L.push([new THREE.SphereGeometry(1,12,10),MX(P(.0074,-.005),q,[.0042,EH*.5,EW*.4])]);
  if(part==='h'){L.push([new THREE.SphereGeometry(1,10,8),MX(P(.0115,EH*.32,-s*.007),q,[.003,.0095,.0075])]);L.push([new THREE.SphereGeometry(.0036,6,5),MX(P(.0115,-EH*.4,s*.006))])}
  if(part==='l'){L.push([new THREE.BoxGeometry(.012,.013,EW*1.5),MX(P(.003,EH*.95,-s*EW*.3),QE(s*(fem?.05:-.12),ry,0))]);L.push([new THREE.BoxGeometry(.012,.012,EW*1.3),MX(P(.002,EH*.78,s*EW*.62),QE(s*(fem?.42:.2),ry,0))]);L.push([new THREE.BoxGeometry(.01,.008,.006),MX(P(.001,EH*.2,-s*EW*.98))]);
   L.push([new THREE.BoxGeometry(.01,.011,.024),MX([ex-.008,ey+EH*.62,ez+s*EW*1.1],QE(s*.7,ry,0))]);
   L.push([new THREE.BoxGeometry(.007,.0045,EW*.95),MX(P(.004,-EH*.9,s*EW*.38),QE(s*-.25,ry,0))]);
-  L.push([new THREE.BoxGeometry(.008,fem?.0055:.0095,fem?.03:.042),MX([.083,.056+(fem?.006:0),(fem?.048:.045)*s],QE(s*(fem?-.12:-.3),ry*.8,0))])}});
- if(part==='l'){L.push([new THREE.BoxGeometry(.005,.004,fem?.02:.027),MX([.091,-.074,0])]);L.push([new THREE.BoxGeometry(.004,.017,.0045),MX([.1,-.042,.006],QE(0,0,.3))])}
+}});
+ if(part==='l'){L.push([new THREE.BoxGeometry(.004,.017,.0045),MX([.1,-.042,.006],QE(0,0,.3))])}
  return mergeG(L)}
+function arcGeo(r,a){const g=new THREE.TorusGeometry(r,.0034,5,14,PI-2*a);g.rotateZ(PI+a);g.translate(0,r,0);g.rotateY(-PI/2);return g}
 /* mechas de cabelo: cones curvados, juntados numa só malha por penteado */
 function clumpGeo(r,L,bend){const g=new THREE.ConeGeometry(r,L,6,4,false);g.translate(0,L/2,0);g.scale(.62,1,1.28);const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)/L;p.setX(i,p.getX(i)+bend*L*t*t)}g.computeVertexNormals();return g}
 function basisM(pos,dir,bd){const y=dir.clone().normalize(),x=bd.clone().addScaledVector(y,-bd.dot(y));if(x.lengthSq()<1e-6)x.set(1,0,0).addScaledVector(y,-y.x);x.normalize();const z=V(0,0,0).crossVectors(x,y);return new THREE.Matrix4().makeBasis(x,y,z).setPosition(pos)}
@@ -195,7 +197,12 @@ function makeRig(look,M,ink,pr,opt={}){const lk=Object.assign({},LOOK[look]||LOO
  R.head=nd();const h=R.head;
  add(h,G('head'+F,()=>headGeo(F)),ink?'face':'skin');
  [-1,1].forEach(s=>add(h,G('ear',()=>new THREE.SphereGeometry(.02,8,8).scale(.5,1.2,.45)),ink?'face':'skin',false).position.set(-.012,-.012,s*.088));
- add(h,G('eyW'+F,()=>faceGeo('w',F)),'eyeW',false);add(h,G('eyI'+F,()=>faceGeo('i',F)),'eye',false);add(h,G('eyP'+F,()=>faceGeo('p',F)),'line',false);R.eyH=add(h,G('eyH'+F,()=>faceGeo('h',F)),'hl',false);add(h,G('eyL'+F,()=>faceGeo('l',F)),'line',false);
+ R.eyG=new THREE.Group();R.eyG.position.y=-.017;h.add(R.eyG);const eg=R.eyG,ey=m=>{m.position.y=.017;return m};
+ ey(add(eg,G('eyW'+F,()=>faceGeo('w',F)),'eyeW',false));R.eyI=ey(add(eg,G('eyI'+F,()=>faceGeo('i',F)),'eye',false));R.eyP=ey(add(eg,G('eyP'+F,()=>faceGeo('p',F)),'line',false));R.eyT=ey(add(eg,G('eyT'+F,()=>faceGeo('t',F)),'line',false));R.eyT.visible=false;R.eyH=ey(add(eg,G('eyH'+F,()=>faceGeo('h',F)),'hl',false));ey(add(eg,G('eyL'+F,()=>faceGeo('l',F)),'line',false));
+ R.br=[1,-1].map(s=>{const b=add(h,G('brow'+F,()=>new THREE.BoxGeometry(.008,F?.0055:.0095,F?.03:.042)),'line',false);b.userData.s=s;b.userData.y=.056+(F?.006:0);b.position.set(.083,b.userData.y,(F?.048:.045)*s);b.rotation.set(s*(F?-.12:-.3),-.32*s,0);return b});
+ R.ml=add(h,G('mouthL'+F,()=>new THREE.BoxGeometry(.006,.0058,F?.022:.03)),'line',false);R.ml.position.set(.091,-.074,0);
+ R.ml2=add(h,G('mouthL'+F,()=>new THREE.BoxGeometry(.006,.0058,F?.022:.03)),'line',false);R.ml2.visible=false;R.te2=add(h,G('teeth'+F,()=>new THREE.BoxGeometry(.006,.0055,F?.03:.036)),'eyeW',false);R.te2.visible=false;R.mdx=lk.beard?.007:0;
+ R.ms=add(h,G('mouthS'+F,()=>arcGeo(F?.02:.026,.85)),'line',false);R.ms.visible=false;R.look=look;R.seed=seed;
  R.mo=add(h,G('mouthO'+F,()=>new THREE.SphereGeometry(1,14,10).scale(.007,F?.015:.017,F?.021:.026)),'line',false);R.mo.position.set(.083,-.074,0);R.te=add(h,G('teeth'+F,()=>new THREE.BoxGeometry(.006,.0055,F?.03:.036)),'eyeW',false);R.te.position.set(.0885,-.063,0);R.mo.visible=R.te.visible=false;
  add(h,G('hair'+lk.hair+F+(seed%4),()=>hairGeo(lk.hair,seed%4,F)),lk.hl&&ink?'hairL':'hair');
  if(lk.mous)add(h,G('mous',()=>new THREE.BoxGeometry(.012,.01,.07)),'hair').position.set(.105,-.052,0);
@@ -298,13 +305,69 @@ function prep(keys){let prev=Object.assign({},DEF);const K=keys.map(([t,o])=>{co
  k.hg=!k.hs&&(o.h==='g'||(!!o.hc&&o.h===undefined)||(o.h===undefined&&!!prev.hg));if(k.hg)guardHand(k,k.hc||GR);
  k.ease=o.ease;k.st=o.st;k.hit=o.hit;prev=Object.assign({},k);delete prev.ease;delete prev.st;delete prev.hit;return k});K.dur=K[K.length-1].t;return K}
 const sm=u=>u*u*(3-2*u);
-function evalK(K,t,out){let i=0;const n=K.length;if(n===1){i=0}else{while(i<n-2&&t>=K[i+1].t)i++}const a=K[i],b=K[Math.min(i+1,n-1)];
- let u=b.t>a.t?clamp((t-a.t)/(b.t-a.t),0,1):1;const e=b.ease;u=e==='snap'?1-Math.pow(1-u,3.2):e==='wind'?u*u:e==='lin'?u:sm(u);
- for(const f of NUMF){const A=a[f],B=b[f];if(Array.isArray(A)){const o=out[f]||(out[f]=[]);for(let j=0;j<A.length;j++)o[j]=A[j]+(B[j]-A[j])*u}else out[f]=A+(B-A)*u}
- out.lhA=a.lh;out.lhB=b.lh;out.u=u;out.sw=u>=1?b.sw:a.sw;return out}
+function evalK(K,t,out,S){let i=0;const n=K.length;if(n===1){i=0}else{while(i<n-2&&t>=K[i+1].t)i++}const a=K[i],b=K[Math.min(i+1,n-1)];
+ let tt=t,hs=0;const sg=b.t-a.t;
+ if(S&&a.hit&&sg>0){const hd=Math.min(S.hold,sg*.6),d=t-a.t;if(d<hd){tt=a.t;hs=1-d/hd}else tt=a.t+(d-hd)*sg/(sg-hd)}// quadro de impacto congelado
+ const u0=sg>0?clamp((tt-a.t)/sg,0,1):1,e=b.ease,sp=S?S.sp:3.2;let u=e==='snap'?1-Math.pow(1-u0,sp):e==='wind'?u0*u0:e==='lin'?u0:sm(u0);const uf=u;
+ if(S&&e==='snap'){const A=S.ant*clamp((sg-.08)/.25,0,1),aw=S.aw;if(A>0)u=u0<aw?-A*Math.sin(PI/2*u0/aw):-A+(1+A)*(1-Math.pow(1-(u0-aw)/(1-aw),sp))}// antecipação
+ let ov=0,pk=null;if(S&&a.ease==='snap'&&i>0){const q=(tt-a.t)/.22;if(q>0&&q<1){ov=S.ovs*Math.sin(PI*q)*(1-q*.4);pk=K[i-1]}}// passa do ponto e volta
+ for(const f of NUMF){const ft=f==='fl'||f==='fr'||f==='fk',uu=ft?uf:u,A=a[f],B=b[f],w=ov&&!ft&&f!=='lk'?ov*(f==='r'?.5:1):0;
+  if(Array.isArray(A)){const o=out[f]||(out[f]=[]),Q=pk&&pk[f];for(let j=0;j<A.length;j++)o[j]=A[j]+(B[j]-A[j])*uu+(w?(A[j]-Q[j])*w:0)}else out[f]=A+(B-A)*uu+(w?(A-pk[f])*w:0)}
+ if(hs>0){const k=S.shk*hs;out.r[0]+=Math.sin(t*97)*k;out.r[2]+=Math.cos(t*83)*k;out.h[1]+=Math.sin(t*71)*k}// tremor do impacto
+ out.lhA=a.lh;out.lhB=b.lh;out.u=clamp(u,0,1);out.sw=uf>=1?b.sw:a.sw;return out}
 function stepAt(K,t){let s=0;K.forEach(k=>{if(k.st!=null&&t>=k.t)s=k.st});return s}
-function poseRig(R,K,t){const dt=.03;evalK(K,t,R.P);evalK(K,Math.max(0,t-dt),R.P2);solve(R,R.P,R.J);solve(R,R.P2,R.J2);edgeOf(R,R.J,R.J2,dt,R.P);place(R,R.J,R.P);chains(R,R.J,R.J2,dt,t);
- if(R.mo){let e=false;for(let i=0;i<K.length;i++){const k=K[i];if(k.hit&&t>k.t-.24&&t<k.t+.42){e=true;break}}R.mo.visible=R.te.visible=e;R.eyH.visible=!e}}
+/* cada escola se move do seu jeito: antecipação, impacto congelado, passar do ponto, respiração e ritmo próprio */
+const STY={
+ shiokaze:{ant:.1,aw:.42,sp:5.2,hold:.4,ovs:.04,lean:5,drop:.035,br:[.006,1.6,4.4],shk:.006},
+ salle:{ant:.05,aw:.28,sp:3.6,hold:.08,ovs:.12,lean:4,drop:.015,br:[.003,1,3],bob:[.024,.6],shk:.003},
+ destreza:{ant:.05,aw:.3,sp:3,hold:.14,ovs:.06,lean:3,drop:.012,br:[.004,1,3.6],circ:[.014,5,4.8],shk:.003},
+ montante:{ant:.2,aw:.5,sp:2.6,hold:.28,ovs:.16,lean:10,drop:.075,br:[.01,2.6,4.6],sway:[.012,3,5.2],shk:.013},
+ kazekiri:{ant:.08,aw:.24,sp:4.4,hold:.12,ovs:.1,lean:7,drop:.03,br:[.005,1.2,2.4],fid:[.012,6],shk:.006},
+ neido:{ant:.12,aw:.35,sp:3.4,hold:.18,ovs:.12,lean:7,drop:.045,br:[.005,1.2,3],sway:[.03,5,2.6],shk:.008},
+ cadetes:{ant:.04,aw:.25,sp:4,hold:.1,ovs:.03,lean:3,drop:.02,br:[.002,.5,3.6],shk:.004},
+ rival:{ant:.08,aw:.3,sp:3.2,hold:.16,ovs:.08,lean:5,drop:.03,br:[.005,1.2,3.4],shk:.006}};
+const styOf=R=>STY[R.look]||STY.rival;
+function kTimes(K){if(!K._sk){K._sk=K.filter(k=>k.ease==='snap'||k.hit).map(k=>k.t);K._hk=K.filter(k=>k.hit).map(k=>k.t)}return K}
+const win=(d,a,b,f)=>d<a-f||d>b+f?0:d<a?1-(a-d)/f:d>b?1-(d-b)/f:1;
+function actOf(K,t){let a=0;for(const x of K._sk)a=Math.max(a,win(t-x,-.45,.35,.2));return a}
+function hitG(K,t){let g=0;for(const x of K._hk){const d=t-x;g=Math.max(g,d<-.06||d>.8?0:d<0?1+d/.06:Math.exp(-d/.2))}return g}
+function layer(P,t,S,K){const c=1-actOf(K,t),T2P=2*PI;
+ const b=Math.sin(T2P*t/S.br[2]);P.r[1]+=S.br[0]*b*(.4+.6*c);P.cl+=S.br[1]*b;P.h[1]+=S.br[0]*.6*b;
+ if(S.bob){const y=-S.bob[0]*Math.pow(Math.abs(Math.sin(PI*t/S.bob[1])),.7)*c;P.r[1]+=y;P.h[1]+=y*.85}
+ if(S.circ){const a=T2P*t/S.circ[2],k=c*S.circ[0];P.r[0]+=Math.cos(a)*k;P.r[2]+=Math.sin(a)*k;P.d[0]+=Math.sin(a)*S.circ[1]*c;P.d[1]+=Math.cos(a)*S.circ[1]*.6*c}
+ if(S.sway){const a=Math.sin(T2P*t/S.sway[2]);P.r[2]+=S.sway[0]*a*c;P.tw+=S.sway[1]*a*c;P.l+=S.sway[1]*.4*Math.abs(a)*c}
+ if(S.fid){const f=S.fid[1];P.h[1]+=S.fid[0]*Math.sin(t*f*2.1)*Math.sin(t*f*.7)*c;P.tw+=3*Math.sin(t*f*.5)*c;P.d[0]+=4*Math.sin(t*f*.9)*c}
+ const g=hitG(K,t);if(g>0){P.r[1]-=S.drop*g;P.l+=S.lean*g;P.h[1]-=S.drop*g*.6}}
+/* expressões: em repouso, ao preparar o golpe e no impacto */
+const EXP={
+ shiokaze:[{b:.42,sq:.74,m:'line'},{b:.6,sq:.52,m:'line'},{b:.72,sq:.42,m:'grit'}],
+ salle:[{b:.06,sq:.94,m:'smirk',ar:.006},{b:.32,sq:.8,m:'line'},{b:.36,sq:1.05,m:'kiai'}],
+ destreza:[{b:.2,sq:.86,m:'line',ar:.009},{b:.36,sq:.74,m:'line',ar:.009},{b:.46,sq:.7,m:'grit'}],
+ montante:[{b:.56,sq:.86,m:'frown'},{b:.72,sq:.7,m:'grit'},{b:.82,sq:1.15,m:'shout',tp:1}],
+ kazekiri:[{b:.34,sq:1,m:'grin'},{b:.6,sq:.8,m:'grin'},{b:.76,sq:1.1,m:'shout'}],
+ neido:[{b:0,sq:.96,m:'smile'},{b:.3,sq:.84,m:'smile'},{b:.52,sq:.92,m:'kiai'}],
+ cadetes:[{b:.3,sq:.9,m:'line'},{b:.46,sq:.8,m:'line'},{b:.6,sq:1,m:'shout'}],
+ rival:[{b:.5,sq:.9,m:'frown'},{b:.6,sq:.8,m:'grit'},{b:.62,sq:1.1,m:'shout'}],
+ base:[{b:.3,sq:.9,m:'line'},{b:.45,sq:.82,m:'line'},{b:.6,sq:1.05,m:'shout'}]};
+function face(R,K,t){if(!R.br)return;const E=EXP[R.look]||(R.look==='rivalN'?EXP.rival:EXP.base),F=R.lk.fem?.1:0;let wa=0,wh=0;
+ for(const x of K._hk){const d=t-x;wh=Math.max(wh,win(d,-.12,.4,.08));wa=Math.max(wa,win(d,-.5,-.12,.12))}
+ for(const x of K._sk){wa=Math.max(wa,win(t-x,-.4,-.05,.1)*.8)}
+ const r=E[0],a=E[1],h=E[2],L=(k,z)=>{const v0=r[k]||z,v1=a[k]==null?v0:a[k],v2=h[k]==null?v1:h[k];return lerp(lerp(v0,v1,wa),v2,wh)};
+ const b=L('b',0)-F,ar=L('ar',0);let sq=L('sq',1);
+ const bl=(t*1.3+R.seed*.37)%3.4;if(wa+wh<.3&&bl<.13)sq*=.12+Math.abs(bl-.065)*12;// piscar
+ R.eyG.scale.y=Math.max(.08,sq);
+ R.br.forEach(o=>{const s=o.userData.s,up=s>0?ar:0;o.rotation.x=-s*b+s*up*18;o.position.y=o.userData.y-b*.006+up-(sq<.7?(.7-sq)*.02:0)});
+ const m=wh>.5?h.m:wa>.5?a.m:r.m,tp=wh>.5&&h.tp;R.eyI.visible=R.eyP.visible=!tp;R.eyT.visible=!!tp;R.eyH.visible=!tp;
+ const mo=R.mo,te=R.te,t2=R.te2,ml=R.ml,m2=R.ml2,ms=R.ms,x=R.mdx;mo.visible=te.visible=t2.visible=m2.visible=ms.visible=false;ml.visible=true;ml.rotation.x=0;
+ ml.position.set(.092+x,-.074,0);te.scale.set(1,1,1);te.position.set(.0885+x,-.063,0);t2.scale.set(1,1,.8);t2.position.set(.0885+x,-.086,0);mo.scale.set(1,1,1);mo.position.set(.083+x,-.074,0);
+ if(m==='shout'||m==='kiai'){ml.visible=false;mo.visible=te.visible=t2.visible=true;mo.scale.set(1,1.2,1.12);mo.position.y=-.076;t2.position.y=-.089;if(m==='kiai'){mo.scale.set(1,.62,.72);te.position.y=-.066;te.scale.z=.75;t2.position.y=-.082;t2.scale.z=.6}}
+ else if(m==='grit'){te.visible=m2.visible=true;te.position.y=-.0745;te.scale.set(1.2,1.6,1.15);ml.position.y=-.0705;m2.position.set(.092+x,-.0785,0)}
+ else if(m==='grin'){ml.visible=false;mo.visible=te.visible=true;mo.scale.set(1,.42,1.25);mo.position.y=-.077;te.position.y=-.0735;te.scale.set(1,1,1.1)}
+ else if(m==='smile'){ml.visible=false;ms.visible=true;ms.position.set(.0935+x,-.078,0);ms.rotation.x=0}
+ else if(m==='frown'){ml.visible=false;ms.visible=true;ms.position.set(.0935+x,-.07,0);ms.rotation.x=PI}
+ else if(m==='smirk'){ml.rotation.x=.32;ml.position.set(.092+x,-.0725,.004)}}
+function poseRig(R,K,t){const dt=.03,S=styOf(R),t2=Math.max(0,t-dt);kTimes(K);evalK(K,t,R.P,S);evalK(K,t2,R.P2,S);layer(R.P,t,S,K);layer(R.P2,t2,S,K);
+ solve(R,R.P,R.J);solve(R,R.P2,R.J2);edgeOf(R,R.J,R.J2,dt,R.P);place(R,R.J,R.P);chains(R,R.J,R.J2,dt,t);face(R,K,t)}
 /* ponto de impacto de uma chave */
 function hitPoint(R,K,k,o){evalK(K,k.t,R.P);solve(R,R.P,R.J);const L=R.L;if(Array.isArray(k.hit))return o.fromArray(k.hit);if(typeof k.hit==='string'&&k.hit.length<=4&&R.J[k.hit]&&R.J[k.hit].isVector3)return o.copy(R.J[k.hit]);if(k.hit==='hilt')return o.copy(R.J.S);if(k.hit==='gnd'){o.copy(R.J.S).addScaledVector(R.J.D,GY+L*.9);o.y=0;return o}return o.copy(R.J.S).addScaledVector(R.J.D,GY+L*(k.hit==='mid'?.5:.93))}
 
@@ -459,7 +522,7 @@ const idle=p=>prep([[0,X(p)],[1.6,{r:[p.r[0],p.r[1]-.012,p.r[2]],l:(p.l||0)+1.2}
 const PK=new Map();const P_=k=>{if(!PK.has(k))PK.set(k,prep(k));return PK.get(k)};
 
 /* ================= O MANGÁ ================= */
-const MG={el:$('#manga'),st:$('#mgStage'),sc:null,pg:0,pages:[],pans:[],t0:0,slow:false,raf:0,dir:1};
+const MG={el:$('#manga'),st:$('#mgStage'),sc:null,pg:0,pages:[],pans:[],t0:0,slow:false,raf:0,dir:1};EL._mg={MG,TECH,P_,idle,COVER,DRILL,XDRILL:typeof XDRILL!=='undefined'?XDRILL:null};/* depuração */
 let MS=null;
 function mInit(){if(MS)return MS;const r3=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r3.setPixelRatio(1);r3.setClearColor(0,0);r3.autoClear=false;r3.setSize(16,16,false);
  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.05,60);
