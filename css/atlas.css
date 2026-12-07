@@ -322,7 +322,7 @@ body.vista #top>:not(.top-r),body.vista .top-r>:not(#bVista),body.vista #scard,b
 .sfx.st{right:5%;top:6%;font-size:clamp(28px,3.6vw,56px);-webkit-text-stroke-width:2px;text-shadow:3px 3px 0 var(--sc)}
 .pn.inv .sfx{color:#f6f2ea;-webkit-text-stroke-color:#0b0b0c}
 .sfx.dyn{opacity:0;left:50%;top:10%}
-.spec{position:absolute;left:14px;right:14px;bottom:12px;z-index:2;color:#111}
+.spec{position:absolute;left:0;right:0;bottom:0;z-index:2;color:#111;background:#f6f2ea;padding:10px 14px 12px;border-top:2px solid #111}
 .spec b{display:block;font:400 clamp(18px,1.8vw,24px) 'Bodoni Moda',serif}
 .spec span{display:block;font:600 10.5px Figtree;letter-spacing:.26em;text-transform:uppercase;color:var(--sc);margin:3px 0 6px}
 .spec p{font:400 13px/1.5 Figtree;margin:0;max-width:46ch}
@@ -606,3 +606,11 @@ blockquote.paper{margin:4px 0 12px;padding:14px 16px;border-radius:6px;backgroun
 .pn.txt tr.hd th{border-bottom:2px solid currentColor}
 .tr dd i.src{display:block;margin-top:3px;font-size:12px;opacity:.65}
 @media (max-width:760px){.pn.txt th{white-space:normal}}
+
+/* chamada do mangá no topo do painel de informações */
+.cta-row{margin:0 0 16px}
+.cta{--cc:#c8102e;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:0;cursor:pointer;text-align:left;color:#f3ede0;background:#0b0b0c;box-shadow:inset 0 0 0 1px rgba(243,237,224,.25),6px 6px 0 var(--cc);transition:transform .15s,box-shadow .15s;font:inherit}
+.cta:hover,.cta:focus-visible{transform:translate(-2px,-2px);box-shadow:inset 0 0 0 1px rgba(243,237,224,.45),8px 8px 0 var(--cc)}
+.cta i{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;background:var(--cc);font:800 15px/1 'Shippori Mincho B1',serif;font-style:normal;writing-mode:vertical-rl;letter-spacing:.05em}
+.cta span{flex:1;min-width:0}.cta b{display:block;font:400 18px/1.2 'Bodoni Moda',serif}.cta small{display:block;margin-top:3px;font:12px/1.35 Figtree;opacity:.72}
+.cta svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
