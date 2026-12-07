@@ -236,7 +236,7 @@ def solidify(ob, t=.006):
     m = ob.modifiers.new('sol', 'SOLIDIFY')
     m.thickness = t
     m.offset = -1
-    m.use_even_offset = True
+    m.use_even_offset = False
     apply_mods(ob)
 
 
@@ -279,7 +279,13 @@ def inkify(keep=('red',)):
     for nm, m in _MATS.items():
         if nm == 'outline' or nm in keep:
             continue
-        ramp = [n for n in m.node_tree.nodes if n.type == 'VALTORGB'][0].color_ramp
+        rs = [n for n in m.node_tree.nodes if n.type == 'VALTORGB']
+        if not rs:
+            em = [n for n in m.node_tree.nodes if n.type == 'EMISSION']
+            if nm == 'skin_sh' and em:
+                em[0].inputs['Color'].default_value = lin('#bdbab4')
+            continue
+        ramp = rs[0].color_ramp
         base = m.diffuse_color
         lum = .2126 * base[0] + .7152 * base[1] + .0722 * base[2]
         els = ramp.elements
@@ -536,3 +542,115 @@ def camera(pos_site, tgt_site, lens=50):
 def render(path):
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+# ------------------------------------------------------------------ normais desenhadas e traço de tinta
+from mathutils.bvhtree import BVHTree
+
+
+def set_normals(ob, fn):
+    """normais personalizadas: fn(ponto_site) -> direção no site (sombra limpa, como no anime)"""
+    me = ob.data
+    for p in me.polygons:
+        p.use_smooth = True
+    ns = [tuple(B(nrm(fn(S(v.co))))) for v in me.vertices]
+    me.normals_split_custom_set_from_vertices(ns)
+
+
+def smooth_normals(ob, iters=40, fac=1.0, mix=None):
+    """normais de uma cópia muito suavizada: tira o 'ruído' da sombra e deixa massas grandes"""
+    tmp = bpy.data.objects.new('tmp', ob.data.copy())
+    bpy.context.scene.collection.objects.link(tmp)
+    m = tmp.modifiers.new('s', 'SMOOTH')
+    m.factor, m.iterations = fac, iters
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = tmp.evaluated_get(dg)
+    me2 = ev.to_mesh()
+    ns = [v.normal.copy() for v in me2.vertices]
+    ev.to_mesh_clear()
+    old = tmp.data
+    bpy.data.objects.remove(tmp)
+    bpy.data.meshes.remove(old)
+    if mix:
+        ns = [nrm(n.lerp(B(mix(S(v.co))), .5)) for n, v in zip(ns, ob.data.vertices)]
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    ob.data.normals_split_custom_set_from_vertices([tuple(n) for n in ns])
+
+
+def bvh_of(ob):
+    me = ob.data
+    return BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+
+
+def catmull(P, n):
+    P = [Vector(p) for p in P]
+    if len(P) == 2:
+        return [P[0].lerp(P[1], i / (n - 1)) for i in range(n)]
+    Q = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    segs = len(P) - 1
+    out = []
+    for i in range(n):
+        u = i / (n - 1) * segs
+        k = min(int(u), segs - 1)
+        t = u - k
+        p0, p1, p2, p3 = Q[k], Q[k + 1], Q[k + 2], Q[k + 3]
+        out.append(.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    return out
+
+
+def brush(t, a=.22, b=.35):
+    """pincelada: entra rápido, sai afinando"""
+    if t < a:
+        return .2 + .8 * math.sin(t / a * math.pi / 2)
+    if t > 1 - b:
+        return max(.04, math.sin((1 - t) / b * math.pi / 2) ** .8)
+    return 1.0
+
+
+def stroke(g, bvh, ctrl, w, off=.0012, n=24, prof=brush, mat=0, nfn=None):
+    """traço de tinta grudado na superfície (fita fina que afina nas pontas)"""
+    pts = catmull(ctrl, n)
+    P, Nn = [], []
+    for p in pts:
+        if nfn is not None:
+            nor = nrm(nfn(p))
+            P.append(p + nor * off)
+            Nn.append(nor)
+            continue
+        hit = bvh.find_nearest(B(p))
+        if hit[0] is None:
+            loc, nor = p, Vector((0, 1, 0))
+        else:
+            loc, nor = S(hit[0]), S(hit[1])
+            if (p - loc).dot(nor) < 0 and (p - loc).length > 1e-5:
+                nor = -nor
+        P.append(loc + nor * off)
+        Nn.append(nor)
+    verts, faces = [], []
+    for i in range(n):
+        t = nrm(P[min(n - 1, i + 1)] - P[max(0, i - 1)])
+        ac = nrm(t.cross(Nn[i]))
+        ww = w * prof(i / (n - 1)) * .5
+        verts += [P[i] + ac * ww, P[i] - ac * ww]
+    for i in range(n - 1):
+        a = 2 * i
+        faces.append((a, a + 1, a + 3, a + 2))
+    return g.add(verts, faces, mat)
+
+
+def flat(name, col):
+    """material de cor chapada (tinta, brilho do cabelo, pele sempre na sombra)"""
+    if name in _MATS:
+        return _MATS[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = lin(col)
+    nt.links.new(em.outputs[0], out.inputs['Surface'])
+    m.diffuse_color = lin(col)
+    _MATS[name] = m
+    return m

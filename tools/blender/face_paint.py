@@ -1,0 +1,218 @@
+"""Pinta o rosto (olhos, sobrancelhas, nariz, boca, sombra da franja) em alta resolução, no traço de anime de ação.
+
+O desenho é feito em metros, nas coordenadas da cabeça do site, e projetado de frente:
+  coluna = (0.1 - z) / 0.2 * S     linha = (0.09 - y) / 0.2 * S
+uso: python face_paint.py <saida_dir> [tamanho]
+"""
+import math, os, sys
+from PIL import Image, ImageDraw
+
+SS = 3  # superamostragem
+
+
+def hexc(c, a=255):
+    c = c.lstrip('#')
+    return (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), a)
+
+
+def bez(p0, p1, p2, p3, n=40):
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        u = 1 - t
+        out.append((u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0],
+                    u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1]))
+    return out
+
+
+class Face:
+    def __init__(self, S, skin='#f6d6c0'):
+        self.S = S * SS
+        sk = hexc(skin, 0)
+        self.im = Image.new('RGBA', (self.S, self.S), sk)  # transparente com cor de pele (evita franja escura)
+        self.d = ImageDraw.Draw(self.im)
+
+    def px(self, z, y):
+        return ((.1 - z) / .2 * self.S, (.09 - y) / .2 * self.S)
+
+    def poly(self, pts, col):
+        self.d.polygon([self.px(*p) for p in pts], fill=col)
+
+    def ribbon(self, pts, w0, w1=None, prof=None, col='#17121a', side=.5):
+        """traço com espessura variável; pts em (z, y). prof(t) -> fator; side = quanto da largura fica de um lado"""
+        if w1 is None:
+            w1 = w0
+        n = len(pts)
+        A, B = [], []
+        for i, p in enumerate(pts):
+            t = i / (n - 1)
+            q, o = pts[min(n - 1, i + 1)], pts[max(0, i - 1)]
+            nz, ny = -(q[1] - o[1]), q[0] - o[0]
+            L = math.hypot(nz, ny) or 1
+            nz, ny = nz / L, ny / L
+            w = (w0 + (w1 - w0) * t) * (prof(t) if prof else 1)
+            A.append((p[0] + nz * w * side, p[1] + ny * w * side))
+            B.append((p[0] - nz * w * (1 - side), p[1] - ny * w * (1 - side)))
+        self.poly(A + B[::-1], hexc(col) if isinstance(col, str) else col)
+
+    def ellipse(self, c, rz, ry, col, layer=None):
+        d = layer or self.d
+        (x0, y0), (x1, y1) = self.px(c[0] + rz, c[1] + ry), self.px(c[0] - rz, c[1] - ry)
+        d.ellipse([min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)], fill=hexc(col) if isinstance(col, str) else col)
+
+    def save(self, path, S):
+        self.im.resize((S, S), Image.LANCZOS).save(path)
+
+
+def taper(a=.18, b=.3):
+    def f(t):
+        if t < a:
+            return .25 + .75 * math.sin(t / a * math.pi / 2)
+        if t > 1 - b:
+            return max(.05, math.sin((1 - t) / b * math.pi / 2))
+        return 1
+    return f
+
+
+def eye(F, s, P, ex):
+    """s = +1 olho direito (z>0), -1 esquerdo. P = parâmetros do estilo, ex = expressão"""
+    zc, yc = P['zc'], P['yc']
+    op = ex.get('open', 1.0)
+    k_ = P.get('scale', 1.0)
+    W = lambda dx, dy: (s * (zc + dx * k_), yc + dy * k_)
+    I = (-.021, -.0055)
+    O = (.0255, .0015 - .004 * (1 - op))
+    top = .0158 * op
+    up = bez(I, (-.017, top * .85), (.008, top * 1.12), O, 50)
+    lo = bez(O, (.021, -.0135 * (.75 + .25 * op)), (-.006, -.0148 * (.75 + .25 * op)), I, 50)
+    white = up + lo[1:]
+    # máscara do branco do olho
+    m = Image.new('L', F.im.size, 0)
+    md = ImageDraw.Draw(m)
+    md.polygon([F.px(*W(*p)) for p in white], fill=255)
+    lay = Image.new('RGBA', F.im.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    ld.polygon([F.px(*W(*p)) for p in white], fill=hexc('#fbf9f4'))
+    # íris (corta na pálpebra), mais escura em cima
+    ic = (ex.get('look', 0) + .0015, -.0006)
+    irx, iry = P['iris'] / k_ * ex.get('iris', 1), P['iris'] / k_ * 1.22 * ex.get('iris', 1)
+    F.ellipse(W(*ic), irx, iry, P['iris_dk'], ld)
+    F.ellipse(W(ic[0], ic[1] - .0022), irx * .86, iry * .72, P['iris_c'], ld)
+    F.ellipse(W(ic[0], ic[1] - .0042), irx * .62, iry * .4, P['iris_lt'], ld)
+    F.ellipse(W(ic[0], ic[1] + .0002), irx * .42 * ex.get('pupil', 1), iry * .5 * ex.get('pupil', 1), '#0c0a10', ld)
+    # sombra da pálpebra sobre o olho
+    band = [(p[0], p[1] - .0034 * op) for p in up][::-1]
+    ld.polygon([F.px(*W(*p)) for p in up + band], fill=hexc('#9aa4c4', 200))
+    # brilhos
+    F.ellipse(W(ic[0] - .0032, ic[1] + .0042), .0026, .0024, '#ffffff', ld)
+    F.ellipse(W(ic[0] + .0046, ic[1] - .0052), .0011, .001, '#ffffff', ld)
+    F.im.paste(lay, (0, 0), Image.composite(lay, Image.new('RGBA', lay.size, (0, 0, 0, 0)), m).split()[3])
+    # pálpebra de cima: grossa, com a ponta de fora caindo
+    tail = bez(O, (.027, -.0005), (.029, -.002), (.0305, -.0045), 10)
+    F.ribbon([W(*p) for p in up + tail[1:]], .0011, .0034, prof=lambda t: (.45 + .55 * math.sin(min(1, t * 1.5) * math.pi / 2)) * (1 if t < .9 else max(.15, (1 - t) / .1)), side=.85)
+    # canto interno
+    F.ribbon([W(*p) for p in bez(I, (-.019, -.006), (-.017, -.0075), (-.0145, -.0085), 8)], .0009, .0003)
+    # pálpebra de baixo: só o terço de fora
+    F.ribbon([W(*p) for p in lo[:28]], .0013, .0004, prof=taper(.25, .4))
+    # dobra da pálpebra
+    F.ribbon([W(*p) for p in bez((-.012, .0175 * op + .002), (-.002, .0215 * op + .002), (.012, .021 * op + .002), (.023, .0125), 20)], .0007, .0003, prof=taper())
+    # sobrancelha grossa
+    bi, bo = ex.get('brow_in', 0), ex.get('brow_out', 0)
+    br = bez((-.019, .0215 - bi), (-.006, .0285 - bi * .6), (.016, .0305 + bo * .5), (.033, .0225 + bo), 30)
+    F.ribbon([W(*p) for p in br], .0066, .0019, prof=taper(.06, .45))
+
+
+def clip_draw(F, outline, draw):
+    m = Image.new('L', F.im.size, 0)
+    ImageDraw.Draw(m).polygon([F.px(*p) for p in outline], fill=255)
+    lay = Image.new('RGBA', F.im.size, (0, 0, 0, 0))
+    g = Face.__new__(Face)
+    g.S, g.im, g.d = F.S, lay, ImageDraw.Draw(lay)
+    draw(g)
+    a = Image.composite(lay, Image.new('RGBA', lay.size, (0, 0, 0, 0)), m)
+    F.im.alpha_composite(a)
+
+
+def mouth(F, ex):
+    kind = ex.get('mouth', 'line')
+    ink = '#1d1418'
+    if kind == 'line':
+        pts = bez((-.0125, -.0725), (-.004, -.0735), (.005, -.0735), (.0125, -.0745), 20)
+        F.ribbon(pts, .0011, .0007, prof=taper(.2, .3))
+        F.ribbon(bez((-.004, -.081), (-.001, -.0818), (.002, -.0818), (.005, -.081), 10), .0007, .0004, col='#c9927f', prof=taper())
+    elif kind == 'shout':
+        top = bez((-.0165, -.0685), (-.006, -.0665), (.006, -.0665), (.0165, -.0685), 24)
+        bot = bez((.0165, -.0685), (.013, -.094), (-.013, -.094), (-.0165, -.0685), 30)
+        shape = top + bot[1:]
+
+        def inside(g):
+            g.poly(shape, hexc('#4a1418'))
+            g.ellipse((0, -.0905), .011, .0065, '#b9505c')
+            g.poly(top + [(p[0], p[1] - .0042) for p in top][::-1], hexc('#fbf8f2'))
+        clip_draw(F, shape, inside)
+        F.ribbon(shape + [top[0], top[1]], .0013, .0013, col=ink)
+    elif kind == 'grit':
+        top = bez((-.015, -.07), (-.005, -.0685), (.005, -.0685), (.015, -.07), 20)
+        bot = bez((.015, -.07), (.01, -.08), (-.01, -.08), (-.015, -.07), 20)
+        shape = top + bot[1:]
+
+        def inside(g):
+            g.poly(shape, hexc('#fbf8f2'))
+            g.ribbon([(-.016, -.0748), (0, -.0752), (.016, -.0748)], .0006, .0006, col='#6a6870')
+            for z in (-.009, -.003, .003, .009):
+                g.ribbon([(z, -.066), (z, -.083)], .00045, .00045, col='#8a8890')
+        clip_draw(F, shape, inside)
+        F.ribbon(shape + [top[0], top[1]], .0012, .0012, col=ink)
+
+
+def nose(F, P):
+    # traço do lado da sombra + sombrinha embaixo da ponta
+    F.ribbon(bez((-.0035, -.026), (-.005, -.034), (-.0045, -.04), (-.001, -.0445), 14), .0005, .0011, col='#b97e6e', prof=taper(.3, .2))
+    F.poly(bez((-.004, -.0445), (-.001, -.047), (.004, -.047), (.007, -.0448), 12) + [(.002, -.0442)], hexc('#d9a291'))
+
+
+def bang_shadow(F, P):
+    """sombra dura da franja na testa (pontas para baixo)"""
+    pts = [(.1, .09), (.1, .045)]
+    tips = P['bang_tips']  # (z, y_ponta)
+    z = .1
+    for zt, yt in tips:
+        pts.append(((z + zt) / 2, yt + .018))
+        pts.append((zt, yt))
+        z = zt
+    pts += [(-.1, .045), (-.1, .09)]
+    F.poly(pts, hexc(P['skin_sh']))
+
+
+STYLE = {
+    'shiokaze': dict(zc=.043, yc=-.017, iris=.0112, scale=1.16, iris_dk='#132a4a', iris_c='#2b5f93', iris_lt='#6ea4cf',
+                     skin='#f6d6c0', skin_sh='#e0ab98',
+                     bang_tips=[(.074, .04), (.046, .05), (.016, .038), (-.014, .049), (-.046, .037), (-.076, .048)]),
+}
+EXPR = {
+    'calm': dict(open=1.0, mouth='line'),
+    'focus': dict(open=.82, iris=.92, brow_in=.007, brow_out=-.002, mouth='line'),
+    'shout': dict(open=.92, iris=.84, pupil=.8, brow_in=.009, brow_out=.001, mouth='shout'),
+    'grit': dict(open=.8, iris=.85, brow_in=.008, mouth='grit'),
+}
+
+
+def paint(style, expr, path, S=2048):
+    P, ex = STYLE[style], EXPR[expr]
+    F = Face(S, P['skin'])
+    bang_shadow(F, P)
+    for s in (1, -1):
+        eye(F, s, P, ex)
+    nose(F, P)
+    mouth(F, ex)
+    F.save(path, S)
+
+
+if __name__ == '__main__':
+    out = sys.argv[1] if len(sys.argv) > 1 else '.'
+    S = int(sys.argv[2]) if len(sys.argv) > 2 else 2048
+    os.makedirs(out, exist_ok=True)
+    for st in STYLE:
+        for e in EXPR:
+            paint(st, e, os.path.join(out, f'face_{st}_{e}.png'), S)
+    print('ok')
