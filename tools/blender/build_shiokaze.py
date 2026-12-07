@@ -19,6 +19,8 @@ argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = argv[0] if argv else os.path.abspath('.')
 FACES = argv[1] if len(argv) > 1 else None
 GLB = argv[2] if len(argv) > 2 else None
+LITE = os.environ.get('SHIO_LITE') == '1'  # versão leve para o site: menos polígonos, sem espada, sem renders
+Q = (lambda hi, lo: lo if LITE else hi)
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -104,7 +106,7 @@ g.extend(sh)
 g.extend(sh.mirror_z())
 tube(g, [NECK + V(-.004, -.05, 0), NECK + V(.006, .06, 0), HEAD + V(-.01, -.045, 0)], [.062, .056, .052], seg=20)
 body = to_obj(g, 'body', [M['skin'], M['tabi'], M['skin_sh']])
-A.remesh(body, voxel=.0045, smooth_iter=8, smooth_fac=.6, target=16000)
+A.remesh(body, voxel=.0045, smooth_iter=8, smooth_fac=.6, target=Q(16000, 6000))
 bm = bmesh.new()
 bm.from_mesh(body.data)
 gone = [f for f in bm.faces if .14 < A.S(f.calc_center_median()).y < 1.03 and abs(A.S(f.calc_center_median()).z) < .27]
@@ -180,7 +182,7 @@ def head_shape(p):
 
 
 hg = Geo()
-o = ellipsoid(hg, V(0, 0, 0), (.1, .1, .1), seg=64, rings=48)
+o = ellipsoid(hg, V(0, 0, 0), (.1, .1, .1), seg=Q(64, 40), rings=Q(48, 30))
 for i in range(o, len(hg.v)):
     p = head_shape(hg.v[i])
     nb = math.exp(-((p.y + .03) / .016) ** 2 - (p.z / .011) ** 2)
@@ -195,7 +197,7 @@ HC = HEAD + V(-.004, .004, 0) * HS
 A.set_normals(head_ob, lambda p: V((p - HC).x / .1 ** 2 + 18, (p - HC).y / .24 ** 2, (p - HC).z / .094 ** 2))
 
 # casca do rosto pintado (projeção plana, igual ao shader do site)
-seg, rings = 64, 48
+seg, rings = Q(64, 40), Q(48, 30)
 verts = []
 for j in range(1, rings):
     th = math.pi * j / rings
@@ -326,8 +328,8 @@ def gi_pt(y, a, extra=0.0):
 
 
 gi = Geo()
-ys = [.98 + k * .0255 for k in range(21)]
-NA = 48
+ys = [.98 + k * .0255 for k in range(21)] if not LITE else [.98 + k * .0357 for k in range(15)]
+NA = Q(48, 32)
 ringsv = []
 for y in ys:
     t0 = th0(y)
@@ -347,7 +349,7 @@ for s in (1, -1):
     sv = Geo()
     pts = [SR + V(-.005, .05, -.075), SR + DA * .02, SR + DA * .12, SR + DA * .22, ER + DA * .03, ER + DA * .08]
     rs = [(.064, .06), (.08, .074), (.092, .084), (.102, .092), (.11, .098), (.114, .1)]
-    tube(sv, pts, rs, seg=24, hint=FWD, caps=('round', None))
+    tube(sv, pts, rs, seg=Q(24, 16), hint=FWD, caps=('round', None))
     if s < 0:
         sv = sv.mirror_z()
     gi.extend(sv)
@@ -355,7 +357,7 @@ gi_ob = to_obj(gi, 'gi', [M['gi']])
 A.solidify(gi_ob, .005)
 
 # ------------------------------------------------------------------ hakama: pernas em D, pregas vincadas
-NS = 60
+NS = Q(60, 40)
 
 
 def hak_pt(y, a, side=1):
@@ -385,8 +387,9 @@ A.solidify(hak_ob, .006)
 
 obi = Geo()
 pts = []
-for k in range(56):
-    a = math.tau * k / 56
+NO = Q(56, 36)
+for k in range(NO):
+    a = math.tau * k / NO
     _, d, w = torso_at(1.1)
     pts.append(V(.006 + math.cos(a) * (d + .045), 1.105, math.sin(a) * (w + .045)))
 tube(obi, pts, [(.027, .009)] * len(pts), seg=8, hint=UP, closed=True)
@@ -533,7 +536,9 @@ if GLB:
         if ob.type == 'MESH' and 'outline' in ob.modifiers:
             ob.modifiers['outline'].show_viewport = ob.modifiers['outline'].show_render = False
     for ob in [rig] + list(rig.children):
-        ob.select_set(True)
+        ob.select_set(not (LITE and ob.name in ('katana', 'saya')))
+    if LITE:
+        face_ob.data.materials[0] = A.flat('face', '#ffffff')
     bpy.ops.export_scene.gltf(filepath=GLB, export_format='GLB', use_selection=True, export_apply=False,
                               export_skins=True, export_animations=False, export_yup=True)
     for ob in bpy.context.scene.objects:
@@ -541,6 +546,9 @@ if GLB:
             ob.modifiers['outline'].show_viewport = ob.modifiers['outline'].show_render = True
 
 # ------------------------------------------------------------------ renders
+if LITE:
+    print('PRONTO (leve)')
+    raise SystemExit(0)
 sc = bpy.context.scene
 
 

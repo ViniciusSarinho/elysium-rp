@@ -18,7 +18,7 @@ if(uKeep>.5||uAlpha>.5){float l=L*t;if(uInv>.5&&uKeep<.5&&uCol0<.5)l=1.18-l;
 else if(t>=1.){float l=L*t;
  if(l<.56)w=min(w,hl(p,.79,.4));if(l<.36)w=min(w,hl(p,-.79,.44));if(l<.17)w=0.;if(rim>.9&&l>.25)w=1.;}
 else if(t>=.5){float r=.13+.42*(1.-t);if(L<.47)r+=.11;w=dots(p*1.12,r);if(L<.3)w=min(w,hl(p,.79,.46));if(L>.88&&uMode<1.5)w=1.;}
-else{w=0.;if(uMode>1.5&&t>.1&&n.y<-.3)w=dots(p*1.3,.34);if(uMode<1.5){
+else{w=0.;if(uMode>2.5){float b=n.y+sin(gl_FragCoord.x/(2.2*uDpr)+gl_FragCoord.y/(7.*uDpr))*.07;if(b>.4&&b<.5&&dot(n,v)>.5)w=1.;}else if(uMode>1.5&&t>.1&&n.y<-.3)w=dots(p*1.3,.34);if(uMode<1.5){
  if(uMode>.5){float b=n.y+sin(gl_FragCoord.x/(2.6*uDpr)+gl_FragCoord.y/(9.*uDpr))*.06;if(b>.28&&b<.5&&dot(n,v)>.3)w=1.;}
  else if(L>.8)w=1.-hl(p,.79,.26);
  if(rim>.8&&L>.22)w=1.;}}
@@ -353,7 +353,7 @@ function place(R,J,P){
  if(P.sw==='saya'&&R.saya){T1.copy(SAYA_D).applyQuaternion(J.qP);T2.copy(SAYA_E).applyQuaternion(J.qP);T2.addScaledVector(T1,-T2.dot(T1)).normalize();sw.position.copy(SAYA_M).applyQuaternion(J.qP).add(J.pel).addScaledVector(T1,-GY)}
  else if(P.sw==='floor'){T1.set(.95,0,.3).normalize();T2.set(0,1,0);sw.position.set(J.pel.x+.25,.025,J.pel.z+.45)}
  else{T1.copy(J.D);T2.copy(J.E);sw.position.copy(J.S)}
- T3.crossVectors(T1,T2);MT.makeBasis(T3,T1,T2);sw.quaternion.setFromRotationMatrix(MT)}
+ T3.crossVectors(T1,T2);MT.makeBasis(T3,T1,T2);sw.quaternion.setFromRotationMatrix(MT);if(R.glb)glbPose(R)}
 function chains(R,J,J2,dt,t){R.ch.forEach(c=>{const q=c.par==='head'?J.qH:J.qC,o=c.par==='head'?J.head:J.base,q2=c.par==='head'?J2.qH:J2.qC,o2=c.par==='head'?J2.head:J2.base;
  T1.copy(c.at).applyQuaternion(q).add(o);T2.copy(c.at).applyQuaternion(q2).add(o2);T2.sub(T1).multiplyScalar(-1/dt);// velocidade
  T3.set(-1,0,0).applyQuaternion(q);T3.y=0;T3.normalize();let p=T1.clone();
@@ -423,6 +423,7 @@ function face(R,K,t){if(!R.fm)return;const E=EXP[R.look]||(R.look==='rivalN'?EXP
  if(R.ext)for(const x of R.ext)wp=Math.max(wp,win(t-x,0,.6,.04));
  const st=wp>.5?{e:7,m:4}:wh>.5?E[2]:wa>.5?E[1]:E[0];let e=st.e;
  const bl=(t*1.3+R.seed*.37)%3.4;if(wa+wh+wp<.3&&bl<.12&&e<3)e=4;// piscar
+ if(R.glb){R.glb.setFace(wp>.5?'grit':wh>.5?'shout':wa>.5?'focus':e===4?'blink':'calm');return}
  const U=R.fm.material.uniforms;U.cE.value.set(e%4,1-(e>>2));U.cM.value.set(st.m%4,1-(st.m>>2))}
 /* quem apanha: congela junto no impacto e é empurrado para trás */
 function warpT(R,t){if(!R.ext)return t;for(const x of R.ext){const h=.13,c=.2;if(t>=x&&t<x+h)return x;if(t>=x+h&&t<x+h+c)return x+(t-x-h)*(h+c)/c}return t}
@@ -584,7 +585,7 @@ const idle=p=>prep([[0,X(p)],[1.6,{r:[p.r[0],p.r[1]-.012,p.r[2]],l:(p.l||0)+1.2}
 const PK=new Map();const P_=k=>{if(!PK.has(k))PK.set(k,prep(k));return PK.get(k)};
 
 /* ================= O MANGÁ ================= */
-const MG={el:$('#manga'),st:$('#mgStage'),sc:null,pg:0,pages:[],pans:[],t0:0,slow:false,raf:0,dir:1};EL._mg={MG,TECH,P_,idle,COVER,DRILL,faceAtlas,rp:(a,b)=>renderPan(a,b),XDRILL:typeof XDRILL!=='undefined'?XDRILL:null};/* depuração */
+const MG={el:$('#manga'),st:$('#mgStage'),sc:null,pg:0,pages:[],pans:[],t0:0,slow:false,raf:0,dir:1};EL._mg={MG,TECH,P_,idle,COVER,DRILL,faceAtlas,rp:(a,b)=>renderPan(a,b),heroOf:(a,b)=>heroOf(a,b),ms:()=>MS,poseRig:(a,b,c)=>poseRig(a,b,c),XDRILL:typeof XDRILL!=='undefined'?XDRILL:null};/* depuração */
 let MS=null;
 function mInit(){if(MS)return MS;const r3=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r3.setPixelRatio(1);r3.setClearColor(0,0);r3.autoClear=false;r3.setSize(16,16,false);
  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.05,60);
@@ -617,7 +618,57 @@ function mInit(){if(MS)return MS;const r3=new THREE.WebGLRenderer({antialias:tru
   [-1,1].forEach(z=>bm(new THREE.SphereGeometry(.032,6,6),im.glow,[-.9,1.04,z*.1]))}
  scene.add(shadow,ring,props.pell,props.target,trail,drops,drops2,spin,beast);const sh2=shadow.clone();scene.add(sh2);
  return MS={r3,scene,cam,shadow,sh2,ring,props,trail,N,drops,drops2,spin,beast,heroes:{},rivals:{},sw:{},mv:null}}
-function heroOf(id,hw){const ms=mInit(),k=id+(hw?':'+hw:'');if(!ms.heroes[k]){const R=makeRig(id,inkSet(),true,PRESET[hw||id]);ms.scene.add(R.g);ms.heroes[k]=R}return ms.heroes[k]}
+/* ===== modelos feitos no Blender (traço de anime): carregados sob demanda e movidos pelo mesmo esqueleto do site ===== */
+const GLBF={shiokaze:'models/shiokaze.glb'},GLBA={},FTX={},GEXP=['calm','focus','shout','grit','blink'];
+const SKV=`#include <common>
+#include <skinning_pars_vertex>
+`,SKB=`
+#include <skinbase_vertex>
+#include <beginnormal_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+`;
+const INKVS=SKV+`varying vec3 vN;varying vec3 vV;void main(){`+SKB+`vec4 mv=modelViewMatrix*vec4(transformed,1.);vN=normalize(normalMatrix*objectNormal);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`;
+const OUTMS=new THREE.ShaderMaterial({uniforms:OUTU,side:THREE.BackSide,skinning:true,fragmentShader:OUTM.fragmentShader,
+ vertexShader:SKV+`uniform float uPx;uniform vec2 uRes;void main(){`+SKB+`vec4 c=projectionMatrix*modelViewMatrix*vec4(transformed,1.);vec3 vn=normalize(normalMatrix*objectNormal);vec2 cn=(projectionMatrix*vec4(vn,0.)).xy;float L=length(cn);float lit=dot(vn,normalize(vec3(-.45,.72,.55)));float w=uPx*(1.25-.45*lit);if(L>1e-5)c.xy+=cn/L*w/uRes*2.*c.w;gl_Position=c;}`});
+const SKM=new Map();
+function skinMat(m){if(!SKM.has(m))SKM.set(m,new THREE.ShaderMaterial({uniforms:m.uniforms,vertexShader:INKVS,fragmentShader:m.fragmentShader,side:m.side,transparent:m.transparent,depthWrite:m.depthWrite,skinning:true}));return SKM.get(m)}
+/* rosto pintado: a textura troca com a expressão; no mangá vira tinta e papel */
+function glbFaceMat(look){return new THREE.ShaderMaterial({uniforms:{tF:{value:FTX[look].calm},uInv:INKU.uInv},skinning:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,
+ vertexShader:SKV+`varying vec2 vUv;void main(){vUv=uv;`+SKB+`gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`,
+ fragmentShader:`uniform sampler2D tF;uniform float uInv;varying vec2 vUv;void main(){vec4 a=texture2D(tF,vUv);if(a.a<.05)discard;float l=dot(a.rgb,vec3(.3,.59,.11));float k=smoothstep(.16,.6,l);if(l>.7&&l<.86&&a.a>.9)k=.82;
+ gl_FragColor=vec4(vec3(mix(k,1.-k,uInv)*mix(.035,1.,step(.02,k))),a.a);}`})}
+const GMAP={skin:'skin',tabi:'w',skin_sh:'l',gi:'w',hak:'d',red:'red',hair:'hairG',ink:'line',hairhi:'hairL'};
+const GBONE={hips:'pel',spine:'tor',neck:'neck',head:'head'};['R','L'].forEach(s=>Object.assign(GBONE,{['upperarm.'+s]:'ua'+s,['forearm.'+s]:'fa'+s,['hand.'+s]:'fi'+s,['thigh.'+s]:'th'+s,['shin.'+s]:'sh'+s,['foot.'+s]:'ft'+s}));
+function glbFetch(look){if(!GLBA[look]){const ld=new THREE.TextureLoader();FTX[look]={};
+  GEXP.forEach(e=>{const t=ld.load(`models/face_${look}_${e}.png?b=66`);t.flipY=false;t.anisotropy=4;FTX[look][e]=t});
+  GLBA[look]=fetch(GLBF[look]+'?b=66').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}return GLBA[look]}
+/* nós do site na pose de repouso (a mesma pose A em que o modelo foi feito) */
+let GREST=null;
+function glbRest(){if(GREST)return GREST;const J=newJ(),D={sw:new THREE.Object3D()};['pel','tor','neck','head'].concat(...['R','L'].map(s=>['ua','fa','fi','th','sh','ft'].map(k=>k+s))).forEach(k=>D[k]=new THREE.Object3D());
+ J.pel.set(0,1,0);J.base.set(0,1.06,0);J.neck.set(0,1.51,0);J.head.set(.02,1.68,0);
+ const DA=V(0,-.85,.53).normalize(),DL=V(0,-1,.045).normalize();
+ for(const s of ['R','L']){const z=s==='R'?1:-1;J['s'+s].set(-.01,1.465,.175*z);J['e'+s].copy(J['s'+s]).addScaledVector(T1.set(DA.x,DA.y,DA.z*z),.29);J['h'+s].copy(J['e'+s]).addScaledVector(T1,.33);
+  J['hip'+s].set(0,.94,.095*z);J['k'+s].copy(J['hip'+s]).addScaledVector(T2.set(DL.x,DL.y,DL.z*z),.44);J['a'+s].copy(J['k'+s]).addScaledVector(T2,.43);J['a'+s].y=Math.max(J['a'+s].y,.075);J['t'+s].copy(J['a'+s]).add(T3.set(.15,-.045,.01*z))}
+ place(D,J,{sw:'hand'});return GREST=D}
+function glbAttach(R,look){if(!GLBF[look]||!THREE.GLTFLoader)return;R.glbP=glbFetch(look).then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no))).then(gl=>{
+  const sc=gl.scene,M=inkSet(),RS=glbRest(),hold=new THREE.Group(),B=[];sc.updateMatrixWorld(true);
+  const ps=V(0,0,0),qs=new THREE.Quaternion(),ss=V(0,0,0);let fmat=null;
+  sc.traverse(o=>{const bn=o.isBone&&GBONE[o.name.replace(/_\d+$/,'').replace(/_?([RL])$/,'.$1')];if(bn){o.matrixWorld.decompose(ps,qs,ss);const n=RS[bn];B.push({bone:o,n:bn,qb:qs.clone(),qn:n.quaternion.clone().invert(),off:ps.clone().sub(n.position)})}});
+  B.forEach(b=>{hold.add(b.bone);b.bone.scale.set(1,1,1)});
+  const meshes=[];sc.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
+  meshes.forEach(m=>{m.frustumCulled=false;const nm=(m.material.name||'').split('.')[0],obn=(m.parent&&m.parent.type==='Group'?m.parent.name:m.name);
+   if(/^face/.test(obn)||nm==='face'){m.material=fmat=glbFaceMat(look);m.renderOrder=3;return}
+   const key=/^head/.test(obn)&&nm==='skin'?'face':GMAP[nm]||'m';if(key==='hairG'&&!M.hairG)M.hairG=inkMat(.2,{mode:3});m.material=skinMat(M[key]);
+   if(key!=='line'&&key!=='hairL'){const o=new THREE.SkinnedMesh(m.geometry,OUTMS);o.frustumCulled=false;o.bind(m.skeleton,m.bindMatrix);m.add(o)}});
+  // some o boneco feito à mão; a bainha e a espada do site ficam
+  ['pel','tor','neck','head'].concat(...['R','L'].map(s=>['ua','fa','fi','th','sh','ft'].map(k=>k+s))).forEach(k=>R[k].children.forEach(c=>{if(c!==R.saya)c.visible=false}));
+  R.ch.forEach(c=>c.segs.forEach(s=>s.visible=false));
+  R.g.add(hold,sc);R.glb={B,sc,fmat,look,ex:'calm',setFace(e){if(e!==this.ex&&this.fmat){this.ex=e;this.fmat.uniforms.tF.value=FTX[look][e]}}};
+  if(R.J)glbPose(R);if(typeof MG!=='undefined')MG.pans.forEach(p=>p.done=false)}).catch(e=>console.warn('modelo 3D não carregou, fica o boneco do site',e))}
+function glbPose(R){for(const b of R.glb.B){const n=R[b.n];QT.copy(n.quaternion).multiply(b.qn);b.bone.quaternion.copy(QT).multiply(b.qb);b.bone.position.copy(b.off).applyQuaternion(QT).add(n.position)}}
+function heroOf(id,hw){const ms=mInit(),k=id+(hw?':'+hw:'');if(!ms.heroes[k]){const R=makeRig(id,inkSet(),true,PRESET[hw||id]);ms.scene.add(R.g);ms.heroes[k]=R;glbAttach(R,id)}return ms.heroes[k]}
 function rivalOf(w){const ms=mInit();if(!ms.rivals[w]){const R=makeRig(w==='nada'?'rivalN':'rival',inkSet(),true,PRESET[w]);R.g.position.set(2.1,0,0);R.g.rotation.y=PI;ms.scene.add(R.g);ms.rivals[w]=R}return ms.rivals[w]}
 const CAMS={duo:{p:[1.05,1.25,5.6],t:[1.05,1.0,0],f:30},duo3q:{p:[-1.5,1.55,4.4],t:[1.0,1.0,.1],f:32},close:{p:[1.55,1.5,1.75],t:[.3,1.28,0],f:30},low:{p:[1.9,.32,2.3],t:[.35,1.15,0],f:38},top:{p:[1.05,4.5,.75],t:[1.05,.1,0],f:32},solo:{p:[1.4,1.25,4],t:[.25,1.0,0],f:30},soloL:{p:[-.6,1.3,4],t:[.4,1.0,0],f:30},face:{p:[1.05,1.6,.75],t:[.02,1.55,0],f:30},hand:{p:[1.1,1.3,1.1],t:[.3,1.05,.15],f:30},bust:{p:[1.32,1.5,.6],t:[.06,1.47,0],f:30},fist:{p:[1.25,1.5,1.05],t:[.22,1.3,0],f:30},handL:{p:[1.05,1.2,-.95],t:[.12,.98,-.12],f:30},spin:{p:[0,0,2.3],t:[0,-.3,0],f:30},wide:{p:[1.05,1.6,6.6],t:[1.05,.9,0],f:32},circ:{p:[3.3,4.2,4.1],t:[0,.45,0],f:34}};
 /* fundos em nanquim desenhados no canvas 2D */

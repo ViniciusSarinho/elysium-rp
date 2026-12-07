@@ -85,6 +85,14 @@ def eye(F, s, P, ex):
     top = .0158 * op
     up = bez(I, (-.017, top * .85), (.008, top * 1.12), O, 50)
     lo = bez(O, (.021, -.0135 * (.75 + .25 * op)), (-.006, -.0148 * (.75 + .25 * op)), I, 50)
+    if op < .3:  # olho fechado: só a linha da pálpebra, curvada para baixo, com a ponta de fora
+        shut = bez(I, (-.01, -.0085), (.014, -.0085), (O[0], -.003), 40)
+        F.ribbon([W(*p) for p in shut], .0012, .0032, prof=lambda t: .5 + .5 * math.sin(min(1, t * 1.4) * math.pi / 2), side=.6)
+        F.ribbon([W(*p) for p in bez((O[0] - .002, -.003), (.028, -.0035), (.03, -.0055), (.0315, -.008), 8)], .0026, .0006)
+        bi, bo = ex.get('brow_in', 0), ex.get('brow_out', 0)
+        br = bez((-.019, .0215 - bi), (-.006, .0285 - bi * .6), (.016, .0305 + bo * .5), (.033, .0225 + bo), 30)
+        F.ribbon([W(*p) for p in br], .0066, .0019, prof=taper(.06, .45))
+        return
     white = up + lo[1:]
     # máscara do branco do olho
     m = Image.new('L', F.im.size, 0)
@@ -114,8 +122,9 @@ def eye(F, s, P, ex):
     F.ribbon([W(*p) for p in bez(I, (-.019, -.006), (-.017, -.0075), (-.0145, -.0085), 8)], .0009, .0003)
     # pálpebra de baixo: só o terço de fora
     F.ribbon([W(*p) for p in lo[:28]], .0013, .0004, prof=taper(.25, .4))
-    # dobra da pálpebra
-    F.ribbon([W(*p) for p in bez((-.012, .0175 * op + .002), (-.002, .0215 * op + .002), (.012, .021 * op + .002), (.023, .0125), 20)], .0007, .0003, prof=taper())
+    # dobra da pálpebra (some com o olho fechado)
+    if op > .3:
+        F.ribbon([W(*p) for p in bez((-.012, .0175 * op + .002), (-.002, .0215 * op + .002), (.012, .021 * op + .002), (.023, .0125), 20)], .0007, .0003, prof=taper())
     # sobrancelha grossa
     bi, bo = ex.get('brow_in', 0), ex.get('brow_out', 0)
     br = bez((-.019, .0215 - bi), (-.006, .0285 - bi * .6), (.016, .0305 + bo * .5), (.033, .0225 + bo), 30)
@@ -194,6 +203,7 @@ EXPR = {
     'focus': dict(open=.82, iris=.92, brow_in=.007, brow_out=-.002, mouth='line'),
     'shout': dict(open=.92, iris=.84, pupil=.8, brow_in=.009, brow_out=.001, mouth='shout'),
     'grit': dict(open=.8, iris=.85, brow_in=.008, mouth='grit'),
+    'blink': dict(open=.06, mouth='line'),
 }
 
 
