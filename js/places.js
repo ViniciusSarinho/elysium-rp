@@ -327,7 +327,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',160,620);w.min=14;w.max=1
   for(let k=0;k<7;k++)L.add(mesh(new THREE.BoxGeometry(.6,8,.6),wood,[-10.5+k*3.5,4.8,6.1]));const rf=mesh(new THREE.CylinderGeometry(8.4,8.4,25,3),std('#39404c'),[0,10.6,0]);rf.rotation.z=PI/2;rf.scale.set(1,1,.62);L.add(rf);
   EL.SCHOOLS.forEach((sc,k)=>{const b=mesh(new THREE.PlaneGeometry(2,5.4),std(sc.color,{side:THREE.DoubleSide}),[-7+k*3.5,5.4,6.5],false);L.add(b);(w.lban=w.lban||[]).push(b)});
   const sg=group(L,[0,9.6,6.4]);[-1,1].forEach(d=>{const bl=mesh(new THREE.BoxGeometry(5,.22,.06),std('#e6ecf4',{metalness:.6,roughness:.2}),[0,0,0]);bl.rotation.z=d*.6;sg.add(bl)});
-  pick(w,L,'go-laminas');door(w,'laminas',anchor(L,0,15,0),{name:'Rua das Lâminas',verb:'Entrar no'})}
+  pick(w,L,'go-laminas');door(w,'laminas',anchor(L,0,15,0),{name:'Via Marcial',verb:'Entrar na'})}
  // ---------- Campo das Matilhas ----------
  {const g=group(s,[-34,0,12]);g.add(mesh(new THREE.CylinderGeometry(9,9,.3,40),std('#c9a873'),[0,.15,0]));const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.15,6,40),std('#f4f4f4'));ring.rotation.x=PI/2;ring.position.y=.35;g.add(ring);
   for(let k=0;k<5;k++){const a=k/5*TAU;const d=group(g,[Math.cos(a)*7.5,0,Math.sin(a)*7.5]);d.add(mesh(new THREE.CylinderGeometry(.12,.12,3,6),std('#6b4a3a'),[0,1.5,0]),mesh(new THREE.CylinderGeometry(.5,.45,1.6,10),std('#d8c9a8'),[0,2.4,0]),mesh(new THREE.BoxGeometry(2,.2,.2),std('#6b4a3a'),[0,2.6,0]))}
