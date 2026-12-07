@@ -353,7 +353,7 @@ function place(R,J,P){
  if(P.sw==='saya'&&R.saya){T1.copy(SAYA_D).applyQuaternion(J.qP);T2.copy(SAYA_E).applyQuaternion(J.qP);T2.addScaledVector(T1,-T2.dot(T1)).normalize();sw.position.copy(SAYA_M).applyQuaternion(J.qP).add(J.pel).addScaledVector(T1,-GY)}
  else if(P.sw==='floor'){T1.set(.95,0,.3).normalize();T2.set(0,1,0);sw.position.set(J.pel.x+.25,.025,J.pel.z+.45)}
  else{T1.copy(J.D);T2.copy(J.E);sw.position.copy(J.S)}
- T3.crossVectors(T1,T2);MT.makeBasis(T3,T1,T2);sw.quaternion.setFromRotationMatrix(MT);if(R.glb)glbPose(R)}
+ T3.crossVectors(T1,T2);MT.makeBasis(T3,T1,T2);sw.quaternion.setFromRotationMatrix(MT)}
 function chains(R,J,J2,dt,t){R.ch.forEach(c=>{const q=c.par==='head'?J.qH:J.qC,o=c.par==='head'?J.head:J.base,q2=c.par==='head'?J2.qH:J2.qC,o2=c.par==='head'?J2.head:J2.base;
  T1.copy(c.at).applyQuaternion(q).add(o);T2.copy(c.at).applyQuaternion(q2).add(o2);T2.sub(T1).multiplyScalar(-1/dt);// velocidade
  T3.set(-1,0,0).applyQuaternion(q);T3.y=0;T3.normalize();let p=T1.clone();
@@ -430,7 +430,7 @@ function warpT(R,t){if(!R.ext)return t;for(const x of R.ext){const h=.13,c=.2;if
 function knock(R,P,t){if(!R.ext)return;for(const x of R.ext){const d=t-x;if(d<0||d>.8)continue;const g=d<.04?d/.04:Math.exp(-(d-.04)/.24);P.r[0]-=.09*g;P.l-=11*g;P.r[1]-=.03*g;P.h[1]+=.05*g;P.h[0]-=.05*g;
  if(d<.15){const k=.014*(1-d/.15);P.r[0]+=Math.sin(t*97)*k;P.r[2]+=Math.cos(t*83)*k}}}
 function poseRig(R,K,t){const dt=.03,S=styOf(R),t2=Math.max(0,t-dt);kTimes(K);evalK(K,warpT(R,t),R.P,S);evalK(K,warpT(R,t2),R.P2,S);layer(R.P,t,S,K);layer(R.P2,t2,S,K);knock(R,R.P,t);knock(R,R.P2,t2);
- solve(R,R.P,R.J);solve(R,R.P2,R.J2);edgeOf(R,R.J,R.J2,dt,R.P);place(R,R.J,R.P);chains(R,R.J,R.J2,dt,t);face(R,K,t)}
+ solve(R,R.P,R.J);solve(R,R.P2,R.J2);edgeOf(R,R.J,R.J2,dt,R.P);place(R,R.J,R.P);chains(R,R.J,R.J2,dt,t);if(R.glb)glbPose(R);face(R,K,t)}
 /* ponto de impacto de uma chave */
 function hitPoint(R,K,k,o){evalK(K,k.t,R.P);solve(R,R.P,R.J);const L=R.L;if(Array.isArray(k.hit))return o.fromArray(k.hit);if(typeof k.hit==='string'&&k.hit.length<=4&&R.J[k.hit]&&R.J[k.hit].isVector3)return o.copy(R.J[k.hit]);if(k.hit==='hilt')return o.copy(R.J.S);if(k.hit==='gnd'){o.copy(R.J.S).addScaledVector(R.J.D,GY+L*.9);o.y=0;return o}return o.copy(R.J.S).addScaledVector(R.J.D,GY+L*(k.hit==='mid'?.5:.93))}
 
@@ -619,7 +619,7 @@ function mInit(){if(MS)return MS;const r3=new THREE.WebGLRenderer({antialias:tru
  scene.add(shadow,ring,props.pell,props.target,trail,drops,drops2,spin,beast);const sh2=shadow.clone();scene.add(sh2);
  return MS={r3,scene,cam,shadow,sh2,ring,props,trail,N,drops,drops2,spin,beast,heroes:{},rivals:{},sw:{},mv:null}}
 /* ===== modelos feitos no Blender (traço de anime): carregados sob demanda e movidos pelo mesmo esqueleto do site ===== */
-const GLBF={shiokaze:'models/shiokaze.glb'},GLBA={},FTX={},GEXP=['calm','focus','shout','grit','blink'];
+const GLBF={shiokaze:'models/shiokaze.glb',salle:'models/salle.glb'},GLBA={},FTX={},GEXP=['calm','focus','shout','grit','blink'];
 const SKV=`#include <common>
 #include <skinning_pars_vertex>
 `,SKB=`
@@ -639,11 +639,11 @@ function glbFaceMat(look){return new THREE.ShaderMaterial({uniforms:{tF:{value:F
  vertexShader:SKV+`varying vec2 vUv;void main(){vUv=uv;`+SKB+`gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`,
  fragmentShader:`uniform sampler2D tF;uniform float uInv;varying vec2 vUv;void main(){vec4 a=texture2D(tF,vUv);if(a.a<.05)discard;float l=dot(a.rgb,vec3(.3,.59,.11));float k=smoothstep(.16,.6,l);if(l>.7&&l<.86&&a.a>.9)k=.82;
  gl_FragColor=vec4(vec3(mix(k,1.-k,uInv)*mix(.035,1.,step(.02,k))),a.a);}`})}
-const GMAP={skin:'skin',tabi:'w',skin_sh:'l',gi:'w',hak:'d',red:'red',hair:'hairG',ink:'line',hairhi:'hairL'};
+const GMAP={skin:'skin',tabi:'w',skin_sh:'l',gi:'w',hak:'d',red:'red',hair:'hairG',ink:'line',hairhi:'hairL',jac:'w',pants:'w',sock:'w',shoe:'d',glove:'l',hairln:'line'},GOV={salle:{hair:'hairL'}},GNOL=new Set(['ink','hairhi','hairln']);
 const GBONE={hips:'pel',spine:'tor',neck:'neck',head:'head'};['R','L'].forEach(s=>Object.assign(GBONE,{['upperarm.'+s]:'ua'+s,['forearm.'+s]:'fa'+s,['hand.'+s]:'fi'+s,['thigh.'+s]:'th'+s,['shin.'+s]:'sh'+s,['foot.'+s]:'ft'+s}));
 function glbFetch(look){if(!GLBA[look]){const ld=new THREE.TextureLoader();FTX[look]={};
-  GEXP.forEach(e=>{const t=ld.load(`models/face_${look}_${e}.png?b=66`);t.flipY=false;t.anisotropy=4;FTX[look][e]=t});
-  GLBA[look]=fetch(GLBF[look]+'?b=66').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}return GLBA[look]}
+  GEXP.forEach(e=>{const t=ld.load(`models/face_${look}_${e}.png?b=67`);t.flipY=false;t.anisotropy=4;FTX[look][e]=t});
+  GLBA[look]=fetch(GLBF[look]+'?b=67').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}return GLBA[look]}
 /* nós do site na pose de repouso (a mesma pose A em que o modelo foi feito) */
 let GREST=null;
 function glbRest(){if(GREST)return GREST;const J=newJ(),D={sw:new THREE.Object3D()};['pel','tor','neck','head'].concat(...['R','L'].map(s=>['ua','fa','fi','th','sh','ft'].map(k=>k+s))).forEach(k=>D[k]=new THREE.Object3D());
@@ -652,22 +652,26 @@ function glbRest(){if(GREST)return GREST;const J=newJ(),D={sw:new THREE.Object3D
  for(const s of ['R','L']){const z=s==='R'?1:-1;J['s'+s].set(-.01,1.465,.175*z);J['e'+s].copy(J['s'+s]).addScaledVector(T1.set(DA.x,DA.y,DA.z*z),.29);J['h'+s].copy(J['e'+s]).addScaledVector(T1,.33);
   J['hip'+s].set(0,.94,.095*z);J['k'+s].copy(J['hip'+s]).addScaledVector(T2.set(DL.x,DL.y,DL.z*z),.44);J['a'+s].copy(J['k'+s]).addScaledVector(T2,.43);J['a'+s].y=Math.max(J['a'+s].y,.075);J['t'+s].copy(J['a'+s]).add(T3.set(.15,-.045,.01*z))}
  place(D,J,{sw:'hand'});return GREST=D}
+function chainRest(c){const out=[],hd=V(.02,1.68,0),bk=V(-1,0,0);let p=c.at.clone().add(hd);for(let i=0;i<c.n;i++){const d=V(0,-c.gv,0).addScaledVector(bk,c.bk*(1-i*.08)).normalize(),q=p.clone().addScaledVector(d,c.len),o=new THREE.Object3D();aim(o,p,q,bk);out.push(o);p=q}return out}
 function glbAttach(R,look){if(!GLBF[look]||!THREE.GLTFLoader)return;R.glbP=glbFetch(look).then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no))).then(gl=>{
   const sc=gl.scene,M=inkSet(),RS=glbRest(),hold=new THREE.Group(),B=[];sc.updateMatrixWorld(true);
   const ps=V(0,0,0),qs=new THREE.Quaternion(),ss=V(0,0,0);let fmat=null;
-  sc.traverse(o=>{const bn=o.isBone&&GBONE[o.name.replace(/_\d+$/,'').replace(/_?([RL])$/,'.$1')];if(bn){o.matrixWorld.decompose(ps,qs,ss);const n=RS[bn];B.push({bone:o,n:bn,qb:qs.clone(),qn:n.quaternion.clone().invert(),off:ps.clone().sub(n.position)})}});
+  const CR=R.ch.map(chainRest);
+  sc.traverse(o=>{if(!o.isBone)return;const cm=o.name.match(/^ch(\d+)s(\d+)$/),bn=GBONE[o.name.replace(/_\d+$/,'').replace(/_?([RL])$/,'.$1')];let n=null,live=null;
+   if(cm&&R.ch[+cm[1]]){n=CR[+cm[1]][+cm[2]];live=R.ch[+cm[1]].segs[+cm[2]]}else if(bn){n=RS[bn];live=R[bn]}if(!n)return;
+   o.matrixWorld.decompose(ps,qs,ss);B.push({bone:o,live,qb:qs.clone(),qn:n.quaternion.clone().invert(),off:ps.clone().sub(n.position)})});
   B.forEach(b=>{hold.add(b.bone);b.bone.scale.set(1,1,1)});
   const meshes=[];sc.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
   meshes.forEach(m=>{m.frustumCulled=false;const nm=(m.material.name||'').split('.')[0],obn=(m.parent&&m.parent.type==='Group'?m.parent.name:m.name);
    if(/^face/.test(obn)||nm==='face'){m.material=fmat=glbFaceMat(look);m.renderOrder=3;return}
-   const key=/^head/.test(obn)&&nm==='skin'?'face':GMAP[nm]||'m';if(key==='hairG'&&!M.hairG)M.hairG=inkMat(.2,{mode:3});m.material=skinMat(M[key]);
-   if(key!=='line'&&key!=='hairL'){const o=new THREE.SkinnedMesh(m.geometry,OUTMS);o.frustumCulled=false;o.bind(m.skeleton,m.bindMatrix);m.add(o)}});
+   const key=/^head/.test(obn)&&nm==='skin'?'face':(GOV[look]||{})[nm]||GMAP[nm]||'m';if(key==='hairG'&&!M.hairG)M.hairG=inkMat(.2,{mode:3});m.material=skinMat(M[key]);
+   if(!GNOL.has(nm)){const o=new THREE.SkinnedMesh(m.geometry,OUTMS);o.frustumCulled=false;o.bind(m.skeleton,m.bindMatrix);m.add(o)}});
   // some o boneco feito à mão; a bainha e a espada do site ficam
   ['pel','tor','neck','head'].concat(...['R','L'].map(s=>['ua','fa','fi','th','sh','ft'].map(k=>k+s))).forEach(k=>R[k].children.forEach(c=>{if(c!==R.saya)c.visible=false}));
   R.ch.forEach(c=>c.segs.forEach(s=>s.visible=false));
   R.g.add(hold,sc);R.glb={B,sc,fmat,look,ex:'calm',setFace(e){if(e!==this.ex&&this.fmat){this.ex=e;this.fmat.uniforms.tF.value=FTX[look][e]}}};
   if(R.J)glbPose(R);if(typeof MG!=='undefined')MG.pans.forEach(p=>p.done=false)}).catch(e=>console.warn('modelo 3D não carregou, fica o boneco do site',e))}
-function glbPose(R){for(const b of R.glb.B){const n=R[b.n];QT.copy(n.quaternion).multiply(b.qn);b.bone.quaternion.copy(QT).multiply(b.qb);b.bone.position.copy(b.off).applyQuaternion(QT).add(n.position)}}
+function glbPose(R){for(const b of R.glb.B){const n=b.live;QT.copy(n.quaternion).multiply(b.qn);b.bone.quaternion.copy(QT).multiply(b.qb);b.bone.position.copy(b.off).applyQuaternion(QT).add(n.position)}}
 function heroOf(id,hw){const ms=mInit(),k=id+(hw?':'+hw:'');if(!ms.heroes[k]){const R=makeRig(id,inkSet(),true,PRESET[hw||id]);ms.scene.add(R.g);ms.heroes[k]=R;glbAttach(R,id)}return ms.heroes[k]}
 function rivalOf(w){const ms=mInit();if(!ms.rivals[w]){const R=makeRig(w==='nada'?'rivalN':'rival',inkSet(),true,PRESET[w]);R.g.position.set(2.1,0,0);R.g.rotation.y=PI;ms.scene.add(R.g);ms.rivals[w]=R}return ms.rivals[w]}
 const CAMS={duo:{p:[1.05,1.25,5.6],t:[1.05,1.0,0],f:30},duo3q:{p:[-1.5,1.55,4.4],t:[1.0,1.0,.1],f:32},close:{p:[1.55,1.5,1.75],t:[.3,1.28,0],f:30},low:{p:[1.9,.32,2.3],t:[.35,1.15,0],f:38},top:{p:[1.05,4.5,.75],t:[1.05,.1,0],f:32},solo:{p:[1.4,1.25,4],t:[.25,1.0,0],f:30},soloL:{p:[-.6,1.3,4],t:[.4,1.0,0],f:30},face:{p:[1.05,1.6,.75],t:[.02,1.55,0],f:30},hand:{p:[1.1,1.3,1.1],t:[.3,1.05,.15],f:30},bust:{p:[1.32,1.5,.6],t:[.06,1.47,0],f:30},fist:{p:[1.25,1.5,1.05],t:[.22,1.3,0],f:30},handL:{p:[1.05,1.2,-.95],t:[.12,.98,-.12],f:30},spin:{p:[0,0,2.3],t:[0,-.3,0],f:30},wide:{p:[1.05,1.6,6.6],t:[1.05,.9,0],f:32},circ:{p:[3.3,4.2,4.1],t:[0,.45,0],f:34}};
