@@ -619,7 +619,7 @@ function mInit(){if(MS)return MS;const r3=new THREE.WebGLRenderer({antialias:tru
  scene.add(shadow,ring,props.pell,props.target,trail,drops,drops2,spin,beast);const sh2=shadow.clone();scene.add(sh2);
  return MS={r3,scene,cam,shadow,sh2,ring,props,trail,N,drops,drops2,spin,beast,heroes:{},rivals:{},sw:{},mv:null}}
 /* ===== modelos feitos no Blender (traço de anime): carregados sob demanda e movidos pelo mesmo esqueleto do site ===== */
-const GLBF={shiokaze:'models/shiokaze.glb',salle:'models/salle.glb'},GLBA={},FTX={},GEXP=['calm','focus','shout','grit','blink'];
+const GLBF={shiokaze:'models/shiokaze.glb',salle:'models/salle.glb',destreza:'models/destreza.glb'},GLBA={},FTX={},GEXP=['calm','focus','shout','grit','blink'];
 const SKV=`#include <common>
 #include <skinning_pars_vertex>
 `,SKB=`
@@ -639,11 +639,11 @@ function glbFaceMat(look){return new THREE.ShaderMaterial({uniforms:{tF:{value:F
  vertexShader:SKV+`varying vec2 vUv;void main(){vUv=uv;`+SKB+`gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`,
  fragmentShader:`uniform sampler2D tF;uniform float uInv;varying vec2 vUv;void main(){vec4 a=texture2D(tF,vUv);if(a.a<.05)discard;float l=dot(a.rgb,vec3(.3,.59,.11));float k=smoothstep(.16,.6,l);if(l>.7&&l<.86&&a.a>.9)k=.82;
  gl_FragColor=vec4(vec3(mix(k,1.-k,uInv)*mix(.035,1.,step(.02,k))),a.a);}`})}
-const GMAP={skin:'skin',tabi:'w',skin_sh:'l',gi:'w',hak:'d',red:'red',hair:'hairG',ink:'line',hairhi:'hairL',jac:'w',pants:'w',sock:'w',shoe:'d',glove:'l',hairln:'line'},GOV={salle:{hair:'hairL'}},GNOL=new Set(['ink','hairhi','hairln']);
+const GMAP={skin:'skin',tabi:'w',skin_sh:'l',gi:'w',hak:'d',red:'red',hair:'hairG',ink:'line',hairhi:'hairL',jac:'w',pants:'w',sock:'w',shoe:'d',glove:'l',hairln:'line',dub:'d',gold:'l',ruff:'w',breech:'m',boot:'d',hat:'d',plume:'w',cape:'d',lining:'l'},GOV={salle:{hair:'hairL'},destreza:{glove:'m',hat:'hairG'}},GNOL=new Set(['ink','hairhi','hairln']);
 const GBONE={hips:'pel',spine:'tor',neck:'neck',head:'head'};['R','L'].forEach(s=>Object.assign(GBONE,{['upperarm.'+s]:'ua'+s,['forearm.'+s]:'fa'+s,['hand.'+s]:'fi'+s,['thigh.'+s]:'th'+s,['shin.'+s]:'sh'+s,['foot.'+s]:'ft'+s}));
 function glbFetch(look){if(!GLBA[look]){const ld=new THREE.TextureLoader();FTX[look]={};
-  GEXP.forEach(e=>{const t=ld.load(`models/face_${look}_${e}.png?b=67`);t.flipY=false;t.anisotropy=4;FTX[look][e]=t});
-  GLBA[look]=fetch(GLBF[look]+'?b=67').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}return GLBA[look]}
+  GEXP.forEach(e=>{const t=ld.load(`models/face_${look}_${e}.png?b=68`);t.flipY=false;t.anisotropy=4;FTX[look][e]=t});
+  GLBA[look]=fetch(GLBF[look]+'?b=68').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})}return GLBA[look]}
 /* nós do site na pose de repouso (a mesma pose A em que o modelo foi feito) */
 let GREST=null;
 function glbRest(){if(GREST)return GREST;const J=newJ(),D={sw:new THREE.Object3D()};['pel','tor','neck','head'].concat(...['R','L'].map(s=>['ua','fa','fi','th','sh','ft'].map(k=>k+s))).forEach(k=>D[k]=new THREE.Object3D());
