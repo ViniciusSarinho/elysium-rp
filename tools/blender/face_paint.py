@@ -160,6 +160,10 @@ def mouth(F, ex, P=None):
 
     def bez(*a):
         return [(x * mw, y) for x, y in _gb(*a)]
+    if kind == 'smirk':  # meio sorriso de quem já calculou o golpe: só o canto direito sobe
+        F.ribbon(bez((-.0115, -.0738), (-.004, -.0748), (.005, -.0742), (.0125, -.0702), 24), .0011, .0007, prof=taper(.25, .2))
+        F.ribbon(bez((-.004, -.0812), (-.001, -.082), (.002, -.082), (.005, -.0812), 10), .0007, .0004, col='#c08a7a', prof=taper())
+        return
     if kind == 'smile':  # sorriso contido: cantos sobem um pouco
         F.ribbon(bez((-.0125, -.0715), (-.005, -.0752), (.005, -.0752), (.0125, -.0715), 24), .0011, .0007, prof=taper(.25, .25))
         F.ribbon(bez((-.004, -.0808), (-.001, -.0816), (.002, -.0816), (.005, -.0808), 10), .0007, .0004, col='#cf8f86', prof=taper())
@@ -215,10 +219,22 @@ def nose(F, P):
     F.poly(bez((-.004, -.0445), (-.001, -.047), (.004, -.047), (.007, -.0448), 12) + [(.002, -.0442)], hexc('#d9a291'))
 
 
+def stache(F, P):
+    """bigode fino de pontas viradas (cor do cabelo)"""
+    col = P.get('stache_col', '#2a1d17')
+    for s in (1, -1):
+        pts = [(s * z, y) for z, y in bez((.001, -.0582), (.009, -.0565), (.018, -.0655), (.0245, -.0618), 24)]
+        F.ribbon(pts, .0056, .0011, col=col, prof=lambda t: .5 + .5 * math.sin(math.pi * min(1, t * 1.5)))
+        tip = [(s * z, y) for z, y in bez((.0235, -.0625), (.0272, -.06), (.0285, -.0565), (.027, -.0535), 8)]
+        F.ribbon(tip, .0018, .0004, col=col)
+
+
 def bang_shadow(F, P):
     """sombra dura da franja na testa (pontas para baixo)"""
     pts = [(.1, .09), (.1, .045)]
     tips = P['bang_tips']  # (z, y_ponta)
+    if not tips:  # chapéu: sem sombra de franja
+        return
     z = .1
     for zt, yt in tips:
         pts.append(((z + zt) / 2, yt + .018))
@@ -242,6 +258,15 @@ STYLE = {
                         'shout': dict(open=.95, iris=.88, pupil=.85, brow_in=.007, mouth='ha'),
                         'grit': dict(open=.78, iris=.88, brow_in=.008, mouth='grit'),
                         'blink': dict(open=.06, mouth='smile')}),
+    # Círculo da Destreza: olhar calmo de pálpebra pesada, íris âmbar (o ouro da escola), bigode fino
+    'destreza': dict(zc=.041, yc=-.017, iris=.0104, scale=1.08, tall=.86, mw=.9, stache=True,
+                     brow_w=(.0072, .0022), iris_dk='#4a2e08', iris_c='#b0841f', iris_lt='#f0d27e',
+                     skin='#f1cfb4', skin_sh='#d9a48c', bang_tips=[],
+                     expr={'calm': dict(open=.86, iris=.95, mouth='smirk'),
+                           'focus': dict(open=.72, iris=.92, brow_in=.006, brow_out=-.001, mouth='line'),
+                           'shout': dict(open=.95, iris=.86, pupil=.85, brow_in=.006, mouth='ha'),
+                           'grit': dict(open=.74, iris=.88, brow_in=.008, mouth='grit'),
+                           'blink': dict(open=.06, mouth='smirk')}),
 }
 EXPR = {
     'calm': dict(open=1.0, mouth='line'),
@@ -261,6 +286,8 @@ def paint(style, expr, path, S=2048):
         eye(F, s, P, ex)
     nose(F, P)
     mouth(F, ex, P)
+    if P.get('stache'):
+        stache(F, P)
     F.save(path, S)
 
 
