@@ -872,9 +872,11 @@ function stEnv(w,s,o={}){setSeed(4242);
   pick(w,w.vxBasin,'giros-vila');hot(w,{id:'giros-vila',name:'Bacia de Giro da praça',at:[VX.praca[0],4,VX.praca[1]],cam:[8,6,10],lore:'giros',near:140,acts:[{l:'Ir à Arena dos Giros',f:()=>go('giros')}]});
   pick(w,w.vxDevol,'devolucao');hot(w,{id:'devolucao',name:'Jardim da Devolução',at:[VX.devol[0],4,VX.devol[1]],cam:[8,8,12],lore:'devolucao',near:140});
   pick(w,moinho,'moinho');hot(w,{id:'moinho',name:'Moinho do rio',at:anchor(moinho,0,16,0),cam:[14,8,20],near:160,info:{t:'Moinho do rio',sub:'A roda que gira o dia inteiro',cat:'Lugares',body:'<p>Uma casa de madeira na beira do rio que desce dos morros ao sul. A roda d\'água move a mó que faz a farinha da vila; ao lado, o lenhador racha a lenha que aquece as casas no inverno.</p>',rel:['vila-raiz','casas']}})}
+ // bairros novos, ofícios e casas em vários estilos (js/vila.js)
+ w._smkExtra=[];const BXR=vlBairros(w,s,o,homes);w._smkExtra.forEach(p=>smk.push(p));
  w.smk=vlSmoke(s,smk);
  // floresta em volta (folhosas perto, coníferas longe), sem cobrir a estrada nem a vila
- const CLR=[[...VX.praca,11],[...VX.fuujin,17],[...VX.moinho,13],[...VX.t3,12],[...VX.devol,9]];
+ const CLR=[[...VX.praca,11],[...VX.fuujin,17],[...VX.moinho,13],[...VX.t3,12],[...VX.devol,9],...BXR.clr];BXR.lp.forEach(L=>{const cv=new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)));cv.getSpacedPoints(Math.ceil(cv.getLength()/2)).forEach(q=>LP.push(q))});
  const near=(x,z,r)=>{for(const h of homes){if(Math.hypot(x-h.g.position.x,z-h.g.position.z)<r)return true}for(const[a,b,c]of CLR){if(Math.hypot(x-a,z-b)<c+r)return true}for(const q of LP){if(Math.hypot(x-q.x,z-q.z)<r+1.5)return true}if(rivD(x,z)<r+10)return true;const u=w.road;for(let k=0;k<=40;k++){const q=u.getPointAt(k/40);if(Math.hypot(x-q.x,z-q.z)<r+3)return true}return false};
  const T=[0,1,2].map(()=>flTree({h:rr(11,16),r:.6,br:5,brL:5,brUp:.5,leaf:[any(['#2f6b4a','#3a7a4a','#2a5f40']),'#5a9a5a'],cr:3.6,cl:3,bark:'#4a3528',bark2:'#2e2018'}));const P=[];
  for(let i=0;i<12000&&P.length<900;i++){const a=rnd()*TAU,r=rr(104,430),x=Math.cos(a)*r,z=-10+Math.sin(a)*r,h=stH(x,z);if(h<1||near(x,z,9))continue;P.push([x,h,z])}

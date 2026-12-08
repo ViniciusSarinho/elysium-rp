@@ -203,4 +203,4 @@ function vlCrew(w,s){const X=w.vx,D=[];const P=X.praca;
  const m=w.vxh.moinho.localToWorld(V(9,0,11));D.push({c:'#4f6f3f',hat:'palha',prop:'machado',at:[m.x,m.z],plan:()=>[{w:rr(6,9),face:w.vxh.moinho.rotation.y,arm:.8,osc:5,amp:.55},{w:3,arm:0}]});
  {const q=RIV.P.reduce((b,p)=>Math.hypot(p.x+75,p.z-125)<Math.hypot(b.x+75,b.z-125)?p:b,RIV.P[0]);D.push({c:'#d0567e',hat:'lenco',hatc:'#efe8d8',at:[q.x,q.z-11.6],plan:()=>[{w:rr(12,18),face:0,k:.9,arm:.5,osc:3,amp:.15},{w:3,face:0}]})}
  const c=w.vxh.casa.localToWorld(V(-3,0,10.8));D.push({c:'#a8323e',apron:'#efe8d8',prop:'vassoura',at:[c.x,c.z],sp:.6,plan:()=>{const a=w.vxh.casa.localToWorld(V(-5.5,0,10.8)),b=w.vxh.casa.localToWorld(V(5.5,0,10.8));return[{p:[a.x,a.z],arm:.25,osc:5,amp:.12},{p:[b.x,b.z],arm:.25,osc:5,amp:.12},{w:4}]}});
- return npcCrew(s,D,stH)}
+ D.push(...vlCrew2(w));return npcCrew(s,D,stH)}
