@@ -77,11 +77,8 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',220,700);w.min=18;w.max=2
  {const g=group(s,[24,0,-4]);const fr=std('#d7dbe2',{metalness:.4,roughness:.4});for(let k=0;k<4;k++){const a=k/4*TAU+PI/4;g.add(mesh(new THREE.BoxGeometry(.6,30,.6),fr,[Math.cos(a)*3.4,15,Math.sin(a)*3.4]))}
   for(let y=4;y<30;y+=4.5)g.add(mesh(new THREE.TorusGeometry(4.8,.18,6,4),fr,[0,y,0]).rotateX(PI/2));const rim=new THREE.Mesh(new THREE.TorusGeometry(4.6,.5,10,40),glowM('#ff9a5a',1.8));rim.rotation.x=PI/2;rim.position.y=.4;g.add(rim);
   const cab=mesh(new THREE.BoxGeometry(2.6,3.2,2.6),winMat('#e9f6ff','#7fd8ff',2),[0,5,0],false);w.win.push(cab.material);g.add(cab);w.cab=cab;pick(w,g,'go-elevador');door(w,'elevador',anchor(g,0,33,0),{name:'Poço Central',verb:'Descer pelo'})}
- // Torre de Pesquisa (Elisita e Micélio)
- {const g=group(s,[-46,0,12]);const tm=std('#cfd6e2',{metalness:.3,roughness:.35});g.add(mesh(new THREE.CylinderGeometry(5,5.6,3,16),tm,[0,1.5,0]),mesh(new THREE.CylinderGeometry(2.8,3.8,24,12),tm,[0,15,0]));
-  [7,12,17,22].forEach((y,k)=>g.add(mesh(new THREE.CylinderGeometry(4.4-k*.25,4.4-k*.25,1.6,24),glass,[0,y,0])));g.add(mesh(new THREE.SphereGeometry(3.2,20,12,0,TAU,0,PI/2),std('#f4f6f8',{metalness:.4,roughness:.3}),[0,27,0]));
-  const cr=mesh(new THREE.OctahedronGeometry(2,0),glowM('#ff7ad9',1.8),[0,33,0],false);cr.scale.y=1.7;g.add(cr);w.cr=cr;
-  pick(w,g,'go-elisita');door(w,'elisita',anchor(g,0,39,0),{name:'Torre de Pesquisa'})}
+ // Torre de Pesquisa: a árvore de cerâmica, com o feixe de Elisita
+ {const g=group(s,[-46,0,12]);w.cr=torreMini(g,w);pick(w,g,'go-elisita');door(w,'elisita',anchor(g,0,52,0),{name:'Torre de Pesquisa'})}
  // Vieux-Quartier e Pilar dos Giros
  {const g=group(s,[18,0,44]);const vm=winMat('#e6dccb','#ffb75e',1.4);w.win.push(vm);for(let k=0;k<10;k++){const x=rr(-9,9),z=rr(-5,5),h=rr(3,6);const b=group(g,[x,0,z],rr(0,PI));b.add(mesh(new THREE.BoxGeometry(3,h,3),vm,[0,h/2,0]));b.add(mesh(new THREE.ConeGeometry(2.4,1.8,4),std('#39404c'),[0,h+.9,0]).rotateY(PI/4))}
   g.add(mesh(new THREE.CylinderGeometry(.5,.65,7,12),std('#cfc6b4'),[0,3.5,-9]));const gt=mesh(new THREE.ConeGeometry(1.1,1.2,16),std('#d7b35a',{metalness:.55,roughness:.3}),[0,7.6,-9]);gt.rotation.x=PI;g.add(gt);w.pilar=gt;pick(w,g,'vieux');w.vA=anchor(g,0,10,-9)}
