@@ -623,3 +623,69 @@ blockquote.paper{margin:4px 0 12px;padding:14px 16px;border-radius:6px;backgroun
 .tcard i{writing-mode:vertical-rl;font:700 10px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:color-mix(in srgb,var(--sc) 55%,#f6f2ea)}
 .tcard.on{opacity:1;transform:none}
 .pn.inv .tcard{background:#f6f2ea;color:#0b0b0c;border-color:#0b0b0c;outline-color:#f6f2ea}
+
+/* ===== painel com a cara de cada escola: cor, papel, letra e ornamento da própria cultura ===== */
+#panel{--ctat:#f3ede0}
+#panel[data-theme]:not([data-theme=""]){background:var(--pbg);color:var(--pink);border:1px solid var(--pline);scrollbar-color:var(--pacc) transparent}
+#panel[data-theme]:not([data-theme=""]) .pcat{color:var(--pacc)}
+#panel[data-theme]:not([data-theme=""]) #pTitle{color:var(--phead);font-family:var(--pfont)}
+#panel[data-theme]:not([data-theme=""]) #pSub{color:var(--pmute)}
+#panel[data-theme]:not([data-theme=""]) .prose h3{color:var(--pacc);font-family:var(--pfont)}
+#panel[data-theme]:not([data-theme=""]) .prose b{color:var(--phead)}
+#panel[data-theme]:not([data-theme=""]) .prose li::marker{color:var(--pacc)}
+#panel[data-theme]:not([data-theme=""]) .orn{color:var(--pacc)}
+#panel[data-theme]:not([data-theme=""]) .orn i{background:linear-gradient(90deg,transparent,var(--pacc),transparent);opacity:.55}
+#panel[data-theme]:not([data-theme=""]) .orn svg{display:none}
+#panel[data-theme]:not([data-theme=""]) .orn::after{content:attr(data-k);order:1;font:800 14px 'Shippori Mincho B1',serif;letter-spacing:.32em;padding-left:.32em}
+#panel[data-theme]:not([data-theme=""]) .orn i:last-child{order:2}
+#panel[data-theme]:not([data-theme=""]) .x::before{background:var(--pacc)}
+#panel[data-theme]:not([data-theme=""]) .x::after{background:var(--btn)}
+#panel[data-theme]:not([data-theme=""]) .x{color:var(--btnt)}
+#panel[data-theme]:not([data-theme=""]) .b::before{background:var(--pacc)}
+#panel[data-theme]:not([data-theme=""]) .b::after{background:var(--btn)}
+#panel[data-theme]:not([data-theme=""]) .b{color:var(--btnt)}
+#panel[data-theme]:not([data-theme=""]) .b svg{color:var(--pacc)}
+#panel[data-theme]:not([data-theme=""]) .cta{background:var(--ctab);color:var(--ctat)}
+#panel[data-theme]:not([data-theme=""]) .cta-row{margin:2px 0 18px}
+#panel[data-theme] .prose .lema{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:10px 0 12px 14px;border-left:3px solid var(--pacc)}
+#panel[data-theme] .prose .lema b{font:800 25px/1.15 'Shippori Mincho B1',serif;color:var(--pacc);letter-spacing:.06em}
+#panel[data-theme] .prose .lema span{font:italic 16px/1.3 'Bodoni Moda',serif;color:var(--phead)}
+#panel[data-theme] .prose .tr{padding:10px 12px;background:var(--pline);border-radius:2px}
+#panel[data-theme] .prose ul.cos{list-style:none;padding:0}
+#panel[data-theme] .prose ul.cos li{padding:6px 0 6px 18px;border-bottom:1px solid var(--pline);position:relative}
+#panel[data-theme] .prose ul.cos li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;background:var(--pacc);transform:rotate(45deg)}
+
+/* Shiokaze: papel de arroz, nanquim índigo e o selo vermelho; ondas seigaiha ao fundo */
+#panel[data-theme=shiokaze]{--pink:#25324a;--pacc:#2f5f9a;--phead:#13213a;--pmute:#5a6880;--pfont:'Shippori Mincho B1',serif;--pline:rgba(47,95,154,.14);--ctab:#13213a;--btn:#f4efe4;--btnt:#13213a;
+ --pbg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Cg fill='none' stroke='%232f5f9a' stroke-opacity='.07' stroke-width='1.4'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3Ccircle cx='30' cy='30' r='12'/%3E%3Ccircle cx='0' cy='15' r='28'/%3E%3Ccircle cx='60' cy='15' r='28'/%3E%3C/g%3E%3C/svg%3E") 0 100%/60px 30px,linear-gradient(180deg,#f6f1e6,#ece3d0)}
+#panel[data-theme=shiokaze] #pTitle{font-weight:800;letter-spacing:.02em}
+#panel[data-theme=shiokaze] .cta i{background:#b3262e}
+/* Salle: marfim, carmim e a elegância de um salão de armas */
+#panel[data-theme=salle]{--pink:#3a2a2e;--pacc:#a8323e;--phead:#1d1418;--pmute:#7a6064;--pfont:'Bodoni Moda',serif;--pline:rgba(168,50,62,.14);--ctab:#2a1c20;--btn:#fbf8f1;--btnt:#2a1c20;
+ --pbg:linear-gradient(#a8323e,#a8323e) 14px 14px/calc(100% - 28px) 1px no-repeat,linear-gradient(#a8323e,#a8323e) 14px calc(100% - 14px)/calc(100% - 28px) 1px no-repeat,linear-gradient(180deg,#fbf8f1,#f2ebdc)}
+#panel[data-theme=salle] #pTitle{font-style:italic;font-weight:500;letter-spacing:.01em}
+/* Destreza: couro escuro, ouro velho e o círculo geométrico */
+#panel[data-theme=destreza]{--pink:#e6d8bb;--pacc:#c9a24a;--phead:#f6e6bd;--pmute:#b9a47a;--pfont:Marcellus,serif;--pline:rgba(201,162,74,.18);--ctab:#0d0906;--btn:#241a12;--btnt:#f6e6bd;
+ --pbg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%23c9a24a' stroke-opacity='.08' stroke-width='1.2'%3E%3Ccircle cx='120' cy='120' r='110'/%3E%3Cpath d='M10 120h220M120 10v220M42 42l156 156M198 42L42 198'/%3E%3Crect x='42' y='42' width='156' height='156'/%3E%3C/g%3E%3C/svg%3E") 100% 0/240px no-repeat,linear-gradient(180deg,#211812,#140e0a)}
+/* Montante: verde de mata, couro e aço; letras de entalhe */
+#panel[data-theme=montante]{--pink:#e2dcc8;--pacc:#a6c46e;--phead:#f2ecd6;--pmute:#aab08e;--pfont:Marcellus,serif;--pline:rgba(166,196,110,.16);--ctab:#0e130c;--btn:#1f2a1b;--btnt:#f2ecd6;
+ --pbg:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),linear-gradient(180deg,#1f2b1c,#141c12)}
+#panel[data-theme=montante] #pTitle{text-transform:uppercase;letter-spacing:.08em;font-size:27px}
+#panel[data-theme=montante] .prose h3{text-transform:uppercase;letter-spacing:.12em;font-size:16px}
+/* Kazekiri: noite urbana, neon violeta e linhas de velocidade */
+#panel[data-theme=kazekiri]{--pink:#e4def2;--pacc:#b38aff;--phead:#fff;--pmute:#9f95bd;--pfont:'Dela Gothic One',sans-serif;--pline:rgba(179,138,255,.18);--ctab:#1a1030;--btn:#170f26;--btnt:#efe8ff;
+ --pbg:repeating-linear-gradient(100deg,transparent 0 46px,rgba(111,216,255,.04) 46px 48px),linear-gradient(170deg,#170f26,#0b0812 60%);box-shadow:0 0 0 1px rgba(179,138,255,.35),0 0 40px rgba(179,138,255,.18),0 20px 60px rgba(0,0,0,.5)}
+#panel[data-theme=kazekiri] #pTitle{font-weight:400;font-size:28px;text-shadow:0 0 18px rgba(179,138,255,.55)}
+#panel[data-theme=kazekiri] .prose h3{font-weight:400;font-size:17px}
+#panel[data-theme=kazekiri] .cta{box-shadow:inset 0 0 0 1px rgba(179,138,255,.6),0 0 22px rgba(179,138,255,.25)}
+/* Neidō: areia da roda e terra vermelha */
+#panel[data-theme=neido]{--pink:#3e2a1e;--pacc:#b0472c;--phead:#2a160c;--pmute:#7d6048;--pfont:'Shippori Mincho B1',serif;--pline:rgba(176,71,44,.14);--ctab:#2a160c;--btn:#f3e6c8;--btnt:#2a160c;
+ --pbg:radial-gradient(120% 60% at 100% 0,rgba(176,71,44,.12),transparent 60%),linear-gradient(180deg,#f3e6c8,#e8d6ae)}
+#panel[data-theme=neido] #pTitle{font-weight:800}
+/* Cadetes: ardósia, aço e a faixa amaranto da Academia */
+#panel[data-theme=cadetes]{--pink:#dbe4ea;--pacc:#9fc4d8;--phead:#fff;--pmute:#93a7b4;--pfont:Figtree,sans-serif;--pline:rgba(159,196,216,.16);--ctab:#11191e;--btn:#1c262d;--btnt:#fff;
+ --pbg:linear-gradient(90deg,#7a1f3d 0 6px,transparent 6px),linear-gradient(180deg,#1f2a31,#151d22)}
+#panel[data-theme=cadetes] #pTitle{text-transform:uppercase;font-weight:700;letter-spacing:.06em;font-size:26px}
+#panel[data-theme=cadetes] .prose h3{text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:15px}
+#panel[data-theme]:not([data-theme=""]) .cta b{color:var(--ctat)}
+#panel[data-theme]:not([data-theme=""]) .cta small{color:var(--ctat)}
