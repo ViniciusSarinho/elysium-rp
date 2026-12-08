@@ -6,10 +6,27 @@ const SEATS=[['Maré','#5fd0ff'],['Raiz','#79d49b'],['Véu','#c9a7ff'],['Centelh
 const ART=['da','da','do','da','do','das','do'];
 const SKIN=['#f0d3b8','#d9a67e','#a8714d','#7a4a30','#f5dcc6'],CLOTH=['#2f5f9a','#a8323e','#e2c07a','#4f6f3f','#6a4aa8','#efe8d8','#3a3a48','#d0567e'];
 
-/* pessoas caminhando em órbitas */
-function walkers(par,n,f){const body=new THREE.InstancedMesh(new THREE.CylinderGeometry(.24,.36,1.25,7),std('#ffffff'),n),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.25,10,8),std('#ffffff'),n);
- const d=[];for(let i=0;i<n;i++){d.push(f(i));body.setColorAt(i,C(any(CLOTH)));head.setColorAt(i,C(any(SKIN)))}body.castShadow=true;par.add(body,head);const o=new THREE.Object3D();
- return{update(t){d.forEach((p,i)=>{const a=p.a+t*p.s;const x=p.c[0]+Math.cos(a)*p.r,z=p.c[1]+Math.sin(a)*p.r*(p.e||1);o.position.set(x,(p.y||0)+.62+Math.abs(Math.sin(t*7+i))*.06,z);o.rotation.set(0,-a+(p.s>0?0:PI),0);o.updateMatrix();body.setMatrixAt(i,o.matrix);o.position.y+=.86;o.updateMatrix();head.setMatrixAt(i,o.matrix)});body.instanceMatrix.needsUpdate=true;head.instanceMatrix.needsUpdate=true}}}
+/* pessoas caminhando em órbitas: corpo articulado (tronco, quadril, pernas, braços, cabeça e cabelo) que balança ao andar.
+   o.pal: paleta de roupa {top:[...],low:[...]} (ex.: uniforme da Academia); cada pessoa pode ter sit:1 (sentada) */
+const HAIR=['#1f1612','#3a2618','#6b4a2a','#c9a070','#2a2a30','#8a2f2a','#e8e0d0'],PANTS=['#2a2f3f','#3b3046','#4a3f33','#23262e','#5a4a3a'];
+const WG={};function wGeo(){if(WG.t)return WG;const T=new THREE.CylinderGeometry(.2,.15,.6,7);T.scale(1,1,.68);WG.t=T;
+ const H=new THREE.CylinderGeometry(.17,.19,.2,7);H.scale(1,1,.7);WG.h=H;const L=new THREE.CylinderGeometry(.08,.062,.84,6);L.translate(0,-.42,0);WG.l=L;
+ const A=new THREE.CylinderGeometry(.06,.048,.62,6);A.translate(0,-.31,0);WG.a=A;WG.hd=new THREE.SphereGeometry(.15,12,9);const HR=new THREE.SphereGeometry(.165,12,8,0,TAU,0,PI*.55);HR.rotateX(-.35);WG.hr=HR;return WG}
+function walkers(par,n,f,o={}){const G=wGeo(),wm=std('#ffffff'),mk=(g,k)=>{const m=new THREE.InstancedMesh(g,wm,n*k);m.castShadow=true;m.frustumCulled=false;par.add(m);return m};
+ const torso=mk(G.t,1),hip=mk(G.h,1),legs=mk(G.l,2),arms=mk(G.a,2),head=mk(G.hd,1),hair=mk(G.hr,1);
+ const top=(o.pal&&o.pal.top)||CLOTH,low=(o.pal&&o.pal.low)||PANTS,d=[];
+ for(let i=0;i<n;i++){const p=f(i);d.push(p);const ct=C(any(top)),cl=C(any(low)),sk=C(any(SKIN));torso.setColorAt(i,ct);hip.setColorAt(i,cl);legs.setColorAt(i*2,cl);legs.setColorAt(i*2+1,cl);arms.setColorAt(i*2,ct);arms.setColorAt(i*2+1,ct);head.setColorAt(i,sk);hair.setColorAt(i,C(any(HAIR)));
+  p.sz=rr(.92,1.06);p.ph=rnd()*TAU;const v=Math.abs(p.s||0)*(p.r||0);p.mv=v>.05;p.fq=clamp(v*3.2,3,9)}
+ const M=new THREE.Matrix4(),L=new THREE.Matrix4(),R=new THREE.Matrix4(),o3=new THREE.Object3D();
+ const put=(im,k,x,y,z,rx)=>{R.makeRotationX(rx);R.setPosition(x,y,z);L.multiplyMatrices(M,R);im.setMatrixAt(k,L)};
+ return{update(t){d.forEach((p,i)=>{const a=p.a+t*p.s,x=p.c[0]+Math.cos(a)*p.r,z=p.c[1]+Math.sin(a)*p.r*(p.e||1);
+   const w=p.mv?Math.sin(t*p.fq+p.ph):Math.sin(t*1.3+p.ph)*.05,b=p.mv?Math.abs(Math.cos(t*p.fq+p.ph))*.05:0,sit=p.sit?1:0;
+   o3.position.set(x,(p.y||0)+b-sit*.38,z);o3.rotation.set(0,-a+(p.s>=0?0:PI)+(p.yaw||0),0);o3.scale.setScalar(p.sz);o3.updateMatrix();M.copy(o3.matrix);
+   const lw=sit?0:w*.55,aw=sit?.0:w*.45;
+   put(hip,i,0,.9,0,0);put(torso,i,0,1.28,0,p.mv?.06:0);put(head,i,0,1.75,p.mv?.03:0,0);put(hair,i,0,1.79,p.mv?.01:-.02,0);
+   put(legs,i*2,.1,.88,0,sit?-1.45:lw);put(legs,i*2+1,-.1,.88,0,sit?-1.45:-lw);
+   put(arms,i*2,.24,1.53,0,sit?-.5:-aw);put(arms,i*2+1,-.24,1.53,0,sit?-.5:aw)});
+  [torso,hip,legs,arms,head,hair].forEach(m=>m.instanceMatrix.needsUpdate=true)}}}
 /* moldura distante: montanhas e floresta */
 function backdrop(s,r,o={}){s.add(inst(new THREE.ConeGeometry(1,1,6),std('#ffffff',{flatShading:true}),o.n||46,(m,i)=>{const a=i/(o.n||46)*TAU+rr(-.05,.05),d=r+rr(0,r*.25),h=rr(o.h0||25,o.h1||60);m.position.set(Math.cos(a)*d,h/2-2,Math.sin(a)*d);m.scale.set(rr(18,32),h,rr(18,32));return any(o.cols||['#4f6f5a','#5d7c66','#6a8a70'])},false))}
 function forestRing(s,r0,r1,n,cols){s.add(inst(new THREE.ConeGeometry(1,1,7),std('#ffffff',{flatShading:true}),n,(m,i)=>{const a=rnd()*TAU,d=rr(r0,r1),sz=rr(1.6,3.2);m.position.set(Math.cos(a)*d,sz*1.8,Math.sin(a)*d);m.scale.set(sz,sz*3.6,sz);return any(cols||['#2e6b3f','#25593a','#3c7d45'])}))}
