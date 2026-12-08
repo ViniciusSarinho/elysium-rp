@@ -273,7 +273,8 @@ function twTourCampus(w){return TW_ANX.map(A=>({p:[A.x+Math.cos(A.a)*58-Math.sin
  O plano de dados espelha a Torre (os mesmos andares, os mesmos campos de prova, no mesmo instante),
  sente os veios de Elisita da ilha e pulsa com o Coração Cristalino lá embaixo. */
 const MZ_STONES=[[-38,26],[52,-18],[-20,-62],[70,48],[-74,-20],[12,76],[30,-78]];
-const MZ_SH='uniform vec4 uS[7];uniform float uA;uniform vec3 uR;float stoneF(vec2 p){float f=0.;for(int i=0;i<7;i++){float d=length(p-uS[i].xy);f+=uS[i].w*exp(-d/uS[i].z);}return f;}';
+const MZ_SH='uniform vec4 uS[7];uniform float uA;uniform vec3 uR;float stoneF(vec2 p){float f=0.;for(int i=0;i<7;i++){float d=length(p-uS[i].xy);f+=uS[i].w*exp(-d/uS[i].z);}return f;}'+
+ 'uniform vec4 uW[8];vec3 ripV(vec2 p){vec3 r=vec3(0.);for(int i=0;i<8;i++){vec4 q=uW[i];float t=uT-q.z;if(t>0.&&t<7.){vec2 dv=p-q.xy;float d=length(dv)+.001;float fr=t*24.;float w=q.w*sin(.55*d-9.*t)*exp(-t*.5)*smoothstep(fr+3.,fr-3.,d)*exp(-max(0.,fr-d)*.035)/(1.+d*.02);r+=vec3(dv/d*w,abs(w));}}return r;}';
 const MZ_INFO={
  torreDados:{t:'A Torre no Micélio',sub:'Um espelho vivo da Torre',cat:'Micélio',body:'<p>Do lado de cá, a Torre de Pesquisa aparece como é: o tronco, as sete folhas-laboratório e a coroa, só que feitos de dados. Cada folha brilha conforme o que o laboratório produz agora, e os pacotes que descem pelo tronco são os resultados indo para as Raízes.</p><p>Em volta, os campos de prova giram como satélites. Quando o Reator descarrega, quando o protótipo decola ou quando a criatura da Arena reage, o Micélio mostra no mesmo segundo.</p>',rel:['torre','elisita']},
  pedras:{t:'Veios de Elisita',sub:'As pedras que a rede sente',cat:'Micélio',body:'<p>As pedras únicas da ilha aparecem no Micélio como focos de energia anômala. Perto delas a grade dobra, as curvas de nível tremem e as Hifas brilham mais.</p><p>A rede usa a Elisita como antena e como memória. Por isso sente cada oscilação dos veios, e por isso a ilha consegue guardar dados que nenhum servidor de fora guardaria.</p>',rel:['elisita','micelio']},
@@ -286,6 +287,7 @@ function mzLines(P,U,col,sp,sc){const pos=[],dd=[];P.forEach(seg=>{let d=0;for(l
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('d',new THREE.Float32BufferAttribute(dd,1));const l=new THREE.LineSegments(g,mzLineMat(U,col,sp,sc));l.frustumCulled=false;return l}
 
 function mzLive(w,s,U){const ups=[],h0=mzIsl(0,0),SC=.5,g=group(s,[0,h0,0]);
+ ups.push(mzTouch(w,s,U));
  // ---- a Torre como dados ----
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,86,32,1,true),mzMat({uniforms:U,vertexShader:'varying vec3 vP,vN,vV;void main(){vP=position;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform float uT;varying vec3 vP,vN,vV;'+MZ_HEX+'void main(){float ln=smoothstep(.4,.5,hexE(vec2(atan(vP.z,vP.x)*6.,vP.y*.45)));float f=pow(1.-abs(dot(vN,vV)),2.);float up=pow(fract(vP.y*.02-uT*.25),8.);float a=ln*(.12+up*.9)+f*.18;gl_FragColor=vec4(mix(vec3(.4,.85,1.),vec3(1.,.55,.9),up)*a,a);}'}));trunk.position.y=43;g.add(trunk);
@@ -347,3 +349,29 @@ function mzLive(w,s,U){const ups=[],h0=mzIsl(0,0),SC=.5,g=group(s,[0,h0,0]);
   ups.push((dt,t)=>{const c=twCyc.forja(t);for(let i=0;i<N;i++){const P=VX.v[i],u=i/N;let k=1,y=P[1]+.6;if(c<.5){const p=clamp((c+.06-u*.42)/.05,0,1);k=p;y+=(1-p)*10}else if(c>.78){const p=clamp((c-.78-(1-u)*.16)/.06,0,1);k=1-p;y+=p*6}
    q.position.set(P[0],y,P[2]);q.scale.setScalar(Math.max(.001,k));q.updateMatrix();vx.setMatrixAt(i,q.matrix)}vx.instanceMatrix.needsUpdate=true;col.material.opacity=c>.48&&c<.8?.35+Math.sin(t*12)*.1:0})}
  w.liveUp=(dt,t)=>{for(const f of ups)f(dt,t);if(w.islP){const h=EL.hour??12,day=sstep(5,8,h)*(1-sstep(18,21,h));w.islP.material.opacity=.35+.45*(1-day);U.uD.value=day}}}
+
+/* ---------- tocar no Micélio: o clique cai como uma gota e a rede ondula como água ---------- */
+const MZ_RIP_V='uniform float uT,uT0,uA0;varying float vH,vD,vF;void main(){vec3 p=position;float d=length(p.xz);float t=max(0.,uT-uT0);float fr=t*24.;float w=uA0*sin(.55*d-9.*t)*exp(-t*.5)*smoothstep(fr+3.,fr-3.,d)*exp(-max(0.,fr-d)*.035)/(1.+d*.02);p.y+=w*2.2;vH=w;vD=d;vF=exp(-abs(d-fr)*.35)*exp(-t*.45)*uA0;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}';
+const MZ_RIP_F='uniform float uT,uT0;varying float vH,vD,vF;void main(){float t=uT-uT0;if(vD>46.||t>7.)discard;float k=abs(vH);float crest=smoothstep(.25,.9,vH);vec3 c=mix(vec3(.25,.8,1.),vec3(1.,.55,.9),smoothstep(-.6,.8,vH));c=mix(c,vec3(1.),crest*.6);float a=(k*.9+crest*.8+vF*1.4)*(1.-smoothstep(36.,46.,vD));gl_FragColor=vec4(c*a,a);}';
+function mzTouch(w,s,U){U.uW={value:[...Array(8)].map(()=>new THREE.Vector4(0,0,-99,0))};let slot=0,mslot=0;
+ const pool=[...Array(5)].map(()=>{const u={uT:U.uT,uT0:{value:-99},uA0:{value:0}};const m=new THREE.Mesh(new THREE.PlaneGeometry(92,92,150,150).rotateX(-PI/2),mzMat({uniforms:u,vertexShader:MZ_RIP_V,fragmentShader:MZ_RIP_F}));m.visible=false;m.frustumCulled=false;s.add(m);return{m,u}});
+ // respingos: gotas de luz que sobem e caem
+ const NS=320,sp=new Float32Array(NS*3),sc=new Float32Array(NS*3),sv=[...Array(NS)].map(()=>({v:V(),life:0})),sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('color',new THREE.BufferAttribute(sc,3));
+ const spl=new THREE.Points(sg,new THREE.PointsMaterial({size:1.1,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));spl.frustumCulled=false;s.add(spl);let si=0;
+ const flash=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(128,128,(c,W,H)=>{const g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(160,230,255,.6)');g.addColorStop(1,'rgba(127,216,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));flash.visible=false;s.add(flash);
+ const col=mesh(new THREE.CylinderGeometry(.25,.6,30,12,1,true),addM('#bff4ff',0,{side:THREE.DoubleSide}),null,false);s.add(col);let fT=-99;
+ const drop=(x,y,z,amp)=>{const t=clock.elapsedTime;U.uW.value[slot].set(x,z,t,amp);slot=(slot+1)%8;
+  const P=pool[mslot];mslot=(mslot+1)%pool.length;P.m.position.set(x,y+.25,z);P.u.uT0.value=t;P.u.uA0.value=amp;P.m.visible=true;
+  const n=Math.round(46*amp),cc=C();for(let k=0;k<n;k++){const S=sv[si],a=rnd()*TAU,r=rr(.2,1.2);S.life=1;S.v.set(Math.cos(a)*r*rr(2,6),rr(9,22)*amp,Math.sin(a)*r*rr(2,6));sp[si*3]=x;sp[si*3+1]=y+.3;sp[si*3+2]=z;cc.set(rnd()<.7?'#bff4ff':'#ffb8ec');sc.set([cc.r,cc.g,cc.b],si*3);si=(si+1)%NS}
+  if(amp>.8){fT=t;flash.position.set(x,y+1.5,z);col.position.set(x,y+15,z)}};
+ // entrada: clique (qualquer botão) e arrasto com o botão pressionado
+ const ray=new THREE.Raycaster(),nd=new THREE.Vector2(),pl=new THREE.Plane(V(0,1,0),0),hp=V();let last=null,lastT=0;
+ const hit=e=>{const r=renderer.domElement.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(nd,camera);
+  const h=w.isl?ray.intersectObject(w.isl)[0]:null;if(h)return h.point.clone();return ray.ray.intersectPlane(pl,hp)?hp.clone():null};
+ const cv=renderer.domElement;
+ cv.addEventListener('pointerdown',e=>{if(cur!==w)return;const p=hit(e);if(!p||p.length()>700)return;drop(p.x,p.y,p.z,1);last=p;lastT=performance.now()});
+ cv.addEventListener('pointermove',e=>{if(cur!==w||!e.buttons||!last)return;const t=performance.now();if(t-lastT<110)return;const p=hit(e);if(!p||p.distanceTo(last)<9)return;drop(p.x,p.y,p.z,.55);last=p;lastT=t});
+ window.addEventListener('pointerup',()=>{last=null});
+ return(dt,t)=>{pool.forEach(P=>{if(P.m.visible&&t-P.u.uT0.value>7)P.m.visible=false});
+  for(let i=0;i<NS;i++){const S=sv[i];if(S.life<=0)continue;S.life-=dt*.7;S.v.y-=dt*30;sp[i*3]+=S.v.x*dt;sp[i*3+1]+=S.v.y*dt;sp[i*3+2]+=S.v.z*dt;if(S.life<=0){sp[i*3+1]=-9999}}sg.attributes.position.needsUpdate=true;
+  const f=t-fT;flash.visible=f<.6;if(flash.visible){flash.scale.setScalar(4+f*30);flash.material.opacity=1-f/.6}col.material.opacity=f<.5?(1-f/.5)*.7:0;col.scale.set(1+f*3,1-Math.min(1,f*2)*.9,1+f*3)}}
