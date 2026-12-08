@@ -230,11 +230,11 @@ def finish(nt, color, height, strength=1.0, rough=.9):
     return bs
 
 
-def mat_bark(name, moss=.55, cols=('#2e2018', '#5a4030', '#7a5a40', '#9a7a5a')):
+def mat_bark(name, moss=.55, cols=('#2e2018', '#5a4030', '#7a5a40', '#9a7a5a'), sc=1.0):
     m = bpy.data.materials.new(name)
     nt = nodes(m)
-    v = coords(nt, (1, 1, .18))  # estica no eixo do tronco: sulcos verticais
-    v2 = coords(nt, (1, 1, 1))
+    v = coords(nt, (sc, sc, .18 * sc))  # estica no eixo do tronco: sulcos verticais
+    v2 = coords(nt, (sc, sc, sc))
     n1 = tex(nt, 'ShaderNodeTexNoise', v, Scale=3.2, Detail=9.0, Roughness=.62)
     vo = tex(nt, 'ShaderNodeTexVoronoi', v, Scale=2.6, feature='DISTANCE_TO_EDGE')
     ridge = math_n(nt, 'POWER', math_n(nt, 'MULTIPLY', vo.outputs['Distance'], 3.2, True), .55)
@@ -472,6 +472,54 @@ def arvore(res):
 
 
 # ------------------------------------------------------------------ peças das casas (tamanho padrão R=3, H=9)
+def templo(res):
+    """a Árvore-Avó do Templo do Ciclo: maior, com as raízes da frente passando ENTRE os sete Assentos"""
+    reset()
+    random.seed(11)
+    bm = bmesh.new()
+    prof = [(-1.5, 10.8), (2, 9.0), (5, 8.0), (8, 7.5), (11, 7.25), (16, 7.0), (22, 6.6), (30, 6.0), (36, 5.4), (42, 4.6)]
+    pts = [(math.sin(y * .09) * .5, y, math.cos(y * .07) * .4) for y, _ in prof]
+    tube(bm, pts, [r for _, r in prof], 28)
+    seats = [math.pi * .16 + k * (math.pi * .68) / 6 for k in range(7)]
+    roots = [(seats[k] + seats[k + 1]) / 2 for k in range(6)]  # entre os assentos (frente)
+    roots += [a for a in (3.05, 3.55, 4.05, 4.6, 5.15, 5.7, 6.2, .05)]  # lados e fundos
+    for a in roots:
+        front = .3 < a < 2.85
+        L = random.uniform(19, 22) if front else random.uniform(21, 27)
+        y0 = random.uniform(7, 10)
+        c, s = math.cos(a), math.sin(a)
+        p = curve((c * 4, y0, s * 4), (c * 9.5, y0 * .6, s * 9.5), (c * L * .6, 1.4, s * L * .6), (c * L, -1.0, s * L), 12)
+        r0 = random.uniform(1.6, 2.0) if not front else random.uniform(1.25, 1.5)
+        tube(bm, p, [r0 * (1 - .8 * i / 12) + .25 for i in range(13)], 12)
+    tips = []
+    for k in range(9):
+        a = k / 9 * TAU + .3 + random.uniform(-.2, .2)
+        y = random.uniform(29, 37)
+        L = random.uniform(17, 22)
+        c, s = math.cos(a), math.sin(a)
+        e = (c * L, y + random.uniform(9, 13), s * L)
+        tube(bm, curve((c * .8, y, s * .8), (c * L * .45, y + 3, s * L * .45), e, None, 8), [2.0 * (1 - .72 * i / 8) for i in range(9)], 10)
+        tips.append(e)
+    trunk = mk('templo_tronco', bm)
+    organic(trunk, .38, smooth=4, lump=.45, lumpScale=4.0, faces=30000)
+    trunk.data.materials.append(mat_bark('casca_templo', moss=.6, sc=.55))
+    bm = bmesh.new()
+    blobs = [((0, 56, 0), 16)] + [((t[0], t[1] + 2.5, t[2]), random.uniform(8.5, 11)) for t in tips]
+    for k in range(10):
+        a = k / 10 * TAU
+        blobs.append(((math.cos(a) * 13, 50 + random.uniform(-2, 5), math.sin(a) * 13), random.uniform(8, 10.5)))
+    for c, r in blobs:
+        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r, matrix=Matrix.Translation(B(c)) @ Matrix.Diagonal((1, 1, .72, 1)))
+    crown = mk('templo_copa', bm)
+    organic(crown, .7, smooth=3, lump=2.0, lumpScale=6.0, faces=18000)
+    crown.data.materials.append(mat_leaf('folhas_templo', '#1f4a36', '#3f7a58', '#86bf7a'))
+    res = res or 2048
+    for ob in (trunk, crown):
+        uv(ob)
+        bake(ob, res, ao=True, ao_samples=20, ao_dist=7.0)
+    export([trunk, crown], os.path.join(OUT, 'templo_arvore.glb'))
+
+
 def casa(res):
     reset()
     R, H = 3.0, 9.0
@@ -581,6 +629,8 @@ def casa(res):
 
 if WHAT in ('arvore', 'tudo'):
     arvore(RES)
+if WHAT in ('templo', 'tudo'):
+    templo(RES)
 if WHAT in ('casa', 'tudo'):
     casa(RES)
 print('PRONTO')

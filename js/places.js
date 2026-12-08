@@ -923,11 +923,13 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#13213f',180,1250);w.min=8;w.max=3
  for(let k=0;k<11;k++){const a=k/11*TAU+.2,L=rr(18,26);T.add(tube([[Math.cos(a)*5,7,Math.sin(a)*5],[Math.cos(a)*11,2.5,Math.sin(a)*11],[Math.cos(a)*L*.75,.3,Math.sin(a)*L*.75],[Math.cos(a+.1)*L,-.6,Math.sin(a+.1)*L]],rr(1.2,1.8),bark,28))}
  for(let k=0;k<8;k++){const a=k/8*TAU+.3;T.add(tube([[0,32,0],[Math.cos(a)*10,40,Math.sin(a)*10],[Math.cos(a)*19,44,Math.sin(a)*19]],1.3,bark,16))}
  [[0,54,0,16],[14,47,5,11],[-13,48,-4,12],[4,60,-6,11],[-8,45,12,10],[10,51,-12,10],[-15,53,8,9],[16,44,-8,9],[0,46,15,10]].forEach(([a,b,c,r],k)=>T.add(mesh(new THREE.IcosahedronGeometry(r,1),std(['#2f6b52','#3a7a5a','#2a5f48'][k%3],{flatShading:true}),[a,b,c])));
- {const rope=new THREE.Mesh(new THREE.TorusGeometry(7.7,.55,10,64),std('#d9c27a',{roughness:.9}));rope.rotation.x=PI/2;rope.position.y=11;T.add(rope);
-  for(let k=0;k<14;k++){const a=k/14*TAU;const sd=mesh(new THREE.PlaneGeometry(.7,1.8),std('#f4f1ea',{side:THREE.DoubleSide,emissive:'#ffffff',emissiveIntensity:.15}),[Math.cos(a)*7.9,9.7,Math.sin(a)*7.9],false);sd.rotation.y=-a+PI/2;T.add(sd)}}
+ const oldT=[...T.children];// a árvore de código; sai quando a do Blender chega
+ {const rope=new THREE.Mesh(new THREE.TorusGeometry(7.4,.6,10,64),std('#d9c27a',{roughness:.9}));rope.rotation.x=PI/2;rope.position.y=11;T.add(rope);
+  for(let k=0;k<14;k++){const a=k/14*TAU;const sd=mesh(new THREE.PlaneGeometry(.7,1.8),std('#f4f1ea',{side:THREE.DoubleSide,emissive:'#ffffff',emissiveIntensity:.15}),[Math.cos(a)*7.6,9.6,Math.sin(a)*7.6],false);sd.rotation.y=-a+PI/2;T.add(sd)}}
  T.add(pts(260,()=>{const a=rnd()*TAU,d=rr(4,20);return[Math.cos(a)*d,rr(36,58),Math.sin(a)*d,any(['#ffd27f','#ffe9a8','#9fe6ff'])]},1.8,{opacity:.95}));
  T.add(pts(120,()=>{const a=rnd()*TAU,y=rr(2,30),r=9.5-y*.1;return[Math.cos(a)*r,y,Math.sin(a)*r,'#7fffb0']},.9,{opacity:.8}));
  pick(w,T,'arvore');hot(w,{id:'arvore',name:'Árvore-Avó',at:anchor(T,0,64,0),cam:[34,-14,60],lore:'ciclo'});
+ vlGLB('templo_arvore').then(G=>{if(!G.templo_tronco)return;oldT.forEach(o=>T.remove(o));w.picks=w.picks.filter(m=>!oldT.includes(m));const a1=G.templo_tronco.clone(),a2=G.templo_copa.clone();T.add(a1,a2);pick(w,a1,'arvore');pick(w,a2,'arvore')}).catch(e=>console.warn('árvore do templo do Blender não carregou',e));
  w.leaves=pts(220,()=>[rr(-26,26),rr(0,46),rr(-46,6),any(['#e7a6c2','#9fd88a','#ffd27f'])],1.1,{opacity:.85});s.add(w.leaves);
  // os sete Assentos dos Guardiões, em arco entre as raízes
  w.seat=[];w.seatPos=[];SEATS.forEach(([n,c],k)=>{const a=PI*.16+k*(PI*.68)/6,r=17,x=Math.cos(a)*r,z=-26+Math.sin(a)*r;const sg=group(s,[x,0,z]);sg.lookAt(0,0,8);w.seatPos.push(V(x,0,z));
