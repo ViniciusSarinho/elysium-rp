@@ -397,6 +397,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
 
  /* ---------- o laço ---------- */
  const camP=V(0,0,0),wp2=V(0,0,0);
+ setTimeout(()=>EL.preGLB&&EL.preGLB(),2500);
  w.update=(dt,now)=>{const T=performance.now()/1000;
   // a lâmina da forja: monta e desmonta em sequência, peça por peça
   if(FS.g){const tgt=FG.ex?1:0;FS.e+=(tgt-FS.e)>0?Math.min(dt*.9,tgt-FS.e):Math.max(-dt*.9,tgt-FS.e);const P=FS.g.userData.P,off=FS.g.userData.off,ord=FG.ex?{lamina:0,guarda:.22,pomo:.44}:{lamina:.44,guarda:.22,pomo:0};
