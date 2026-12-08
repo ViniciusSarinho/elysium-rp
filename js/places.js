@@ -644,8 +644,10 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#bcd8c8',60,300);w.min=14;w.max=95
  s.add(flInst(flMerge(flGrass(9,1.1,'#3f6a2a','#9acb5a',{sp:.5})),flMat({bend:.25,ds:true}),900,(o,i)=>{let x,z;do{const a=rnd()*TAU,d=rr(15,60);x=Math.cos(a)*d;z=-10+Math.sin(a)*d}while(Math.abs(z-38-Math.sin((x+60)/120*5)*4)<4);o.position.set(x,0,z);o.rotation.y=rnd()*TAU;o.scale.setScalar(rr(.7,1.4))},false));
  // a Árvore-Avó: tronco de casca listrada, raízes enormes, galhos abertos, copa em camadas e lanternas penduradas
  const bark=std('#5a4232',{roughness:.95});{const t=group(s,[0,0,-10]);
-  t.add(mesh(flTree({h:40,r:5.8,roots:10,rootR:17,rootH:8,br:8,brY:.58,brL:15,brUp:.32,leaf:['#2a5f38','#6aa85a'],cl:4,cr:7.5,sy:.72,vines:3,vineC:'#3f7a3a',vineGlow:'#ffd27f',bark:'#5e4430',bark2:'#3a281c'}),flMat({bend:.0008,gi:1.4})));
-  t.add(mesh(flMerge([[flBlob(12,1,.3,.6),(c,x,y,z,ny)=>c.set('#2f6a3e').lerp(C('#78b862'),clamp(ny*.5+.45,0,1)),flMx([0,47,0])]]),flMat({bend:.0008,gi:0})));
+  const tA=mesh(flTree({h:40,r:5.8,roots:10,rootR:17,rootH:8,br:8,brY:.58,brL:15,brUp:.32,leaf:['#2a5f38','#6aa85a'],cl:4,cr:7.5,sy:.72,vines:3,vineC:'#3f7a3a',vineGlow:'#ffd27f',bark:'#5e4430',bark2:'#3a281c'}),flMat({bend:.0008,gi:1.4}));
+  const tB=mesh(flMerge([[flBlob(12,1,.3,.6),(c,x,y,z,ny)=>c.set('#2f6a3e').lerp(C('#78b862'),clamp(ny*.5+.45,0,1)),flMx([0,47,0])]]),flMat({bend:.0008,gi:0}));t.add(tA,tB);
+  // a Árvore-Avó modelada e texturizada no Blender entra no lugar da de código assim que carrega
+  vlGLB('vila_arvore').then(G=>{if(!G.arvore_tronco)return;t.remove(tA,tB);w.picks=w.picks.filter(m=>m!==tA&&m!==tB);const a1=G.arvore_tronco.clone(),a2=G.arvore_copa.clone();t.add(a1,a2);pick(w,a1,'go-santuario');pick(w,a2,'go-santuario')}).catch(e=>console.warn('árvore do Blender não carregou',e));
   const tdoor=group(t,[0,0,6.3]);const dm=winMat('#2a1a10','#ffcf8a',2.2);w.win.push(dm);dm.userData.k=1.4;tdoor.add(mesh(new THREE.CylinderGeometry(2,2,.6,24,1,false,0,PI),dm,[0,2.4,0]).rotateX(PI/2));tdoor.add(mesh(new THREE.BoxGeometry(4,2.4,.5),dm,[0,1.2,0]));
   tdoor.add(mesh(new THREE.TorusGeometry(2.25,.28,6,24,PI),std('#3e2616'),[0,2.4,.3]),mesh(new THREE.BoxGeometry(.5,2.4,.5),std('#3e2616'),[-2.25,1.2,.3]),mesh(new THREE.BoxGeometry(.5,2.4,.5),std('#3e2616'),[2.25,1.2,.3]));
   const gl=spiralGlyph(1.1,glowM('#7fd8ff',2),.1);gl.position.set(0,6.2,.4);tdoor.add(gl);w.tgl=gl;

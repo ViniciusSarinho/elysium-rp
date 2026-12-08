@@ -1,7 +1,12 @@
 /* ================= KIT DA VILA DA RAIZ =================
    Casas-tronco, pontes de tábuas, quintais, fumaça e caminhos de terra.
    Usado na Vila da Raiz e no anel de casas em volta do Templo do Ciclo. */
-const VL={};
+const VL={},VLG={};
+/* modelos do Blender (tools/blender/build_vila.py): carrega uma vez, devolve {nome: malha} */
+function vlGLB(name){if(!VLG[name])VLG[name]=(THREE.GLTFLoader?fetch(`models/${name}.glb?b=93`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}):Promise.reject(new Error('sem GLTFLoader')))
+  .then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no))).then(gl=>{const M={};gl.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material;
+   // o site usa as cores "como estão" (sem conversão sRGB); as texturas assadas seguem a mesma regra
+   if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=4;m.map.needsUpdate=true}if(m.normalMap)m.normalScale.multiplyScalar(1.2);m.metalness=0;m.userData.noTx=1;M[o.name]=o});return M});return VLG[name]}
 function vlMats(){if(VL.m)return VL.m;
  VL.m={plank:new THREE.MeshStandardMaterial({map:plankTex('#8a5a38',8,.45),roughness:.85}),wood:std('#4e3322',{roughness:.85}),woodL:std('#8a6440',{roughness:.85}),stone:std('#8d877e',{roughness:.95,flatShading:true}),
   rope:std('#b8a27a',{roughness:1}),straw:['#b8955a','#a3824c','#c4a468'].map(c=>std(c,{flatShading:true,roughness:1})),strawD:std('#7a6238',{flatShading:true,roughness:1}),moss:std('#5a8a44',{flatShading:true,roughness:1}),
@@ -19,7 +24,7 @@ function vlHouse(w,par,o){const M=vlMats(),R=o.R,H=o.H,g=group(par,o.p||[0,0,0])
  // tronco com casca listrada e raízes que agarram o chão
  const bA=C(any(['#6e5038','#624a34','#74533a'])),bB=C('#34241a'),bk=(c,u,s2)=>{const k=.5+.5*Math.sin(s2*TAU*11+u*6+Math.sin(s2*TAU*3+u*4)*2.2);c.copy(bA).lerp(bB,k*k*.85);if(u<.12)c.lerp(C('#4f6a34'),(.12-u)*4)},P=[[flLimb([[0,-.6,0],[rr(-.15,.15),H*.4,0],[rr(-.2,.2),H*.8,rr(-.15,.15)],[0,H+.4,0]],R*1.1,R*.9,10,18,bk)]];
  const nR=5+(rnd()*3|0);for(let k=0;k<nR;k++){const a=k/nR*TAU+rr(-.25,.25),L=R*rr(1.7,2.2);P.push([flLimb([[Math.cos(a)*R*.7,R*.7,Math.sin(a)*R*.7],[Math.cos(a)*R*1.25,.35,Math.sin(a)*R*1.25],[Math.cos(a)*L,-.35,Math.sin(a)*L]],R*.3,R*.08,7,7,bk)])}
- g.add(mesh(flMerge(P),M.bark));
+ const trunkM=mesh(flMerge(P),M.bark);g.add(trunkM);
  // porta em arco com moldura, degraus, telhadinho e lanterna
  const zd=vlR(R,H,1.2)-.05;
  {const d=group(g,[0,0,zd]);d.add(mesh(new THREE.PlaneGeometry(1.7,1.8),M.plank,[0,.9,.02],false),mesh(new THREE.CircleGeometry(.85,18,0,PI),M.plank,[0,1.8,.02],false));
@@ -53,6 +58,12 @@ function vlHouse(w,par,o){const M=vlMats(),R=o.R,H=o.H,g=group(par,o.p||[0,0,0])
   g.add(mesh(new THREE.CylinderGeometry(.08,.12,1.2,6),M.wood,[0,y+H*.16,0]));
   g.add(inst(flBlob(1,1,.35,.35),M.moss,4,(q,i)=>{const a=rr(0,TAU),k=rr(.55,1.05);q.position.set(Math.cos(a)*R*k,top+H*.34*(1.4-k),Math.sin(a)*R*k);q.scale.set(rr(.5,.9),rr(.3,.5),rr(.5,.9))},false));
   const ch=group(g,[R*.75,top+H*.12,-R*.55]);ch.add(mesh(new THREE.BoxGeometry(.75,H*.42,.75),M.stone,[0,0,0]),mesh(new THREE.BoxGeometry(.95,.16,.95),M.stone,[0,H*.21+.08,0]));chim=anchor(ch,0,H*.21+.4,0)}
+ // troca tronco e telhado pelos modelos do Blender quando chegam (os de código ficam até lá)
+ const roofOld=g.children.filter(c=>c.material&&(M.straw.includes(c.material)||c.material===M.strawD||c.material===M.moss||c.material===M.gill||c.material===M.spot||M.caps.includes(c.material)||c.material===M.leaf)),capM=(roofOld.find(c=>M.caps.includes(c.material))||{}).material;
+ vlGLB('vila_casa').then(G=>{const s=R/3,add=(n,sc,dy,mat)=>{const src=G[n];if(!src)return;const m=src.clone();if(mat)m.material=mat;m.scale.copy(sc);m.position.y=dy;g.add(m)};
+  g.remove(trunkM);add('tronco',V(s,H/9,s),0);roofOld.forEach(c=>g.remove(c));const S=V(s,s,s);
+  if(o.roof==='cap'){const cm=G.chapeu.material.clone();cm.color.copy(capM.color);const dy=H+.1-9.1*s;add('chapeu',S,dy,cm);add('lamelas',S,dy);if(capM!==M.caps[2])add('pintas',S,dy)}
+  else if(o.roof==='leaf')add('copa',S,H+.3-9.3*s);else add('palha',V(s,H/9,s),0)}).catch(e=>console.warn('casa do Blender não carregou, fica a de código',e));
  g.updateMatrixWorld(true);let cw=null;if(chim){cw=new THREE.Vector3();chim.getWorldPosition(cw)}
  return{g,deckY,deckR,chim:cw}}
 /* ponte de tábuas com cordas entre dois pontos (mundo) */
