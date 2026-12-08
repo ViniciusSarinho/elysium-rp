@@ -258,7 +258,8 @@ function buildGolem(S,col){const g=new THREE.Group(),m=faMat(col,{roughness:.95,
  return{g,anim}}
 
 /* montagem: aceita o nome da criatura (ficha própria) ou um tipo genérico */
-function fauna(name,col,o={}){const S=Object.assign({},FAUNA[name]||FA_BY_TYPE[o.type]||{t:'quad'},o.spec||{});const B={quad:buildQuad,hare:buildHare,raptor:buildRaptor,wyvern:buildWyvern,bird:buildBird,serpent:buildSerpent,ray:buildRay,jelly:buildJelly,school:buildSchool,frog:buildFrog,ant:buildAnt,shell:buildShell,bellows:buildBellows,golem:buildGolem}[S.t]||buildQuad;
+function fauna(name,col,o={}){if(!o.type&&typeof BEAST!=='undefined'&&BEAST[name]){const r=BEAST[name](col);r.g.traverse(c=>{if(c.isMesh)c.castShadow=true});r.air=!!r.air;r.t=r.t||'beast';r.anim(0,r.air);return r}
+ const S=Object.assign({},FAUNA[name]||FA_BY_TYPE[o.type]||{t:'quad'},o.spec||{});const B={quad:buildQuad,hare:buildHare,raptor:buildRaptor,wyvern:buildWyvern,bird:buildBird,serpent:buildSerpent,ray:buildRay,jelly:buildJelly,school:buildSchool,frog:buildFrog,ant:buildAnt,shell:buildShell,bellows:buildBellows,golem:buildGolem}[S.t]||buildQuad;
  const r=B(S,col);r.g.traverse(c=>{if(c.isMesh){c.castShadow=true}});r.air=!!FA_AIR[S.t];r.t=S.t;r.anim(0,false);return r}
 /* compatibilidade com o código antigo */
 function creature(type,col,o={}){return fauna(o.name||'',col,{type,spec:o.kneel?{kneel:true}:null})}
@@ -271,9 +272,14 @@ function portrait(name){if(PORT[name])return PORT[name];const f=EL.faunaOf(name)
   if(!toonG){const d=new Uint8Array([70,70,70,255,150,150,150,255,255,255,255,255]);toonG=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);toonG.minFilter=toonG.magFilter=THREE.NearestFilter;toonG.needsUpdate=true}
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,560/400,.1,400);const cr=fauna(name,f.c[4]);cr.anim(2.3,cr.air);
   const ink=new THREE.MeshBasicMaterial({color:'#0e0c0b',side:THREE.BackSide}),kill=[];
-  cr.g.traverse(o=>{if(!o.isMesh||o.userData.hull)return;const om=o.material;const glow=om.emissive&&om.emissiveIntensity>.9&&om.color&&om.color.getHex()===0;
-   o.material=glow?new THREE.MeshBasicMaterial({color:om.emissive}):new THREE.MeshToonMaterial({color:om.color||C('#ccc'),gradientMap:toonG,side:om.side,transparent:om.transparent,opacity:om.opacity});kill.push(o.material);
-   if(!glow&&om.side!==THREE.DoubleSide){const h=new THREE.Mesh(o.geometry,ink);h.userData.hull=1;h.scale.setScalar(1.07);o.add(h)}});
+  // contorno em nanquim: casca invertida empurrada pela normal (funciona também nos corpos com ossos)
+  const inkS=new THREE.MeshBasicMaterial({color:'#0e0c0b',side:THREE.BackSide});inkS.skinning=true;[ink,inkS].forEach(m=>{m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*.035;')};m.customProgramCacheKey=()=>'ink'+m.skinning});
+  const list=[];cr.g.traverse(o=>{if(o.isMesh&&!o.userData.hull)list.push(o)});
+  list.forEach(o=>{const om=o.material;if(!om||!om.color&&!om.emissive)return;const glow=om.emissive&&om.emissiveIntensity>.9&&om.color&&om.color.getHex()===0;
+   o.material=glow?new THREE.MeshBasicMaterial({color:om.emissive}):new THREE.MeshToonMaterial({color:om.color||C('#ccc'),map:om.vertexColors?null:om.map||null,gradientMap:toonG,side:om.side,transparent:om.transparent,opacity:om.opacity,alphaTest:om.alphaTest||0,vertexColors:!!om.vertexColors});o.material.skinning=!!o.isSkinnedMesh;kill.push(o.material);
+   if(glow||om.side===THREE.DoubleSide||om.transparent)return;
+   if(o.isSkinnedMesh){const h=new THREE.SkinnedMesh(o.geometry,inkS);h.userData.hull=1;h.frustumCulled=false;o.add(h);h.bind(o.skeleton,o.bindMatrix)}
+   else if(o.geometry.attributes.normal){const h=new THREE.Mesh(o.geometry,ink);h.userData.hull=1;o.add(h)}});
   sc.add(cr.g);sc.add(new THREE.HemisphereLight(0xffffff,0x554433,.55));const k=new THREE.DirectionalLight(0xffffff,1.1);k.position.set(4,8,6);sc.add(k);const rim=new THREE.DirectionalLight(0xffe0c0,.6);rim.position.set(-6,3,-6);sc.add(rim);
   cr.g.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(cr.g),c=box.getCenter(V()),sz=box.getSize(V()),R=Math.max(sz.x,sz.y*1.3,sz.z)*.62+.5;
   cam.position.set(c.x+R*1.35,c.y+R*.55,c.z+R*1.75);cam.lookAt(c.x,c.y,c.z);portR.render(sc,cam);
