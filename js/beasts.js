@@ -68,8 +68,8 @@ function bxOn(B,t,a,obj,lift=0){const F=bxFrame(B.cv,t),[rw,rh]=B.R(t);const n=F
  const r=Math.hypot(Math.cos(a)*rw,Math.sin(a)*rh)*.92+lift;const p=F.p.clone().add(n.clone().multiplyScalar(r));obj.quaternion.setFromUnitVectors(V(0,1,0),n);bxAt(B,bxBone(B,t),obj,[p.x,p.y,p.z]);return obj}
 
 /* ---------- peças ---------- */
-function bxEye(par,p,r,col,o={}){const s=Math.sign(p[2])||1;const e=mesh(new THREE.SphereGeometry(r,14,10),glowM(col,o.i??2.2),p,false);par.add(e);
- if(!o.blind){const pu=mesh(new THREE.SphereGeometry(r*.5,8,6),basicM('#050505'),[p[0]+r*.25,p[1],p[2]+s*r*.62],false);pu.scale.set(o.slit?.35:1,o.slit?1.5:1,.5);par.add(pu)}
+function bxEye(par,p,r,col,o={}){const s=Math.sign(p[2])||1;const e=mesh(new THREE.SphereGeometry(r,14,10),glowM(col,o.i??2.2),p,false);e.userData.eye=1;par.add(e);
+ if(!o.blind){const pu=mesh(new THREE.SphereGeometry(r*.5,8,6),basicM('#050505'),[p[0]+r*.25,p[1],p[2]+s*r*.62],false);pu.scale.set(o.slit?.35:1,o.slit?1.5:1,.5);pu.userData.eye=1;par.add(pu)}
  if(o.lid!==false){const lid=mesh(new THREE.SphereGeometry(r*1.25,12,8,0,TAU,0,PI*.42),o.lidM||basicM('#1b1612'),[p[0],p[1]+r*.08,p[2]],false);lid.rotation.z=-.25;par.add(lid)}return e}
 function bxTeeth(par,n,x0,x1,y,z,h,mat,down=1){for(let k=0;k<n;k++){const u=k/(n-1||1);[1,-1].forEach(s=>{const c=cone(h*.28,h*(1-u*.4),mat,[lerp(x0,x1,u),y,s*z*(1-u*.35)],5);c.rotation.x=down>0?PI:0;par.add(c)})}}
 function bxClaws(par,n,len,mat,spread=.12){for(let k=0;k<n;k++){const c=cone(len*.22,len,mat,[len*.45,-len*.05,(k-(n-1)/2)*spread],5);c.rotation.z=-PI/2-.35;par.add(c)}}
