@@ -150,9 +150,12 @@ function buildLabels(){labels.innerHTML='';lblEls=cur.hots.map(h=>{const d=docum
  if(h.kind==='exit'){d.className='door';d.innerHTML='<i class="dk"><svg><use href="#i-door"/></svg></i><span><small></small></span>';d.querySelector('small').textContent=h.verb||'Entrar';d.querySelector('span').append(h.name);d.setAttribute('aria-label',(h.verb||'Entrar')+': '+h.name)}
  else{d.className='pin';d.innerHTML='<i class="pd"></i><span></span>';d.querySelector('span').textContent=h.name;d.setAttribute('aria-label','Ler: '+h.name)}
  d.onclick=e=>{e.stopPropagation();selectHot(h.id)};labels.appendChild(d);return d})}
-let fly=null;
+let fly=null;const FLY_S=new THREE.Spherical();
 const homeP=()=>{const t=V(...cur.home.t);return V(...cur.home.p).sub(t).multiplyScalar(innerWidth/innerHeight<1?1.35:1).add(t)};
-function flyTo(p,t,d=1.6,done){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:p.clone?p.clone():V(...p),t1:t.clone?t.clone():V(...t),s:performance.now(),d:d*1000,done}}
+// voo em arco: o alvo desliza e a câmera gira em volta dele (não atravessa a cena em linha reta)
+function flyTo(p,t,d=1.6,done,o={}){const p1=p.clone?p.clone():V(...p),t1=t.clone?t.clone():V(...t),t0=controls.target.clone(),p0=camera.position.clone();
+ const s0=new THREE.Spherical().setFromVector3(p0.clone().sub(t0)),s1=new THREE.Spherical().setFromVector3(p1.clone().sub(t1));let dt=s1.theta-s0.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));
+ fly={p0,t0,p1,t1,s0,s1,dth:dt,s:performance.now(),d:d*1000,done,lock:!!o.lock}}
 function flyPath(steps,i=0){if(i>=steps.length)return;const s=steps[i];flyTo(V(...s.p),V(...s.t),s.d||2,()=>{if(s.f)s.f();setTimeout(()=>flyPath(steps,i+1),s.wait||0)})}
 function selectHot(id){const h=cur.hots.find(x=>x.id===id);if(!h)return;
  if(h.kind==='exit'){if(h.f)h.f();else go(h.to,h.opt||{});return}
@@ -189,7 +192,8 @@ function go(id,o={}){const d=EL.scenes[id];if(!d||busy)return;if(cur&&cur.id===i
 /* ---------- seleção no 3D ---------- */
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
 function hitAt(x,y){if(!cur.picks.length)return null;mouse.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(mouse,camera);ray.params.Points.threshold=1;const h=ray.intersectObjects(cur.picks,false);return h.length?h[0].object.userData.hot:null}
-canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];canvas.style.cursor='grabbing';if(cur.onDown)cur.onDown(e)});
+canvas.addEventListener('wheel',()=>{if(fly&&!fly.lock)fly=null},{passive:true});
+canvas.addEventListener('pointerdown',e=>{if(fly&&!fly.lock)fly=null;down=[e.clientX,e.clientY];canvas.style.cursor='grabbing';if(cur.onDown)cur.onDown(e)});
 canvas.addEventListener('pointerup',e=>{canvas.style.cursor='grab';if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const id=hitAt(e.clientX,e.clientY);if(id&&cur.hots.find(h=>h.id===id))selectHot(id);else if(cur.onClick)cur.onClick(e)}down=null});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const id=hitAt(e.clientX,e.clientY);hoverId=id;const h=id&&cur.hots.find(x=>x.id===id);
  if(h){tip.style.display='block';tip.innerHTML='<b></b><span></span>';tip.querySelector('b').textContent=h.name;tip.querySelector('span').textContent=h.kind==='exit'?'Clique para '+(h.verb||'entrar').toLowerCase():(h.hint||'Clique para ler');tip.style.left=Math.min(e.clientX+16,innerWidth-300)+'px';tip.style.top=(e.clientY+16)+'px';canvas.style.cursor='pointer'}else{tip.style.display='none';canvas.style.cursor='grab'}});
@@ -212,7 +216,8 @@ $('#tLua').onclick=()=>{setLua(!EL.lua);if(EL.lua)showInfo('lua-azul')};
 /* ---------- laço ---------- */
 const clock=new THREE.Clock(),wp=new THREE.Vector3();let fails=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),now=clock.elapsedTime;if(!cur)return;
- if(fly){const k=Math.min(1,(performance.now()-fly.s)/fly.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1){const f=fly.done;fly=null;if(f)f()}}
+ if(fly){const k=Math.min(1,(performance.now()-fly.s)/fly.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;controls.target.lerpVectors(fly.t0,fly.t1,e);
+  {const S=fly.s0,T=fly.s1;FLY_S.set(lerp(S.radius,T.radius,e),lerp(S.phi,T.phi,e),S.theta+fly.dth*e);camera.position.setFromSpherical(FLY_S).add(controls.target)}if(k>=1){const f=fly.done;fly=null;if(f)f()}}
  controls.update();
  if(cur.bound){const b=cur.bound,t=controls.target;const d=Math.hypot(t.x-b[0],t.z-b[1]);if(d>b[2]){const k=b[2]/d;const nx=b[0]+(t.x-b[0])*k,nz=b[1]+(t.z-b[1])*k;camera.position.x+=nx-t.x;camera.position.z+=nz-t.z;t.x=nx;t.z=nz}}
  if(EL.auto&&!EL.lua){EL.hour=(EL.hour+dt*.25)%24;clockUI()}
