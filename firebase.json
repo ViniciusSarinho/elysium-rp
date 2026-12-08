@@ -9,7 +9,8 @@
       ".firebase/**",
       ".claude/**",
       "**/node_modules/**",
-      "tools/**"
+      "tools/**",
+      "roteiro/**"
     ],
     "cleanUrls": true,
     "headers": [
