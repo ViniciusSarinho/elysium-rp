@@ -257,40 +257,126 @@ build(w){const s=w.scene;s.background=C('#121a33');s.fog=new THREE.Fog('#121a33'
 }});
 
 /* ================= ACADEMIA AMARANTO ================= */
-EL.def('academia',{title:'Academia Amaranto',parent:'arcadia',kana:'アマラント学院',sub:'Grau não se espera, grau se arranca',desc:'O campus da Academia Amaranto. No pátio, a Amaranteira e os sete pilares dos Graus; em volta, a Grande Biblioteca, os Campos de Individualidade, o Ginásio de Força, as Quadras, o Anfiteatro, o Salão das Lâminas, o Pavilhão da Escuta e, ao longe, o Monte do Silêncio. Use "Passeio pela Academia" para conhecer tudo em sequência.',lore:'academia',seed:41,
-build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',160,620);w.min=14;w.max=190;w.home={p:[0,78,128],t:[0,0,-8]};w.polar=[.22,PI*.46];w.bound=[0,0,70];w.water=[];w.pan=true;w.bloom=.55;
- skyRig(w,{R:700,shadow:110,D:240});backdrop(s,300,{h0:30,h1:80});groundDisc(s,150,'#8cbd66','#6aa552',{f:.04});forestRing(s,104,140,170);
+/* campus solarpunk: Alameda dos Graus do Portão-Estação até a Amaranteira, prédios em terraço com telhado verde e vidro solar,
+   Torre do Amaranto com a coroa de pétalas solares, árvores solares, Torre-Horta, Jardim Solar, drones e o Portal da Via Marcial */
+EL.def('academia',{title:'Academia Amaranto',parent:'arcadia',kana:'アマラント学院',sub:'Grau não se espera, grau se arranca',desc:'O campus solarpunk da Academia Amaranto. Do Portão e da Estação, a Alameda dos Graus sobe entre espelhos d\'água até o pátio da Amaranteira e os sete pilares. Em volta: a Torre do Amaranto, a Grande Biblioteca, os Campos de Individualidade, o Ginásio de Força, as Quadras, o Anfiteatro, o Portal da Via Marcial, o Pavilhão da Escuta, a Torre-Horta, o Jardim Solar e, ao longe, o Monte do Silêncio. Use "Passeio pela Academia" para conhecer tudo em sequência.',lore:'academia',seed:41,
+build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=210;w.home={p:[0,86,142],t:[0,0,-4]};w.polar=[.18,PI*.46];w.bound=[0,0,84];w.water=[];w.pan=true;w.bloom=.55;
+ skyRig(w,{R:720,shadow:125,D:260});backdrop(s,310,{h0:30,h1:80});groundDisc(s,165,'#8cbd66','#6aa552',{f:.04});
+ // floresta em volta, sem cobrir o trilho do maglev
+ {const L=[];while(L.length<200){const a=rnd()*TAU,d=rr(108,155),x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(z-92)<9)continue;L.push([x,z,rr(1.6,3.2)])}
+  s.add(inst(new THREE.ConeGeometry(1,1,7),std('#ffffff',{flatShading:true}),L.length,(m,i)=>{const [x,z,sz]=L[i];m.position.set(x,sz*1.8,z);m.scale.set(sz,sz*3.6,sz);return any(['#2e6b3f','#25593a','#3c7d45'])}))}
+ /* ---------- materiais ---------- */
  const pave=std('#e3dccb',{roughness:.85}),plaster=std('#f4eef0'),stone=std('#d9d0be',{roughness:.8}),wood=std('#6b4a32'),roofM=std('#c9557c');
- const path=(x1,z1,x2,z2,wd=4)=>{const L=Math.hypot(x2-x1,z2-z1);const m=new THREE.Mesh(new THREE.PlaneGeometry(L,wd).rotateX(-PI/2),pave);m.position.set((x1+x2)/2,.06,(z1+z2)/2);m.rotation.y=-Math.atan2(z2-z1,x2-x1);m.receiveShadow=true;s.add(m)};
+ const white=std('#f7f4ef',{roughness:.55}),steel=std('#b8c2cf',{metalness:.6,roughness:.3}),grassR=std('#6fae55'),planter=std('#e6dfd2'),leafM=std('#4f8f45',{flatShading:true});
+ const pv=std('#1c2c52',{metalness:.5,roughness:.22}),pvP=std('#a8406e',{metalness:.45,roughness:.28});
+ const glassW=std('#a9cfdf',{metalness:.45,roughness:.1,emissive:'#ffe0b8',emissiveIntensity:0});glassW.userData.k=1.1;w.win.push(glassW);
+ const glow=winMat('#e8fff8','#7fe8d0',1.4);w.win.push(glow);const pinkGlow=winMat('#ffe3ee','#ff7fb0',1.8);w.win.push(pinkGlow);
+ const clearG=new THREE.MeshStandardMaterial({color:'#d6f2ff',transparent:true,opacity:.3,metalness:.4,roughness:.05,side:THREE.DoubleSide,depthWrite:false});
+ const TX=(t,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({map:t,roughness:.7},o));m.userData.noTx=1;return m};
+ const signT=(t1,t2,col='#e2c07a',bg='#16151a',fs=92)=>canvasTex(1024,256,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=col;g.lineWidth=6;g.strokeRect(14,14,W-28,H-28);g.fillStyle='#f3ede0';g.textAlign='center';g.font='400 '+fs+'px Marcellus, serif';g.fillText(t1,W/2,130);g.fillStyle=col;g.font='800 54px "Shippori Mincho B1", serif';g.fillText(t2,W/2,205)});
+ /* coletores instanciados no fim: arbustos, flores, árvores-amaranto, árvores verdes, árvores solares, bancos */
+ const BU=[],FL=[],AM=[],GT=[],ST=[],BE=[];
+ const W2=(mx,mz,ry,x,z)=>[mx+x*Math.cos(ry)+z*Math.sin(ry),mz-x*Math.sin(ry)+z*Math.cos(ry)];
+ /* ---------- caminhos com borda que brilha à noite e canteiros ---------- */
+ const path=(x1,z1,x2,z2,wd=4,o={})=>{const L=Math.hypot(x2-x1,z2-z1),ry=-Math.atan2(z2-z1,x2-x1),mx=(x1+x2)/2,mz=(z1+z2)/2;const g=group(s,[mx,0,mz],ry);
+  const m=mesh(new THREE.PlaneGeometry(L,wd).rotateX(-PI/2),pave,[0,.06,0],false);g.add(m);
+  [-1,1].forEach(sd=>g.add(mesh(new THREE.PlaneGeometry(L,.2).rotateX(-PI/2),glow,[0,.07,sd*(wd/2+.12)],false)));
+  const r0=o.r0||19;for(let x=-L/2;x<L/2;x+=2.2){const d=Math.hypot(...W2(mx,mz,ry,x,0));if(d<r0||x>L/2-(o.end||13))continue;[-1,1].forEach(sd=>{if(rnd()<.25)return;const [px,pz]=W2(mx,mz,ry,x+rr(-.5,.5),sd*(wd/2+1.1));(rnd()<.55?FL:BU).push([px,pz])});
+   if(o.trees&&Math.abs(x%14)<1.1){const [px,pz]=W2(mx,mz,ry,x,(rnd()<.5?-1:1)*(wd/2+3));(rnd()<.5?AM:ST).push([px,pz,rnd()*TAU])}}};
  const pav=new THREE.Mesh(new THREE.CircleGeometry(17,64).rotateX(-PI/2),pave);pav.position.y=.07;pav.receiveShadow=true;s.add(pav);
- [[0,-46],[46,-40],[62,-14],[-62,-14],[44,48],[-44,48],[-70,-64],[34,12],[-34,12]].forEach(([x,z])=>path(0,0,x,z));
- // prédio principal em U
- const wm=winMat('#f4eef0','#ffd6e6',1.2);w.win.push(wm);
- [[0,-26,32,10,0],[-21,-11,22,9,PI/2],[21,-11,22,9,PI/2]].forEach(([x,z,l,h,r])=>{const g=group(s,[x,0,z],r);g.add(mesh(new THREE.BoxGeometry(l,h,7),wm,[0,h/2,0]));const rf=mesh(new THREE.CylinderGeometry(4.6,4.6,l+1,3),roofM,[0,h+1.2,0]);rf.rotation.z=PI/2;g.add(rf)});
- {const t=group(s,[0,0,-26]);t.add(mesh(new THREE.CylinderGeometry(2.4,3,24,10),wm,[0,12,0]));const ring=new THREE.Mesh(new THREE.TorusGeometry(3,.3,8,40),glowM('#ff6fae',2.4));ring.position.y=25;t.add(ring);w.ring=ring}
- // amaranteira central
- {const t=group(s,[0,0,0]);t.add(mesh(new THREE.CylinderGeometry(.8,1.4,8,8),std('#6b4a3a'),[0,4,0]));[[0,9,0,4.5],[3,8,1,3],[-3,8.5,-1,3.2],[1,11,-2,2.8]].forEach(([x,y,z,r])=>t.add(mesh(new THREE.IcosahedronGeometry(r,1),std('#e05a8a',{flatShading:true}),[x,y,z])));
-  const pet=pts(160,()=>[rr(-8,8),rr(0,12),rr(-8,8),'#ff9cc0'],.7,{opacity:.8,blending:THREE.NormalBlending});t.add(pet);w.pet=pet;pick(w,t,'academia');hot(w,{id:'academia',name:'A Amaranteira',at:[0,15,0],cam:[8,4,16],lore:'academia'})}
- // sete pilares com cordões dos Graus
+ [16.6,10].forEach(r=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.22,80).rotateX(-PI/2),glow);m.position.y=.08;s.add(m)});
+ [[0,-46],[42,-44],[62,-14],[-62,-14],[44,48],[-44,48],[-70,-64],[34,12],[-34,12]].forEach(([x,z])=>path(0,0,x,z,4,{trees:1}));
+ // bancos em volta da Amaranteira
+ for(let k=0;k<10;k++){const a=k/10*TAU+.15;BE.push([Math.cos(a)*14.4,Math.sin(a)*14.4,-a+PI/2])}
+ /* ---------- prédios em terraço: vidro solar, brises, floreiras e telhado verde ---------- */
+ const terr=(x,z,ry,len,dep,fl,o={})=>{const g=group(s,[x,0,z],ry);g.add(mesh(new THREE.BoxGeometry(len+1.6,.5,dep+1.6),stone,[0,.25,0]));let y=.5;
+  const fins=[],bus=[],pvs=[];
+  for(let f=0;f<fl;f++){const L=len-f*2,D=dep-f*2.2,zc=-f*1.1,h=3.6;
+   g.add(mesh(new THREE.BoxGeometry(L,h-.35,D),glassW,[0,y+(h-.35)/2,zc]));
+   g.add(mesh(new THREE.BoxGeometry(L+.8,.35,D+.8),white,[0,y+h-.17,zc]));
+   const nf=Math.max(4,Math.round(L/1.5));for(let i=0;i<nf;i++){const fx=-L/2+(i+.5)*L/nf;fins.push([fx,y+(h-.35)/2,zc+D/2+.2],[fx,y+(h-.35)/2,zc-D/2-.2])}
+   y+=h;
+   if(f<fl-1){// floreira na borda do terraço
+    g.add(mesh(new THREE.BoxGeometry(L+.6,.55,.6),planter,[0,y+.27,zc+D/2+.05]));for(let i=0;i<L/1.1;i++)bus.push([-L/2+.5+i*1.1,y+.6,zc+D/2+.05,rr(.45,.7)]);
+    // vela rosa de sombra sobre o terraço
+    if(o.sail!==false){const sh=new THREE.Shape();sh.moveTo(-3,0);sh.lineTo(3,0);sh.lineTo(0,1.9);sh.closePath();const sl=mesh(new THREE.ShapeGeometry(sh),std('#ff9cc0',{side:THREE.DoubleSide,roughness:.9}),[(f%2?-1:1)*L*.22,y+2.2,zc+D/2-.9],false);sl.rotation.x=-PI/2+.25;g.add(sl)}}
+   else{// telhado verde com painéis solares
+    const Lt=L-.6,Dt=D-.6;g.add(mesh(new THREE.BoxGeometry(Lt,.3,Dt),grassR,[0,y+.15,zc]));
+    for(let i=0;i<Lt/2.1-1;i++)for(let j=0;j<2;j++)pvs.push([-Lt/2+1.6+i*2.1,y+.75,zc-Dt/2+1.2+j*1.9]);
+    for(let i=0;i<Lt/1.6;i++)if(rnd()<.6)bus.push([-Lt/2+.8+i*1.6,y+.55,zc+Dt/2-.8,rr(.5,.9)])}}
+  g.add(inst(new THREE.BoxGeometry(.16,3.2,.38),white,fins.length,(m,i)=>{m.position.set(...fins[i])}));
+  g.add(inst(new THREE.IcosahedronGeometry(1,0),leafM,bus.length,(m,i)=>{const b=bus[i];m.position.set(b[0],b[1],b[2]);m.scale.set(b[3]*1.2,b[3],b[3]);return any(['#4f8f45','#5fa04f','#3f7f3f','#e888ad'])},false));
+  g.add(inst(new THREE.BoxGeometry(1.9,.06,1.6),pv,pvs.length,(m,i)=>{m.position.set(...pvs[i]);m.rotation.x=-.42},false));
+  // entrada: marquise rosa e portas de vidro
+  if(o.door!==false){g.add(mesh(new THREE.BoxGeometry(7,.25,3.2),roofM,[0,3.7,dep/2+1.4]));[-3.2,3.2].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.14,.14,3.5,8),white,[x,1.9,dep/2+2.8])))}
+  return{g,top:y}};
+ const main=terr(0,-28,0,34,9,3);terr(-22,-11,PI/2,20,8,2);terr(22,-11,-PI/2,20,8,2);
+ // pontes de vidro entre as alas e o bloco principal
+ [-1,1].forEach(sd=>{const b=group(s,[sd*18.5,6.2,-21.5],0);b.add(mesh(new THREE.BoxGeometry(4.6,2.4,2.6),clearG,[0,0,0],false));b.add(mesh(new THREE.BoxGeometry(4.8,.25,2.8),white,[0,-1.25,0]))});
+ /* ---------- Torre do Amaranto: coroa de pétalas solares que acompanha o sol ---------- */
+ {const t=group(s,[0,0,-30]);t.add(mesh(new THREE.CylinderGeometry(2,2.9,36,18),white,[0,18,0]));
+  for(let k=0;k<7;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(2.25-k*.03+(6-k)*.04,.14,6,32),pinkGlow);r.rotation.x=PI/2;r.position.y=13+k*3.2;t.add(r)}
+  const vine=[];for(let j=0;j<=80;j++){const a=j/80*TAU*4,y=11+j/80*24,r=2.5-j/80*.45;vine.push([Math.cos(a)*r,y,Math.sin(a)*r])}t.add(tube(vine,.22,std('#3f8f4f'),240));
+  const crown=group(t,[0,36,0]);w.crown=crown;crown.add(mesh(new THREE.CylinderGeometry(2.6,2,1.2,18),white,[0,0,0]));
+  for(let k=0;k<9;k++){const a=k/9*TAU,p=group(crown,[Math.cos(a)*2.4,.4,Math.sin(a)*2.4]);p.rotation.y=-a;const pe=mesh(new THREE.SphereGeometry(1,14,8),pvP,[1.9,0,0]);pe.scale.set(2.2,.12,1.05);pe.rotation.z=.55;p.add(pe)}
+  crown.add(mesh(new THREE.SphereGeometry(1.1,16,10),pinkGlow,[0,1.4,0],false));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(6.2,.28,8,64),glowM('#ff6fae',2.4));ring.position.y=38.5;t.add(ring);w.ring=ring;
+  pick(w,t,'torre');hot(w,{id:'torre',name:'Torre do Amaranto',at:anchor(t,0,42,0),cam:[22,14,34],info:{t:'Torre do Amaranto',sub:'Reitoria e coração de energia do campus',cat:'Academia',body:'<p>A torre branca sobe do meio do bloco principal, com uma trepadeira em espiral do terceiro andar até o topo. Lá em cima abre a <b>flor de pétalas solares</b>: nove lâminas de vidro fotovoltaico rosado que giram devagar acompanhando o sol e alimentam metade do campus.</p><p>Os sete anéis de luz do tronco correspondem aos sete Graus e acendem à noite. O anel que flutua sobre a coroa muda de ritmo quando a Lua Azul se aproxima.</p><p>Nos andares de cima ficam a Reitoria, a sala dos Orientadores e o arquivo das provas de Grau.</p>'}})}
+ /* ---------- Amaranteira central e os sete pilares ---------- */
+ {const t=group(s,[0,0,0]);t.add(mesh(new THREE.CylinderGeometry(.8,1.4,8,8),std('#6b4a3a'),[0,4,0]));[[0,9,0,4.5],[3,8,1,3],[-3,8.5,-1,3.2],[1,11,-2,2.8],[-2,10.6,2.4,2.4]].forEach(([x,y,z,r])=>t.add(mesh(new THREE.IcosahedronGeometry(r,1),std('#e05a8a',{flatShading:true}),[x,y,z])));
+  t.add(mesh(new THREE.CylinderGeometry(3.4,3.6,.6,24),stone,[0,.3,0]));for(let k=0;k<26;k++){const a=k/26*TAU;FL.push([Math.cos(a)*4.1,Math.sin(a)*4.1])}
+  const pet=pts(180,()=>[rr(-9,9),rr(0,12),rr(-9,9),'#ff9cc0'],.7,{opacity:.8,blending:THREE.NormalBlending});t.add(pet);w.pet=pet;pick(w,t,'academia');hot(w,{id:'academia',name:'A Amaranteira',at:[0,15,0],cam:[8,4,16],lore:'academia'})}
  const GR=[['I · Semente','#f4f4f4'],['II · Raiz','#8a5a3a'],['III · Caule','#5faa5a'],['IV · Ramo','#3f7fd8'],['V · Copa','#c9d0da'],['VI · Flor','#ff8fc6'],['VII · Fruto','#e2b33a']];
  w.cords=[];GR.forEach(([n,c],k)=>{const a=PI*.15+k*(PI*.7)/6,r=13.5,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=group(s,[x,0,z]);g.add(mesh(new THREE.CylinderGeometry(.6,.75,7+k*.6,10),std('#e9e4d8'),[0,(7+k*.6)/2,0]));
   const cm=std(c,{emissive:c,emissiveIntensity:.2});const cord=tube([[0,7+k*.6,.7],[.5,5,.9],[-.4,3.4,.85],[.3,1.6,.9]],.14,cm,24);g.add(cord);w.cords.push(cm);pick(w,g,'grau'+k);
   hot(w,{id:'grau'+k,name:n,at:anchor(g,0,8.6+k*.6,0),cam:[x*.2,4,z*.2+10],lore:'graus',hint:'Cordão '+n,near:70})});
- // ---------- Grande Biblioteca ----------
+ // pilares de orientação holográficos na borda do pátio
+ w.holoR=[];[[0,-46],[42,-44],[62,-14],[-62,-14],[44,48],[-44,48],[-70,-64],[34,12],[-34,12],[0,80]].forEach(([x,z])=>{const a=Math.atan2(z,x),px=Math.cos(a)*18.6+Math.sin(a)*2.6,pz=Math.sin(a)*18.6-Math.cos(a)*2.6;const g=group(s,[px,0,pz]);g.add(mesh(new THREE.CylinderGeometry(.12,.18,2.6,8),steel,[0,1.3,0]),mesh(new THREE.CylinderGeometry(.06,.06,.9,8),glowM('#7fe8d8',2.2),[0,3,0],false));const r=new THREE.Mesh(new THREE.TorusGeometry(.42,.04,6,24),glowM('#7fe8d8',2));r.position.y=3.2;g.add(r);w.holoR.push(r)});
+ /* ---------- Alameda dos Graus: espelhos d'água do Portão até o pátio ---------- */
+ {const g=group(s,[0,0,0]);g.add(mesh(new THREE.PlaneGeometry(7,64).rotateX(-PI/2),pave,[0,.06,49],false));[-1,1].forEach(sd=>g.add(mesh(new THREE.PlaneGeometry(.22,64).rotateX(-PI/2),glow,[sd*3.62,.07,49],false)));
+  w.jets=[];const lily=[];[-1,1].forEach(sd=>{const x=sd*8.6;g.add(mesh(new THREE.BoxGeometry(5.4,.5,44),stone,[x,.25,46]));const wt=mesh(new THREE.PlaneGeometry(4.6,43.2).rotateX(-PI/2),waterMat('#3fa6c8'),[x,.52,46],false);g.add(wt);w.water.push(wt.material);
+   for(let k=0;k<5;k++){const j=mesh(new THREE.ConeGeometry(.18,1,8,1,true),new THREE.MeshStandardMaterial({color:'#e6faff',transparent:true,opacity:.55,depthWrite:false}),[x,1,28+k*9],false);g.add(j);w.jets.push(j)}
+   for(let k=0;k<22;k++)lily.push([x+rr(-1.8,1.8),.56,rr(26,66)]);
+   for(let z=26;z<=68;z+=7){AM.push([sd*14,z,rnd()*TAU]);BE.push([sd*11.4,z+3.5,sd>0?-PI/2:PI/2])}});
+  g.add(inst(new THREE.CylinderGeometry(.42,.42,.03,10),std('#3f8f4f'),lily.length,(m,i)=>{m.position.set(...lily[i]);m.scale.setScalar(rr(.7,1.3))},false));
+  g.add(pts(40,i=>[lily[i][0],.75,lily[i][2],'#ffb3d0'],1.1,{opacity:.95}));
+  hot(w,{id:'alameda',name:'Alameda dos Graus',at:anchor(g,0,4,40),cam:[16,10,24],info:{t:'Alameda dos Graus',sub:'O caminho de quem chega',cat:'Academia',body:'<p>Do Portão até a Amaranteira, a avenida corre entre dois espelhos d\'água com lírios e chafarizes baixos. Os amarantos das margens foram plantados pelas turmas que se formaram no Grau Fruto, um por turma.</p><p>Os calouros fazem a primeira caminhada por aqui no dia da Semente, em silêncio, com o cordão branco na mão. Quem sobe de Grau volta pela mesma alameda e é recebido no pátio pelos colegas.</p><p>À noite, as bordas de pedra acendem com um verde-água vindo de musgo luminoso cultivado no Micélio.</p>'}})}
+ /* ---------- Portão e Estação Amaranto (maglev) ---------- */
+ {const g=group(s,[0,0,77]);[-1,1].forEach(sd=>{g.add(tube([[sd*6.4,0,0],[sd*6.6,5,0],[sd*5,10.5,0],[sd*1.4,14.2,0],[0,14.8,0]],.42,white,40));g.add(tube([[sd*6.9,0,-.6],[sd*7.2,4.6,-.6],[sd*6,9,-.6]],.22,pvP,30))});
+  g.add(mesh(new THREE.SphereGeometry(.8,16,10),pinkGlow,[0,15.2,0],false));
+  const sg=mesh(new THREE.PlaneGeometry(9,2.25),TX(signT('Academia Amaranto','アマラント学院','#ff9cc0','#1a1530',84)),[0,8,.3],false);g.add(sg);const sg2=sg.clone();sg2.rotation.y=PI;sg2.position.z=-.3;g.add(sg2);
+  pick(w,g,'portao');
+  // trilho elevado e estação
+  const T=group(s,[0,0,92]);T.add(mesh(new THREE.BoxGeometry(340,.9,3.2),white,[0,7,0]));[-1,1].forEach(sd=>T.add(mesh(new THREE.BoxGeometry(340,.12,.2),glow,[0,7.5,sd*1.1],false)));
+  for(let x=-160;x<=160;x+=20){if(Math.abs(x)<14)continue;T.add(mesh(new THREE.CylinderGeometry(.7,1,6.6,10),white,[x,3.3,0]))}
+  const st=group(T,[0,0,-4.2]);st.add(mesh(new THREE.BoxGeometry(30,.5,4.6),stone,[0,6.85,0]));[-13,-6.5,0,6.5,13].forEach(x=>st.add(mesh(new THREE.CylinderGeometry(.3,.4,6.6,10),white,[x,3.3,0])));
+  st.add(mesh(new THREE.BoxGeometry(32,.2,9),clearG,[0,11.4,2],false));st.add(inst(new THREE.BoxGeometry(1.9,.06,1.5),pv,24,(m,i)=>{m.position.set(-14+(i%12)*2.55,11.6,(i<12?-.8:1.4)+2);m.rotation.x=-.2},false));
+  [-1,1].forEach(sd=>{st.add(mesh(new THREE.BoxGeometry(3,7,3),clearG,[sd*17,3.5,-.4],false));st.add(mesh(new THREE.BoxGeometry(3.2,.3,3.2),white,[sd*17,7.1,-.4]))});
+  const ss=mesh(new THREE.PlaneGeometry(7,1.75),TX(signT('Estação Amaranto','アマラント駅','#7fe8d8','#13202a',80)),[0,9.6,-2.36],false);ss.rotation.y=PI;st.add(ss);const ss2=ss.clone();ss2.rotation.y=0;ss2.position.z=-2.2;st.add(ss2);
+  // o trem: quatro carros brancos com faixa rosa
+  const tr=group(T,[0,0,0]);w.train=tr;const car=new THREE.BoxGeometry(10.4,2.3,2.7),winB=winMat('#26324a','#ffe7a8',1.4);w.win.push(winB);
+  for(let k=0;k<4;k++){const c=group(tr,[(k-1.5)*11,8.9,0]);c.add(mesh(car,white,[0,0,0]));c.add(mesh(new THREE.BoxGeometry(10.5,.7,2.75),winB,[0,.35,0],false));c.add(mesh(new THREE.BoxGeometry(10.5,.18,2.76),roofM,[0,-.55,0],false));
+   if(k===0||k===3){const n=mesh(new THREE.SphereGeometry(1.35,16,10),white,[(k?1:-1)*5.2,0,0]);n.scale.set(1.9,.85,1);c.add(n)}}
+  pick(w,T,'portao');
+  hot(w,{id:'portao',name:'Portão e Estação Amaranto',at:anchor(g,0,18,0),cam:[30,18,-36],info:{t:'Portão e Estação Amaranto',sub:'Onde o maglev para',cat:'Academia',body:'<p>O portão são duas costelas brancas que se encontram no alto como um botão de amaranto prestes a abrir. Logo atrás passa o trilho elevado do <b>maglev</b>, que liga a Academia ao anel da capital em poucos minutos.</p><p>A Estação Amaranto tem cobertura de vidro solar e dois elevadores de vidro. Nos dias de prova de Grau, o trem chega lotado de famílias.</p><p>Regra do portão: daqui para dentro, ninguém usa dom em público sem um orientador por perto, exceto nos Campos de Individualidade.</p>'}})}
+ /* ---------- Grande Biblioteca (exterior) ---------- */
  {const B=group(s,[0,0,-66]);B.add(mesh(new THREE.CylinderGeometry(21,22,8,72),stone,[0,4,0]));
   for(let k=0;k<24;k++){const a=k/24*TAU;B.add(mesh(new THREE.BoxGeometry(1.2,8,1.2),plaster,[Math.cos(a)*21.6,4,Math.sin(a)*21.6]))}
+  // jardins verticais entre os pilares
+  B.add(inst(new THREE.BoxGeometry(1.5,6.6,.35),leafM,22,(m,i)=>{const a=(i+.5)/24*TAU;if(i>=11)return;m.position.set(Math.cos(a)*22.05,4.2,Math.sin(a)*22.05);m.rotation.y=-a+PI/2;return any(['#4f8f45','#3f7f3f','#5f9e4f'])},false));
   const gl=new THREE.MeshStandardMaterial({color:'#d6f2ff',transparent:true,opacity:.26,metalness:.4,roughness:.05,side:THREE.DoubleSide,depthWrite:false});B.add(mesh(new THREE.SphereGeometry(20.6,64,24,0,TAU,0,PI/2),gl,[0,8,0],false));
   const met=std('#9aa7b8',{metalness:.6,roughness:.3});for(let k=0;k<14;k++){const rib=new THREE.Mesh(new THREE.TorusGeometry(20.7,.18,5,40,PI/2),met);rib.position.y=8;rib.rotation.y=k/14*TAU;B.add(rib)}
   [6,12].forEach(h=>{const r=Math.sqrt(20.7*20.7-h*h);const t=new THREE.Mesh(new THREE.TorusGeometry(r,.18,5,80),met);t.rotation.x=PI/2;t.position.y=8+h;B.add(t)});
-  // a árvore que atravessa a cúpula
   B.add(mesh(new THREE.CylinderGeometry(1.8,3.4,30,12),std('#6b4a3a'),[0,15,0]));[[0,31,0,7],[5,28,3,5],[-5,29,-2,5.5],[2,34,-4,4.5],[-3,33,4,4.2]].forEach(([x,y,z,r])=>B.add(mesh(new THREE.IcosahedronGeometry(r,1),std('#4f9b4d',{flatShading:true}),[x,y,z])));
-  [0,1,2,3,4].forEach(k=>{const a=k/5*TAU;B.add(tube([[Math.cos(a)*2,1,Math.sin(a)*2],[Math.cos(a)*7,.4,Math.sin(a)*7],[Math.cos(a)*12,.3,Math.sin(a)*12]],.5,std('#5b4334'),20))});
-  // estantes-holograma em anéis e drones de busca
   const shelves=group(B);w.shelves=shelves;[[9,1.2],[13,4.6],[17,1.2]].forEach(([r,y],j)=>{const n=Math.round(r*2.2);shelves.add(inst(new THREE.BoxGeometry(2.2,3,.25),std('#ffffff',{emissive:'#7fd8ff',emissiveIntensity:.5,transparent:true,opacity:.75}),n,(o,i)=>{const a=i/n*TAU;o.position.set(Math.cos(a)*r,y+1.5,Math.sin(a)*r);o.rotation.y=-a+PI/2;return['#bfe8ff','#ffd6e6','#fff1c4'][j]},false))});
   w.drones=[];for(let k=0;k<10;k++){const d=mesh(new THREE.OctahedronGeometry(.45,0),glowM('#7fd8ff',2.4),null,false);B.add(d);w.drones.push({d,r:rr(6,16),y:rr(10,20),s:rr(.3,.7)*(k%2?1:-1),p:rnd()*TAU})}
-  B.add(tube([[-21,7.5,4],[-21.6,4,6],[-21.8,1,9]],.3,std('#3f8f5f'),12),tube([[21,7.5,-4],[21.6,4,-7],[21.8,1,-9]],.3,std('#3f8f5f'),12));
-  pick(w,B,'biblioteca');hot(w,{id:'biblioteca',name:'Grande Biblioteca',at:[0,40,-66],cam:[18,16,40],lore:'biblioteca'})}
- // ---------- Campos de Individualidade ----------
+  // pórtico de entrada voltado para a torre
+  const P=group(B,[0,0,21.8]);P.add(mesh(new THREE.BoxGeometry(10,.5,5),stone,[0,.25,1.8]));[-3.6,-1.2,1.2,3.6].forEach(x=>P.add(mesh(new THREE.CylinderGeometry(.35,.4,6,12),white,[x,3.3,3.6])));
+  P.add(mesh(new THREE.BoxGeometry(10.6,.5,5.4),white,[0,6.5,1.8]));P.add(mesh(new THREE.BoxGeometry(10.8,.18,5.6),roofM,[0,6.85,1.8]));P.add(mesh(new THREE.BoxGeometry(4.2,4.6,.2),glassW,[0,2.8,.4]));
+  const ps=mesh(new THREE.PlaneGeometry(7,1.75),TX(signT('Grande Biblioteca','大図書館','#e2c07a','#14202a',84)),[0,5.4,4.35],false);P.add(ps);
+  pick(w,B,'biblioteca');hot(w,{id:'biblioteca',name:'Grande Biblioteca',at:[0,40,-66],cam:[18,16,40],lore:'biblioteca',acts:[{l:'Entrar na Biblioteca',f:()=>go('biblioteca')}]});
+  door(w,'biblioteca',anchor(P,0,9,2),{name:'Grande Biblioteca',verb:'Entrar na'})}
+ /* ---------- Campos de Individualidade ---------- */
  {const F=group(s,[64,0,-14]);F.add(mesh(new THREE.BoxGeometry(36,.5,36),std('#cfd6e2',{roughness:.6}),[0,.25,0]));const edge=new THREE.LineBasicMaterial({color:'#7fd8ff',transparent:true,opacity:.8});
   const cell=(x,z,col)=>{const c=group(F,[x,.5,z]);c.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(15.4,7,15.4)),edge).translateY(3.5));c.add(mesh(new THREE.BoxGeometry(15.4,7,15.4),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}),[0,3.5,0],false));return c};
   const fire=cell(-8.6,-8.6,'#ff7a45');fire.add(mesh(new THREE.BoxGeometry(15,.1,15),std('#3a2a26'),[0,.05,0]));const cr=new THREE.Mesh(new THREE.RingGeometry(3,3.6,40).rotateX(-PI/2),glowM('#ff6a2a',2));cr.position.y=.12;fire.add(cr);
@@ -304,32 +390,37 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',160,620);w.min=14;w.max=1
   const tower=group(F,[19,0,19]);tower.add(mesh(new THREE.CylinderGeometry(1.4,1.8,12,10),std('#e9edf2'),[0,6,0]),mesh(new THREE.CylinderGeometry(3.4,2.4,2.6,10),winMat('#d6f2ff','#8fe3ff',1.2),[0,13,0]));
   w.trainees=walkers(F,10,i=>({c:[i%2?8.6:-8.6,i<5?-8.6:8.6],r:rr(2,5),a:rnd()*TAU,s:rr(.2,.5)*(i%2?1:-1),y:.5}));
   pick(w,F,'campos-dom');hot(w,{id:'campos-dom',name:'Campos de Individualidade',at:[64,14,-14],cam:[16,18,30],lore:'campos-dom'})}
- // ---------- Ginásio de Força e pista ----------
+ /* ---------- Ginásio de Força e pista ---------- */
  {const G=group(s,[-64,0,-14]);const tr=new THREE.Mesh(new THREE.RingGeometry(19,23,72).rotateX(-PI/2),std('#c0583e',{roughness:.9}));tr.scale.z=1.45;tr.position.y=.06;G.add(tr);
   [20.3,21.7].forEach(r=>{const l=new THREE.Mesh(new THREE.RingGeometry(r,r+.12,96).rotateX(-PI/2),std('#ffffff'));l.scale.z=1.45;l.position.y=.08;G.add(l)});
   G.add(mesh(new THREE.BoxGeometry(22,.6,30),stone,[0,.3,0]));const roof=new THREE.Mesh(new THREE.CylinderGeometry(10.5,10.5,30,40,1,true,-PI/2,PI),new THREE.MeshStandardMaterial({color:'#d6f2ff',transparent:true,opacity:.35,metalness:.4,roughness:.08,side:THREE.DoubleSide,depthWrite:false}));roof.rotation.x=PI/2;roof.position.y=.6;G.add(roof);
   for(let k=0;k<7;k++){const a=new THREE.Mesh(new THREE.TorusGeometry(10.5,.25,6,30,PI),std('#9aa7b8',{metalness:.6}));a.position.set(0,.6,-15+k*5);G.add(a)}
+  // faixa de painéis solares no topo do arco
+  G.add(inst(new THREE.BoxGeometry(1.6,.06,1.4),pv,24,(m,i)=>{const sd=i<12?1:-1,k=i%12;m.position.set(sd*1.5,10.95,-13.5+k*2.45);m.rotation.z=-sd*.14},false));
   const end=new THREE.Mesh(new THREE.CircleGeometry(10.5,40,0,PI),plaster);end.position.set(0,.6,-15);G.add(end);
   const iron=std('#2f3442',{metalness:.6,roughness:.4});for(let k=0;k<4;k++){const r=group(G,[-6,.6,-10+k*5]);r.add(mesh(new THREE.BoxGeometry(.2,2.4,.2),iron,[-1.2,1.2,0]),mesh(new THREE.BoxGeometry(.2,2.4,.2),iron,[1.2,1.2,0]),mesh(new THREE.CylinderGeometry(.06,.06,4,6).rotateZ(PI/2),iron,[0,2.2,0]));[-1.8,1.8].forEach(x=>r.add(mesh(new THREE.CylinderGeometry(.7,.7,.25,16).rotateZ(PI/2),std('#c0392b'),[x,2.2,0])))}
   const wall=group(G,[7,.6,-6]);wall.add(mesh(new THREE.BoxGeometry(.6,8,10),std('#8a7f72',{flatShading:true}),[0,4,0]));wall.add(pts(60,()=>[-.4,rr(.5,7.6),rr(-4.6,4.6),any(['#ff7aa2','#7fd8ff','#ffd36b','#7ed6a5'])],1.1,{opacity:1}));
   for(let k=0;k<3;k++){const p=group(G,[5,.6,6+k*3.4]);p.add(mesh(new THREE.CylinderGeometry(.5,.55,3,12),std('#d8c9a8'),[0,1.5,0]))}
   w.gym=walkers(G,12,i=>({c:[0,0],r:i<6?rr(2,5):0,a:rnd()*TAU,s:i<6?rr(.1,.2):0,y:.6}));w.runners=walkers(G,10,i=>({c:[0,0],r:21,e:1.45,a:i/10*TAU,s:.35}));
   pick(w,G,'ginasio');hot(w,{id:'ginasio',name:'Ginásio de Força',at:[-64,15,-14],cam:[-18,14,32],lore:'ginasio'})}
- // ---------- Quadras ----------
+ /* ---------- Quadras ---------- */
  {const Q=group(s,[44,0,48],-.5);const ct=(col)=>canvasTex(256,416,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(10,10,W-20,H-20);g.beginPath();g.moveTo(10,H/2);g.lineTo(W-10,H/2);g.stroke();g.beginPath();g.arc(W/2,H/2,38,0,TAU);g.stroke();g.strokeRect(W/2-60,10,120,60);g.strokeRect(W/2-60,H-70,120,60)});
   [[-8.5,'#3f7f5f'],[8.5,'#2f5f9a']].forEach(([x,c])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(15,24).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:ct(c),roughness:.8}));m.position.set(x,.1,0);m.receiveShadow=true;Q.add(m);
    [-11,11].forEach(z=>Q.add(mesh(new THREE.BoxGeometry(4,2.4,.15),std('#f4f4f4'),[x,1.2,z])))});
   for(let k=0;k<4;k++)Q.add(mesh(new THREE.BoxGeometry(2,1+k*.5,30),stone,[19+k*2,.5+k*.25,0]));
+  // cobertura solar sobre a arquibancada
+  Q.add(mesh(new THREE.BoxGeometry(9,.2,31),clearG,[22,6.2,0],false));Q.add(inst(new THREE.BoxGeometry(1.9,.06,1.6),pv,32,(m,i)=>{m.position.set(19+(i%4)*2,6.4,-13.5+Math.floor(i/4)*3.8);m.rotation.z=.15},false));[-14,0,14].forEach(z=>Q.add(mesh(new THREE.CylinderGeometry(.2,.25,6.2,8),white,[26.2,3.1,z])));
   w.drill=walkers(Q,20,i=>({c:[i<10?-8.5:8.5,0],r:rr(2,7),e:1.6,a:rnd()*TAU,s:rr(.25,.5)*(i%2?1:-1),y:.1}));
+  w.fans=walkers(Q,16,i=>({c:[19+(i%4)*2,-12+Math.floor(i/4)*7],r:.001,a:0,s:.00001,yaw:-PI/2,y:.5+(i%4)*.5,sit:1}));
   pick(w,Q,'quadras');hot(w,{id:'quadras',name:'Quadras das Matilhas',at:[44,8,48],cam:[10,16,28],lore:'quadras'})}
- // ---------- Anfiteatro ----------
+ /* ---------- Anfiteatro ---------- */
  {const P=group(s,[-44,0,48]);for(let k=0;k<6;k++)P.add(annSector(9+k*1.7,9+(k+1)*1.7,PI+.2,TAU-.2,.55+k*.55,k%2?stone:std('#e6dcc8')));
   P.add(mesh(new THREE.BoxGeometry(14,1.2,7),std('#7a5a3e'),[0,.6,-1.5]));const shell=new THREE.Mesh(new THREE.SphereGeometry(8,40,16,0,PI,0,PI/2),std('#d9cbb6',{side:THREE.DoubleSide,roughness:.7}));shell.rotation.y=PI;shell.position.set(0,1.2,-2);P.add(shell);
   const scr=mesh(new THREE.PlaneGeometry(9,4.2),new THREE.MeshBasicMaterial({map:canvasTex(512,240,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#1d2a63');gr.addColorStop(1,'#6a1d48');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#ffd6e6';g.font='600 34px Marcellus';g.textAlign='center';g.fillText('PALESTRA DO MÊS',W/2,80);g.fillStyle='#fff';g.font='400 26px Figtree';g.fillText('“O que Érebo ensina a quem volta”',W/2,140);g.fillStyle='#7fd8ff';g.font='700 18px Figtree';g.fillText('GRAU COPA · PALCO DAS VOZES',W/2,196)}),transparent:true,opacity:.92,side:THREE.DoubleSide}),[0,6.4,-2.6],false);P.add(scr);w.scr=scr;
-  w.audience=walkers(P,40,i=>{const k=i%5;return{c:[0,0],r:9.85+k*1.7,a:.35+rnd()*(PI-.7),s:.00001,y:.55+k*.55}});
+  w.audience=walkers(P,40,i=>{const k=i%5,a=.35+rnd()*(PI-.7);return{c:[0,0],r:9.85+k*1.7,a,s:.00001,y:.55+k*.55-.05,sit:1,yaw:-PI/2}});
   const sp=new THREE.SpotLight(0xffe2b0,1.4,40,.5,.5,1);sp.position.set(0,14,10);sp.target.position.set(0,1,-2);P.add(sp,sp.target);
   pick(w,P,'palco');hot(w,{id:'palco',name:'Anfiteatro · Palco das Vozes',at:[-44,11,44],cam:[0,10,26],lore:'palco'})}
- // ---------- Monte do Silêncio ----------
+ /* ---------- Monte do Silêncio ---------- */
  {const M=group(s,[-74,0,-70]);const geo=new THREE.ConeGeometry(30,30,64,12);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=fbm(x*.08+3,z*.08+1,3);const k=1+(n-.5)*.35;if(y<14.9){p.setX(i,x*k);p.setZ(i,z*k)}p.setY(i,y+(y>13?-2.5:0))}geo.computeVertexNormals();
   const hill=mesh(geo,std('#6f9a52',{flatShading:true}),[0,13,0]);M.add(hill);M.add(inst(new THREE.DodecahedronGeometry(1,0),std('#8a8f84',{flatShading:true}),30,o=>{const a=rnd()*TAU,h=rr(2,22),r=(30-h)*.97;o.position.set(Math.cos(a)*r,h,Math.sin(a)*r);o.scale.setScalar(rr(1,2.6))}));
   const sp=[];for(let j=0;j<=60;j++){const t=j/60,h=1+t*24,r=(30-h)*1.0+.6,a=t*TAU*2.2;sp.push([Math.cos(a)*r,h+.2,Math.sin(a)*r])}M.add(tube(sp,.7,pave,200));
@@ -337,35 +428,99 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',160,620);w.min=14;w.max=1
   const tr=group(M,[4.5,25,2]);tr.add(mesh(new THREE.CylinderGeometry(.3,.5,4,6),std('#6b4a3a'),[0,2,0]),mesh(new THREE.IcosahedronGeometry(2,1),std('#c0392b',{flatShading:true}),[0,4.6,0]));
   [[10,11,14],[-12,8,9],[2,14,-12]].forEach(([x,y,z])=>{const c=group(M,[x*1.05,y,z*1.05]);c.lookAt(0,y,0);c.add(mesh(new THREE.BoxGeometry(3,2.6,3),std('#a49b8c',{flatShading:true}),[0,1.3,0]),mesh(new THREE.BoxGeometry(.9,1.6,.1),std('#2a2622'),[0,.8,1.52]))});
   const fl=[];for(let k=0;k<9;k++){const t=k/8;fl.push([-3+t*6,26.6+Math.sin(t*PI)*-.6,-3+t*2])}M.add(tube(fl,.03,std('#555'),20));w.flagsM=[];for(let k=1;k<8;k++){const f=mesh(new THREE.PlaneGeometry(.6,.8),std(['#c0392b','#2f6fa8','#e2c07a','#4f6f3f','#f4f4f4'][k%5],{side:THREE.DoubleSide}),[-3+k/8*6,26.1+Math.sin(k/8*PI)*-.6,-3+k/8*2],false);M.add(f);w.flagsM.push(f)}
-  w.hermit=walkers(top,1,()=>({c:[0,0],r:.0001,a:0,s:0,y:.5}));
+  w.hermit=walkers(top,1,()=>({c:[0,0],r:.0001,a:0,s:0,y:.5,sit:1}));
   pick(w,M,'monte');hot(w,{id:'monte',name:'Monte do Silêncio',at:[-74,34,-70],cam:[30,12,46],lore:'monte'})}
- // ---------- Salão das Lâminas ----------
- {const L=group(s,[46,0,-42],-.35);L.add(mesh(new THREE.BoxGeometry(24,.8,14),stone,[0,.4,0]));L.add(mesh(new THREE.BoxGeometry(22,8,12),std('#efe6d6'),[0,4.8,0]));
-  for(let k=0;k<7;k++)L.add(mesh(new THREE.BoxGeometry(.6,8,.6),wood,[-10.5+k*3.5,4.8,6.1]));const rf=mesh(new THREE.CylinderGeometry(8.4,8.4,25,3),std('#39404c'),[0,10.6,0]);rf.rotation.z=PI/2;rf.scale.set(1,1,.62);L.add(rf);
-  EL.SCHOOLS.forEach((sc,k)=>{const b=mesh(new THREE.PlaneGeometry(2,5.4),std(sc.color,{side:THREE.DoubleSide}),[-7+k*3.5,5.4,6.5],false);L.add(b);(w.lban=w.lban||[]).push(b)});
-  const sg=group(L,[0,9.6,6.4]);[-1,1].forEach(d=>{const bl=mesh(new THREE.BoxGeometry(5,.22,.06),std('#e6ecf4',{metalness:.6,roughness:.2}),[0,0,0]);bl.rotation.z=d*.6;sg.add(bl)});
-  pick(w,L,'go-laminas');door(w,'laminas',anchor(L,0,15,0),{name:'Via Marcial',verb:'Entrar na'})}
- // ---------- Campo das Matilhas ----------
+ /* ---------- Portal da Via Marcial: a mesma rua, vista da Academia ---------- */
+ {const VG=group(s,[42,0,-44],-PI/4);const dark=std('#2a2622'),red=std('#8a2a2a'),road=std('#bbb3a6',{roughness:.85}),tile=std('#2f3138');
+  VG.add(mesh(new THREE.PlaneGeometry(9.2,66).rotateX(-PI/2),road,[0,.075,-31],false));[-1,1].forEach(sd=>VG.add(mesh(new THREE.BoxGeometry(2.2,.2,66),std('#a39a8c'),[sd*5.7,.1,-31],false)));
+  // o portal igual ao da rua: postes escuros, viga vermelha e a placa
+  [-6.5,6.5].forEach(x=>VG.add(mesh(new THREE.BoxGeometry(1.2,9,1.2),dark,[x,4.5,0])));VG.add(mesh(new THREE.BoxGeometry(15.5,1,1.4),dark,[0,9.3,0]),mesh(new THREE.BoxGeometry(17,.5,1.8),red,[0,10,0]));
+  VG.add(mesh(new THREE.PlaneGeometry(9,2.25),TX(signT('Via Marcial','武の道')),[0,7.6,.72],false));
+  const cols=EL.SCHOOLS.concat(EL.ARTS||[]).map(x=>x.color);const fl=[];for(let i=0;i<14;i++)fl.push([-5.6+i*11.2/13,7-Math.sin(i/13*PI)*.9,1.6,cols[i%cols.length]]);
+  const fg=new THREE.ConeGeometry(.28,.6,3);fg.rotateX(PI);const fi=inst(fg,std('#ffffff',{side:THREE.DoubleSide}),fl.length,(m,i)=>{m.position.set(fl[i][0],fl[i][1],fl[i][2]);m.scale.set(1,1,.2);return fl[i][3]},false);VG.add(fi);VG.add(tube([[-5.6,7.3,1.6],[0,6.2,1.6],[5.6,7.3,1.6]],.02,dark,16));
+  // lotes: cinco escolas de espada a oeste, as artes e o quartel a leste, a Forja no fim
+  const STY={shiokaze:['#efe9dc','#2f3138','gable','#d7cdb6'],salle:['#e8e0cf','#4a5a6e','mansard','#cfc6b4'],destreza:['#e6c99a','#b5532e','hip','#d9c29a'],montante:['#b9b2a6','#3e4652','steep','#9a9384'],kazekiri:['#dfe6ea','#2b3440','flat','#c9d2d8']};
+  w.vflags=[];const lot=(sc,x,z,ry,sty)=>{const g=group(VG,[x,0,z],ry);g.add(mesh(new THREE.PlaneGeometry(9,9).rotateX(-PI/2),std(sty[3]),[0,.08,0],false));
+   const wl=std(sty[0]),rf=std(sty[1]);g.add(mesh(new THREE.BoxGeometry(7,3.2,4.4),wl,[0,1.6,-1.8]));
+   if(sty[2]==='gable'||sty[2]==='steep'){const pr=mesh(new THREE.CylinderGeometry(sty[2]==='steep'?3.2:3,sty[2]==='steep'?3.2:3,7.8,3),rf,[0,sty[2]==='steep'?4.4:3.9,-1.8]);pr.rotation.z=PI/2;pr.rotation.y=PI/2;pr.scale.set(1,1,sty[2]==='steep'?.75:.55);pr.rotation.set(0,0,PI/2);g.add(pr)}
+   else if(sty[2]==='hip'){const c=mesh(new THREE.ConeGeometry(4.6,1.8,4),rf,[0,4.1,-1.8]);c.rotation.y=PI/4;c.scale.set(1.08,1,.7);g.add(c)}
+   else if(sty[2]==='mansard'){const c=mesh(new THREE.CylinderGeometry(2.6,4.4,1.8,4),rf,[0,4.1,-1.8]);c.rotation.y=PI/4;c.scale.set(1.1,1,.7);g.add(c)}
+   else{g.add(mesh(new THREE.BoxGeometry(7.6,.3,5),rf,[0,3.35,-1.8]),mesh(new THREE.BoxGeometry(6.6,1,.1),glassW,[0,1.9,.43]))}
+   const p=group(g,[3.4,0,3.6]);p.add(mesh(new THREE.CylinderGeometry(.08,.1,5.2,6),dark,[0,2.6,0]));const nb=mesh(new THREE.PlaneGeometry(1,3.2),std(sc.color,{side:THREE.DoubleSide,roughness:.85}),[.55,3.3,0],false);p.add(nb);w.vflags.push(nb);return g};
+  EL.SCHOOLS.forEach((sc,k)=>lot(sc,-12.5,-9-k*10.5,PI/2,STY[sc.id]||STY.kazekiri));
+  const nd=group(VG,[12.5,0,-12],-PI/2);nd.add(mesh(new THREE.CircleGeometry(4.8,32).rotateX(-PI/2),std('#dccb9c'),[0,.08,-.5],false));nd.add(mesh(new THREE.BoxGeometry(8,.6,5),wood,[0,.3,-2.4]));[-3.6,-1.2,1.2,3.6].forEach(x=>nd.add(mesh(new THREE.CylinderGeometry(.18,.18,3.2,8),red,[x,2.2,-.2])));const nr=mesh(new THREE.CylinderGeometry(3.4,3.4,8.8,3),tile,[0,4.3,-2.4]);nr.rotation.set(0,0,PI/2);nr.scale.set(1,1,.55);nd.add(nr);
+  const pt=group(VG,[12.5,0,-26],-PI/2);pt.add(mesh(new THREE.PlaneGeometry(9,9).rotateX(-PI/2),std('#cdbf9f'),[0,.08,0],false));pt.add(mesh(new THREE.BoxGeometry(3.2,.6,3.2),std('#2c2d36'),[-2,.3,-1]),mesh(new THREE.CircleGeometry(1.8,24).rotateX(-PI/2),std('#e2d2a8'),[2,.1,1],false));
+  const cq=group(VG,[12.5,0,-42],-PI/2);cq.add(mesh(new THREE.PlaneGeometry(9,13).rotateX(-PI/2),std('#bdb6a6'),[0,.08,0],false));cq.add(mesh(new THREE.BoxGeometry(8,3.4,5),std('#8f9a8a'),[0,1.7,-3.6]),mesh(new THREE.BoxGeometry(8.4,.3,5.4),std('#4a5240'),[0,3.55,-3.6]));const fp=group(cq,[2.8,0,2.6]);fp.add(mesh(new THREE.CylinderGeometry(.07,.09,7,6),steel,[0,3.5,0]));const cf=mesh(new THREE.PlaneGeometry(1.6,1),std((EL.ARTS||[]).find(a=>a.id==='cadetes')?.color||'#3f6f8f',{side:THREE.DoubleSide}),[.8,6.3,0],false);fp.add(cf);w.vflags.push(cf);
+  const fo=group(VG,[0,0,-62]);fo.add(mesh(new THREE.CylinderGeometry(4.2,4.6,4,16),std('#8a8274',{flatShading:true}),[0,2,0]),mesh(new THREE.ConeGeometry(5,2.6,16),dark,[0,5.3,0]),mesh(new THREE.CylinderGeometry(.6,.8,5,10),std('#6a6258'),[2,6.6,0]));
+  fo.add(mesh(new THREE.BoxGeometry(2,1.6,.2),glowM('#ff7a2a',2.2),[0,1.2,4.45],false));const smk=pts(40,i=>[2,9+i*.2,0,'#cfc8c0'],2.2,{opacity:.35,blending:THREE.NormalBlending});fo.add(smk);w.smoke=smk;
+  w.via=walkers(VG,18,i=>i<10?{c:[0,-6-i*5.2],r:.6,a:i,s:i%2?.5:-.5}:{c:[(i%2?-1:1)*12.5,-9-((i-10)>>1)*10.5],r:1,a:i*PI,s:.9});
+  w.win.push(lampPosts(VG,[[-5.4,-6],[5.4,-6],[-5.4,-20],[5.4,-20],[-5.4,-34],[5.4,-34],[-5.4,-48],[5.4,-48]]));
+  pick(w,VG,'go-laminas');door(w,'laminas',anchor(VG,0,13,0),{name:'Via Marcial',verb:'Entrar na'});
+  hot(w,{id:'via-portal',name:'Portal da Via Marcial',at:anchor(VG,0,6,-34),cam:[-14,30,34],near:90,info:{t:'Portal da Via Marcial',sub:'A ala de combate da Academia',cat:'Academia',body:'<p>Atrás do portal escuro de viga vermelha começa a <b>Via Marcial</b>, a mesma rua que se percorre por dentro: as cinco escolas de espada à esquerda (Shiokaze, Salle Elisíos, Círculo da Destreza, Ordem do Montante e Kazekiri Mista), à direita o dojo do Neidō, o Pátio das Artes e o quartel do Corpo de Cadetes, e no fim a Forja, com a chaminé sempre acesa.</p><p>Cada lote ergue o seu estandarte na cor da escola. Do pátio central dá para ouvir as lâminas de manhã cedo.</p>',acts:[{l:'Entrar na Via Marcial',f:()=>go('laminas')}]}})}
+ /* ---------- Campo das Matilhas ---------- */
  {const g=group(s,[-34,0,12]);g.add(mesh(new THREE.CylinderGeometry(9,9,.3,40),std('#c9a873'),[0,.15,0]));const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.15,6,40),std('#f4f4f4'));ring.rotation.x=PI/2;ring.position.y=.35;g.add(ring);
   for(let k=0;k<5;k++){const a=k/5*TAU;const d=group(g,[Math.cos(a)*7.5,0,Math.sin(a)*7.5]);d.add(mesh(new THREE.CylinderGeometry(.12,.12,3,6),std('#6b4a3a'),[0,1.5,0]),mesh(new THREE.CylinderGeometry(.5,.45,1.6,10),std('#d8c9a8'),[0,2.4,0]),mesh(new THREE.BoxGeometry(2,.2,.2),std('#6b4a3a'),[0,2.6,0]))}
-  w.spar=walkers(g,8,i=>({c:[0,0],r:i%2?2.2:2.6,a:i*PI/4,s:i%2?.6:-.6}));pick(w,g,'matilhas');hot(w,{id:'matilhas',name:'Campo das Matilhas',at:[-34,6,12],cam:[-6,10,18],lore:'matilhas'})}
- // ---------- Pavilhão da Escuta ----------
+  w.spar=walkers(g,8,i=>({c:[0,0],r:i%2?2.2:2.6,a:i*PI/4,s:i%2?.6:-.6,y:.3}));pick(w,g,'matilhas');hot(w,{id:'matilhas',name:'Campo das Matilhas',at:[-34,6,12],cam:[-6,10,18],lore:'matilhas'})}
+ /* ---------- Pavilhão da Escuta ---------- */
  {const g=group(s,[34,0,12]);const pool=new THREE.Mesh(new THREE.CircleGeometry(9,40).rotateX(-PI/2),waterMat('#3fa6c8'));pool.position.y=.1;g.add(pool);w.water.push(pool.material);
   g.add(mesh(new THREE.CylinderGeometry(4,4,.5,6),std('#d9cdb5'),[0,.6,0]));for(let k=0;k<6;k++){const a=k/6*TAU;g.add(mesh(new THREE.CylinderGeometry(.2,.2,4,6),wood,[Math.cos(a)*3.6,2.8,Math.sin(a)*3.6]))}g.add(mesh(new THREE.ConeGeometry(5.4,2.4,6),std('#3b4a5a'),[0,6,0]));
-  w.monks=walkers(g,4,i=>({c:[0,0],r:1.6,a:i*PI/2,s:.0001,y:.85}));const lot=pts(30,()=>{const a=rnd()*TAU,d=rr(5,8.5);return[Math.cos(a)*d,.3,Math.sin(a)*d,'#ffc6e0']},1.2,{opacity:.9});g.add(lot);
+  w.monks=walkers(g,4,i=>({c:[0,0],r:1.6,a:i*PI/2,s:.0001,y:.85,sit:1,yaw:PI/2}));const lot=pts(30,()=>{const a=rnd()*TAU,d=rr(5,8.5);return[Math.cos(a)*d,.3,Math.sin(a)*d,'#ffc6e0']},1.2,{opacity:.9});g.add(lot);
   pick(w,g,'escuta');hot(w,{id:'escuta',name:'Pavilhão da Escuta',at:[34,8,12],cam:[6,8,16],lore:'escuta'})}
- w.win.push(lampPosts(s,[[-10,12],[10,12],[-14,-2],[14,-2],[0,-40],[30,-30],[-30,-30],[40,20],[-40,20]]));
- w.people=walkers(s,40,i=>({c:[0,0],r:rr(5,40),a:rnd()*TAU,s:rr(.03,.07)*(rnd()<.5?-1:1)}));
- const tour=()=>{closePanel();flyPath([{p:[30,40,-20],t:[0,14,-66],d:2.6,f:()=>showInfo('biblioteca'),wait:3200},{p:[90,30,16],t:[64,2,-14],d:2.6,f:()=>showInfo('campos-dom'),wait:3200},{p:[-30,28,20],t:[-64,4,-14],d:2.6,f:()=>showInfo('ginasio'),wait:3200},{p:[60,24,84],t:[44,0,48],d:2.4,f:()=>showInfo('quadras'),wait:3200},{p:[-44,20,82],t:[-44,3,44],d:2.4,f:()=>showInfo('palco'),wait:3200},{p:[-30,40,-30],t:[-74,18,-70],d:2.6,f:()=>showInfo('monte'),wait:3200},{p:[70,20,-10],t:[46,5,-42],d:2.6,f:()=>showInfo('escolas-lamina'),wait:3000},{p:[0,78,128],t:[0,0,-8],d:2.6}])};
- w.acts=[{l:'Passeio pela Academia',icon:'play',cls:'gold',f:tour},{l:'Vista geral',icon:'map',f:goHome},{l:'Grande Biblioteca',f:()=>selectHot('biblioteca')},{l:'Campos de Individualidade',f:()=>selectHot('campos-dom')},{l:'Os sete Graus',f:()=>selectHot('grau3')},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
- w.update=(dt,now)=>{w.people.update(now);w.spar.update(now);w.trainees.update(now);w.gym.update(now);w.runners.update(now);w.drill.update(now);w.audience.update(now);w.hermit.update(now);
-  w.ring.rotation.y+=dt;w.pet.rotation.y+=dt*.1;const p=w.pet.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.8;if(y<0)y=12;p.setY(i,y)}p.needsUpdate=true;
+ /* ---------- Torre-Horta (fazenda vertical) ---------- */
+ {const g=group(s,[-90,0,26]);g.add(mesh(new THREE.CylinderGeometry(6.4,6.8,.6,24),stone,[0,.3,0]));
+  for(let f=0;f<7;f++){const y=.6+f*3.3;g.add(mesh(new THREE.CylinderGeometry(5.6,5.6,.3,24),white,[0,y,0]));g.add(inst(new THREE.CylinderGeometry(.45,.5,.8,6),leafM,14,(m,i)=>{const a=i/14*TAU+f*.2;m.position.set(Math.cos(a)*4.2,y+.55,Math.sin(a)*4.2);return any(['#5fa04f','#7fbf5f','#3f8f3f','#d9c04a','#e07a5a'])},false));
+   g.add(mesh(new THREE.TorusGeometry(5.65,.08,6,40),pinkGlow,[0,y+.2,0],false).rotateX(PI/2))}
+  g.add(mesh(new THREE.CylinderGeometry(5.9,5.9,23,24,1,true),clearG,[0,12.1,0],false));const sp=[];for(let j=0;j<=90;j++){const a=j/90*TAU*3,y=.6+j/90*22.5;sp.push([Math.cos(a)*6.6,y,Math.sin(a)*6.6])}g.add(tube(sp,.32,white,260));
+  g.add(mesh(new THREE.CylinderGeometry(2.6,2.6,2.4,20),std('#9fc6d8',{metalness:.4,roughness:.2}),[0,24.4,0]));const vt=group(g,[0,25.6,0]);w.vawt=[vt];vt.add(mesh(new THREE.CylinderGeometry(.12,.12,5,8),steel,[0,2.5,0]));for(let b=0;b<3;b++){const a=b/3*TAU,pts2=[];for(let j=0;j<=12;j++){const t=j/12,aa=a+t*1.6;pts2.push([Math.cos(aa)*1.3,.4+t*4.2,Math.sin(aa)*1.3])}vt.add(tube(pts2,.09,white,24))}
+  w.farm=walkers(g,6,i=>({c:[0,0],r:3,a:i,s:.15*(i%2?1:-1),y:.9+(i%3)*3.3*2}));
+  pick(w,g,'horta');hot(w,{id:'horta',name:'Torre-Horta',at:anchor(g,0,32,0),cam:[26,14,30],info:{t:'Torre-Horta',sub:'O refeitório cresce aqui',cat:'Academia',body:'<p>Sete andares de canteiros circulares dentro de uma casca de vidro, com uma rampa em espiral por fora. Cada Grau cuida de um andar: os Sementes, do primeiro; os Frutos, do topo, onde ficam as mudas raras trazidas de Érebo e mantidas em quarentena.</p><p>A água da chuva desce do tanque do topo por gravidade e a turbina helicoidal ajuda a girar as bombas. Quase tudo o que se come no refeitório sai daqui ou da Vila da Raiz.</p>'}})}
+ /* ---------- Jardim Solar ---------- */
+ {const g=group(s,[90,0,26]);g.add(mesh(new THREE.CircleGeometry(15,40).rotateX(-PI/2),std('#7fb35f'),[0,.07,0],false));
+  const P=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){if(Math.hypot(i,j)>3.4||(Math.abs(i)<1&&Math.abs(j)<1))continue;P.push([i*3.6,j*3])}g.add(inst(new THREE.BoxGeometry(3.1,.08,2),pv,P.length,(m,i)=>{m.position.set(P[i][0],1.6,P[i][1]);m.rotation.x=-.38},false));g.add(inst(new THREE.CylinderGeometry(.08,.08,1.6,6),steel,P.length,(m,i)=>{m.position.set(P[i][0],.8,P[i][1])},false));
+  const tb=[];[[-12,-8],[12,-6],[0,13]].forEach(([x,z])=>{const t=group(g,[x,0,z]);t.add(mesh(new THREE.CylinderGeometry(.25,.35,12,10),white,[0,6,0]));const r=group(t,[0,8,0]);for(let b=0;b<3;b++){const a=b/3*TAU,pp=[];for(let j=0;j<=14;j++){const u=j/14,aa=a+u*1.8;pp.push([Math.cos(aa)*1.8,-3+u*7,Math.sin(aa)*1.8])}r.add(tube(pp,.12,white,28))}w.vawt.push(r)});
+  [[-3,0],[3,0]].forEach(([x,z])=>g.add(mesh(new THREE.BoxGeometry(2.4,1.8,1.6),std('#e9edf2'),[x,.9,z]),mesh(new THREE.BoxGeometry(2.5,.2,1.7),glow,[x,1.5,z],false)));
+  pick(w,g,'jardim-solar');hot(w,{id:'jardim-solar',name:'Jardim Solar',at:anchor(g,0,16,0),cam:[-20,16,30],info:{t:'Jardim Solar',sub:'A energia do campus',cat:'Academia',body:'<p>Painéis solares em círculo entre o capim, três turbinas helicoidais e dois blocos de baterias que acendem de verde-água quando estão cheios. Com a coroa da Torre do Amaranto, o Jardim mantém o campus sem nenhuma máquina que polua.</p><p>Os alunos do Grau Ramo fazem aqui o estágio de manutenção, e as aulas de Engenharia da Ala das Máquinas usam o Jardim como laboratório.</p>'}})}
+ /* ---------- árvores solares, amarantos, árvores verdes, canteiros e bancos ---------- */
+ // espalha árvores verdes no gramado, longe dos prédios
+ const EX=[[0,0,24],[0,-26,22],[-22,-11,9],[22,-11,9],[0,-66,27],[64,-14,27],[-64,-14,33],[44,48,23],[-44,48,23],[-74,-70,34],[60,-62,34],[-34,12,11],[34,12,11],[-90,26,10],[90,26,17],[0,50,17]];
+ for(let k=0;k<420&&GT.length<70;k++){const x=rr(-102,102),z=rr(-100,80);if(Math.hypot(x,z)>104)continue;if(EX.some(e=>Math.hypot(x-e[0],z-e[1])<e[2]))continue;if(Math.abs(z-92)<10)continue;(rnd()<.25?AM:GT).push([x,z,rnd()*TAU])}
+ for(let k=0;k<10;k++){const a=k/10*TAU+.3;ST.push([Math.cos(a)*24,Math.sin(a)*24,a])}
+ s.add(inst(new THREE.CylinderGeometry(.22,.34,3.6,7),std('#6b4a3a'),AM.length+GT.length,(m,i)=>{const t=i<AM.length?AM[i]:GT[i-AM.length];m.position.set(t[0],1.8,t[1])}));
+ s.add(inst(new THREE.IcosahedronGeometry(1,1),std('#ffffff',{flatShading:true}),AM.length*2,(m,i)=>{const t=AM[i>>1];m.position.set(t[0]+(i%2?.6:-.4),4.2+(i%2)*.8,t[1]+(i%2?-.3:.4));m.scale.setScalar(i%2?1.4:1.9);return any(['#e05a8a','#ff8fb6','#e8789e'])}));
+ s.add(inst(new THREE.IcosahedronGeometry(1,1),std('#ffffff',{flatShading:true}),GT.length,(m,i)=>{const t=GT[i];const r=rr(1.8,2.6);m.position.set(t[0],3.6+r*.5,t[1]);m.scale.set(r,r*1.15,r);return any(['#4f9b4d','#5fa851','#3f8a45','#6aa84f'])}));
+ // árvore solar: tronco branco e três copas hexagonais de vidro fotovoltaico
+ s.add(inst(new THREE.CylinderGeometry(.22,.38,6.4,8),white,ST.length,(m,i)=>{m.position.set(ST[i][0],3.2,ST[i][1])}));
+ s.add(inst(new THREE.CylinderGeometry(1.9,1.9,.12,6),pv,ST.length*3,(m,i)=>{const t=ST[i/3|0],k=i%3,a=t[2]+k*TAU/3;m.position.set(t[0]+Math.cos(a)*1.3,6+k*.7,t[1]+Math.sin(a)*1.3);m.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25)},false));
+ s.add(inst(new THREE.SphereGeometry(.22,8,6),pinkGlow,ST.length,(m,i)=>{m.position.set(ST[i][0],5.6,ST[i][1])},false));
+ s.add(inst(new THREE.IcosahedronGeometry(1,0),leafM,BU.length,(m,i)=>{m.position.set(BU[i][0],.45,BU[i][1]);m.scale.set(rr(.6,.9),rr(.45,.7),rr(.6,.9));return any(['#4f8f45','#5fa04f','#3f7f3f'])},false));
+ s.add(inst(new THREE.IcosahedronGeometry(1,0),std('#ffffff',{flatShading:true}),FL.length,(m,i)=>{m.position.set(FL[i][0],.35,FL[i][1]);m.scale.set(.55,.32,.55);return any(['#ff8fb6','#e05a8a','#ffd36b','#f4f4f4','#c9a7ff'])},false));
+ s.add(inst(new THREE.BoxGeometry(2.2,.18,.7),wood,BE.length,(m,i)=>{m.position.set(BE[i][0],.55,BE[i][1]);m.rotation.y=BE[i][2]}));s.add(inst(new THREE.BoxGeometry(2.2,.5,.12),wood,BE.length,(m,i)=>{const b=BE[i];m.position.set(b[0]-Math.sin(b[2])*.32,.85,b[1]-Math.cos(b[2])*.32);m.rotation.y=b[2]},false));
+ /* ---------- drones de entrega ---------- */
+ w.dlv=[];for(let k=0;k<9;k++){const d=group(s);d.add(mesh(new THREE.BoxGeometry(.9,.22,.9),white,[0,0,0],false),mesh(new THREE.BoxGeometry(.5,.4,.5),roofM,[0,-.36,0],false));[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.26,.04,4,16),glowM('#7fe8d8',2));r.rotation.x=PI/2;r.position.set(a*.55,.12,b*.55);d.add(r)});
+  w.dlv.push({d,c:[rr(-50,50),rr(-50,40)],r:rr(18,48),y:rr(20,32),s:rr(.08,.16)*(k%2?1:-1),p:rnd()*TAU})}
+ /* ---------- postes e pessoas ---------- */
+ w.win.push(lampPosts(s,[[-10,12],[10,12],[-14,-2],[14,-2],[0,-40],[30,-30],[-30,-30],[40,20],[-40,20],[-4.6,24],[4.6,24],[-4.6,38],[4.6,38],[-4.6,52],[4.6,52],[-4.6,66],[4.6,66]]));
+ const UNI={top:['#1f2a4a','#26305a','#f4eef0','#1f2a4a','#7a2a4f','#f4eef0'],low:['#1f2a4a','#2a2f3f','#3b3046','#23262e']};
+ w.people=walkers(s,48,i=>({c:[0,0],r:rr(19,42),a:rnd()*TAU,s:rr(.03,.07)*(rnd()<.5?-1:1)}),{pal:UNI});
+ {const ag=group(s,[0,0,50],PI/2);w.strollers=walkers(ag,22,i=>({c:[0,0],r:rr(24,30),e:rr(.04,.11),a:rnd()*TAU,s:rr(.02,.04)*(rnd()<.5?-1:1)}),{pal:UNI})}
+ w.plaza=walkers(s,14,i=>({c:[0,0],r:rr(8,12),a:rnd()*TAU,s:rr(.04,.08)*(rnd()<.5?-1:1),y:.07}),{pal:UNI});
+ /* ---------- passeio e ações ---------- */
+ const HI=id=>w.hots.find(h=>h.id===id).info;const tour=()=>{closePanel();flyPath([{p:[30,24,40],t:[0,8,84],d:2.6,f:()=>showInfo(HI('portao')),wait:3200},{p:[22,18,62],t:[0,2,40],d:2.2,f:()=>showInfo(HI('alameda')),wait:3000},{p:[26,30,0],t:[0,30,-30],d:2.4,f:()=>showInfo(HI('torre')),wait:3200},{p:[30,40,-20],t:[0,14,-66],d:2.6,f:()=>showInfo('biblioteca'),wait:3200},{p:[90,30,16],t:[64,2,-14],d:2.6,f:()=>showInfo('campos-dom'),wait:3200},{p:[74,30,-20],t:[50,4,-60],d:2.4,f:()=>showInfo(HI('via-portal')),wait:3200},{p:[-30,28,20],t:[-64,4,-14],d:2.6,f:()=>showInfo('ginasio'),wait:3200},{p:[-60,26,56],t:[-90,12,26],d:2.4,f:()=>showInfo(HI('horta')),wait:3000},{p:[60,24,70],t:[90,4,26],d:2.4,f:()=>showInfo(HI('jardim-solar')),wait:3000},{p:[60,24,84],t:[44,0,48],d:2.4,f:()=>showInfo('quadras'),wait:3000},{p:[-44,20,82],t:[-44,3,44],d:2.4,f:()=>showInfo('palco'),wait:3000},{p:[-30,40,-30],t:[-74,18,-70],d:2.6,f:()=>showInfo('monte'),wait:3000},{p:[0,86,142],t:[0,0,-4],d:2.6}])};
+ w.acts=[{l:'Passeio pela Academia',icon:'play',cls:'gold',f:tour},{l:'Vista geral',icon:'map',f:goHome},{l:'Grande Biblioteca',f:()=>go('biblioteca')},{l:'Via Marcial',f:()=>selectHot('via-portal')},{l:'Campos de Individualidade',f:()=>selectHot('campos-dom')},{l:'Os sete Graus',f:()=>selectHot('grau3')},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
+ w.update=(dt,now)=>{[w.people,w.strollers,w.plaza,w.spar,w.trainees,w.gym,w.runners,w.drill,w.fans,w.audience,w.hermit,w.monks,w.via,w.farm].forEach(p=>p.update(now));
+  w.ring.rotation.z+=dt*.3;w.ring.position.y=38.5+Math.sin(now*.8)*.5;w.crown.rotation.y=Math.sin(now*.05)*.6;w.pet.rotation.y+=dt*.1;const p=w.pet.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.8;if(y<0)y=12;p.setY(i,y)}p.needsUpdate=true;
   w.cords.forEach((m,k)=>m.emissiveIntensity=.2+.25*Math.sin(now*2+k));w.shelves.rotation.y+=dt*.04;w.drones.forEach(D=>{const a=now*D.s+D.p;D.d.position.set(Math.cos(a)*D.r,D.y+Math.sin(now+D.p),Math.sin(a)*D.r);D.d.rotation.y+=dt*2});
+  w.holoR.forEach((r,k)=>{r.position.y=3.2+Math.sin(now*1.5+k)*.25;r.rotation.x=PI/2+Math.sin(now+k)*.3});
+  w.jets.forEach((j,k)=>{const h=.6+.9*Math.abs(Math.sin(now*1.3+k*.7));j.scale.set(1,h,1);j.position.y=.52+h*.5});
+  // o trem chega, para na estação e segue
+  {const T=now%40;let x;if(T<12){const u=T/12;x=-230*(1-u)*(1-u)}else if(T<19)x=0;else if(T<31){const u=(T-19)/12;x=230*u*u}else x=999;w.train.position.x=x;w.train.visible=x<500}
+  w.dlv.forEach(D=>{const a=now*D.s+D.p;D.d.position.set(D.c[0]+Math.cos(a)*D.r,D.y+Math.sin(now*.7+D.p)*1.2,D.c[1]+Math.sin(a)*D.r);D.d.rotation.y=-a});
+  w.vawt.forEach((v,k)=>v.rotation.y+=dt*(1.2+k*.2));
+  const sm=w.smoke.geometry.attributes.position;for(let i=0;i<sm.count;i++){const y=(i*.2+now*.8)%8;sm.setXYZ(i,2+Math.sin(i*1.7+now*.5)*y*.15,9+y,Math.cos(i*2.3)*y*.12)}sm.needsUpdate=true;
   w.cflames.forEach((f,k)=>f.scale.set(1+.2*Math.sin(now*9+k),1+.5*Math.abs(Math.sin(now*5+k*2)),1));w.cols.forEach((c,k)=>{const h=1+5*Math.abs(Math.sin(now*.8+k));c.scale.y=h;c.position.y=h/2});w.hub.rotation.y+=dt*4;
   const sp=w.swirl.geometry.attributes.position;for(let i=0;i<sp.count;i++){const a=now*2+i*.4,r=1+(i%20)*.3,y=(i*.13+now*1.5)%6.5;sp.setXYZ(i,Math.cos(a)*r,y,Math.sin(a)*r)}sp.needsUpdate=true;
-  w.blocks.forEach((b,k)=>{b.position.y=2.5+Math.sin(now*.9+k)*1.6;b.rotation.x+=dt*.3;b.rotation.y+=dt*.2});w.flagsM.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.4);w.lban.forEach((b,k)=>b.rotation.y=Math.sin(now*1.2+k)*.12)};
+  w.blocks.forEach((b,k)=>{b.position.y=2.5+Math.sin(now*.9+k)*1.6;b.rotation.x+=dt*.3;b.rotation.y+=dt*.2});w.flagsM.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.4);w.vflags.forEach((b,k)=>b.rotation.y=Math.sin(now*1.2+k)*.18)};
 }});
-
 /* ================= VILA DA RAIZ ================= */
 EL.def('vila',{title:'Vila da Raiz',parent:'ilha',kana:'ねっこの村',sub:'Casas dentro das árvores antigas',desc:'Uma vila na floresta: as famílias mais antigas moram em casas-tronco ligadas por pontes de corda, e outras em casas grandes de madeira, pedra e vidro, como a dos Fuujin. No centro, a Árvore-Avó guarda o Templo do Ciclo em suas raízes.',lore:'vila-raiz',seed:51,
 build(w){const s=w.scene;s.fog=new THREE.Fog('#bcd8c8',60,300);w.min=14;w.max=95;w.home={p:[10,40,95],t:[0,14,0]};w.polar=[.2,PI*.47];w.bound=[0,0,30];w.water=[];w.bloom=.6;

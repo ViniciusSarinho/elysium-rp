@@ -131,6 +131,28 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
  // portal de entrada
  const gate=group(s,[0,0,16]);[-6.5,6.5].forEach(x=>gate.add(mesh(new THREE.BoxGeometry(1.2,9,1.2),dark,[x,4.5,0])));gate.add(mesh(new THREE.BoxGeometry(15.5,1,1.4),dark,[0,9.3,0]));gate.add(mesh(new THREE.BoxGeometry(17,.5,1.8),M('#8a2a2a'),[0,10,0]));
  const sg=mesh(new THREE.PlaneGeometry(9,2.25),TXM(signTex('Via Marcial','武の道'),{roughness:.7}),[0,7.6,.72],false);gate.add(sg);const sg2=mesh(new THREE.PlaneGeometry(9,2.25),TXM(signTex('A arma acompanha o Grau','武は位と共に',null,62),{roughness:.7}),[0,7.6,-.72],false);sg2.rotation.y=PI;gate.add(sg2);
+ /* ---------- atrás do portal: a Academia Amaranto, na mesma posição em que a rua sai do campus ---------- */
+ {const A=group(s,[0,0,0]);const wh=M('#f7f4ef'),pk=std('#e05a8a',{flatShading:true}),gr=M('#6fae55'),pv=std('#1c2c52',{metalness:.5,roughness:.22}),pvP=std('#a8406e',{metalness:.45,roughness:.28});
+  const pv0=M('#e3dccb'),gw=winMat('#e8fff8','#7fe8d0',1.4);w.win.push(gw);const gl=std('#a9cfdf',{metalness:.45,roughness:.1,emissive:'#ffe0b8',emissiveIntensity:0});gl.userData.k=1.1;w.win.push(gl);
+  {const gd=mesh(new THREE.CircleGeometry(80,64).rotateX(-PI/2),M('#86b862'),[-18,.02,62],false);A.add(gd)}
+  // o caminho continua do portal até o campus
+  A.add(mesh(new THREE.PlaneGeometry(6,44).rotateX(-PI/2),pv0,[0,.04,40],false));[-1,1].forEach(sd=>A.add(mesh(new THREE.PlaneGeometry(.2,44).rotateX(-PI/2),gw,[sd*3.1,.05,40],false)));
+  const AM=[];for(let z=24;z<62;z+=6.5)[-1,1].forEach(sd=>AM.push([sd*6.5,z]));
+  A.add(inst(new THREE.CylinderGeometry(.22,.34,3.6,7),M('#6b4a3a'),AM.length,(m,i)=>{m.position.set(AM[i][0],1.8,AM[i][1])}));
+  A.add(inst(new THREE.IcosahedronGeometry(1,1),std('#ffffff',{flatShading:true}),AM.length*2,(m,i)=>{const t=AM[i>>1];m.position.set(t[0]+(i%2?.6:-.4),4.2+(i%2)*.8,t[1]);m.scale.setScalar(i%2?1.4:1.9);return['#e05a8a','#ff8fb6','#e8789e'][i%3]}));
+  // bloco em terraço (silhueta do bloco principal) e a Torre do Amaranto
+  const B=group(A,[-19,0,57],PI/4);let y=0;for(let f=0;f<3;f++){const L=34-f*2,D=9-f*2.2,zc=-f*1.1;B.add(mesh(new THREE.BoxGeometry(L,3.25,D),gl,[0,y+1.62,zc]));B.add(mesh(new THREE.BoxGeometry(L+.8,.35,D+.8),wh,[0,y+3.42,zc]));y+=3.6}
+  B.add(mesh(new THREE.BoxGeometry(29,.3,3.8),gr,[0,y+.15,-2.2]));
+  const T=group(A,[-19.8,0,55.6]);T.add(mesh(new THREE.CylinderGeometry(2,2.9,36,18),wh,[0,18,0]));for(let k=0;k<7;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(2.3,.14,6,32),glowM('#ff7fb0',1.6));r.rotation.x=PI/2;r.position.y=13+k*3.2;T.add(r)}
+  const cr=group(T,[0,36,0]);cr.add(mesh(new THREE.CylinderGeometry(2.6,2,1.2,18),wh,[0,0,0]));for(let k=0;k<9;k++){const a=k/9*TAU,p=group(cr,[Math.cos(a)*2.4,.4,Math.sin(a)*2.4]);p.rotation.y=-a;const pe=mesh(new THREE.SphereGeometry(1,14,8),pvP,[1.9,0,0]);pe.scale.set(2.2,.12,1.05);pe.rotation.z=.55;p.add(pe)}
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(6.2,.28,8,64),glowM('#ff6fae',2.4));ring.position.y=38.5;T.add(ring);w.acRing=ring;
+  // cúpula da Grande Biblioteca e a Amaranteira do pátio
+  const L=group(A,[-45,0,30]);L.add(mesh(new THREE.CylinderGeometry(21,22,8,48),M('#d9d0be'),[0,4,0]));L.add(mesh(new THREE.SphereGeometry(20.6,48,18,0,TAU,0,PI/2),new THREE.MeshStandardMaterial({color:'#d6f2ff',transparent:true,opacity:.3,metalness:.4,roughness:.05,depthWrite:false}),[0,8,0],false));
+  L.add(mesh(new THREE.CylinderGeometry(1.8,3.4,30,12),M('#6b4a3a'),[0,15,0]),mesh(new THREE.IcosahedronGeometry(7,1),std('#4f9b4d',{flatShading:true}),[0,31,0]));
+  const P=group(A,[1.4,0,61]);P.add(mesh(new THREE.CircleGeometry(17,48).rotateX(-PI/2),pv0,[0,.05,0],false),mesh(new THREE.CylinderGeometry(.8,1.4,8,8),M('#6b4a3a'),[0,4,0]),mesh(new THREE.IcosahedronGeometry(4.5,1),pk,[0,9,0]),mesh(new THREE.IcosahedronGeometry(3,1),pk,[3,8,1]),mesh(new THREE.IcosahedronGeometry(3.2,1),pk,[-3,8.5,-1]));
+  // árvores solares na entrada
+  [[-9,26],[9,26],[-9,40],[9,40]].forEach(([x,z])=>{const t=group(A,[x,0,z]);t.add(mesh(new THREE.CylinderGeometry(.22,.38,6.4,8),wh,[0,3.2,0]));for(let k=0;k<3;k++){const a=k*TAU/3;const c=mesh(new THREE.CylinderGeometry(1.9,1.9,.12,6),pv,[Math.cos(a)*1.3,6+k*.7,Math.sin(a)*1.3],false);c.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25);t.add(c)}});
+  pick(w,A,'go-academia');door(w,'academia',anchor(gate,0,13,0),{name:'Academia Amaranto',verb:'Voltar à',cam:[14,10,-26]})}
  // postes e árvores só nos becos entre os lotes: a frente de cada portão fica livre
  const ZW=[-4,-27,-50,-73,-96],AW=[7.5,-15.5,-38.5,-61.5,-84.5,-107.5],AE=[10,-24,-61,-108],GE=[-8,-42,-84];
  const lampL=[];for(let z=10;z>-110;z-=11.5){if(!ZW.some(g=>Math.abs(g-z)<3.6))lampL.push([-5.6,z]);if(!GE.some(g=>Math.abs(g-z)<3.6))lampL.push([5.6,z])}w.win.push(lampPosts(s,lampL));
@@ -389,7 +411,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
   const part={b:'lamina',g:'guarda',h:'cabo',p:'pomo',c:'lamina'};FS.pop=changed.length?1:0;FS.popK=changed.map(k=>part[k]);pick(w,g,'forja')}};FG.w.rebuild();
  pick(w,fg,'forja');hot(w,{id:'forja',name:'Forja da Lâmina',at:anchor(fg,0,2.6,-.6),look:anchor(fg,0,1.55,-.6),cam:[0,1.15,3.9],f:openForge});
  hot(w,{id:'rua',name:'Via Marcial',at:[0,11,16],cam:[10,8,22],lore:'via-marcial'});
- w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Forja da Lâmina',icon:'gem',f:()=>selectHot('forja')},{l:'Voltar à Academia',icon:'up',f:()=>go('academia')}];
+ w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Forja da Lâmina',icon:'gem',f:()=>selectHot('forja')},{l:'Olhar para a Academia',icon:'map',f:()=>{closePanel();flyTo(V(16,30,-14),V(-12,14,50))}},{l:'Voltar à Academia',icon:'up',f:()=>go('academia')}];
 
  /* ---------- quem anda pela rua: alunos de todas as escolas, em duas mãos ---------- */
  const walkP=rrect(0,-46,2.6,58,2.6),wkK=walkK(),walkers=[];const looks=['shiokaze','salle','destreza','montante','kazekiri','neido','cadetes'];
@@ -398,7 +420,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
  /* ---------- o laço ---------- */
  const camP=V(0,0,0),wp2=V(0,0,0);
  setTimeout(()=>EL.preGLB&&EL.preGLB(),2500);
- w.update=(dt,now)=>{const T=performance.now()/1000;
+ w.update=(dt,now)=>{const T=performance.now()/1000;w.acRing.rotation.z+=dt*.3;
   // a lâmina da forja: monta e desmonta em sequência, peça por peça
   if(FS.g){const tgt=FG.ex?1:0;FS.e+=(tgt-FS.e)>0?Math.min(dt*.9,tgt-FS.e):Math.max(-dt*.9,tgt-FS.e);const P=FS.g.userData.P,off=FS.g.userData.off,ord=FG.ex?{lamina:0,guarda:.22,pomo:.44}:{lamina:.44,guarda:.22,pomo:0};
    Object.keys(off).forEach(k=>{const u=k==='cabo'?FS.e:sstep(0,1,(FS.e-ord[k])/(1-.44));P[k].position.y=off[k]*(k==='cabo'?0:u);const pp=FS.popK&&FS.popK.includes(k)?FS.pop:0;P[k].scale.setScalar(1+.18*pp)});FS.pop=Math.max(0,FS.pop-dt*2.2);
