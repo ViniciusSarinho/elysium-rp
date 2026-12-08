@@ -777,15 +777,15 @@ function bookPan(sp,b){const id=sp.de||b.de,ov=(sp.tag?`<div class="tag">${sp.ta
  if(sp.pose==='saudacao')return X(base,{k:'anim',K:P_(BOW[id]),hw:BHW[id],cam:sp.cam||'solo',bg:sp.bg||'rays',inv:sp.inv==null?1:sp.inv});
  if(sp.pose==='arma'&&ALLS().find(s=>s.id===id)?.arm)return X(base,{k:'spin',cam:'spin',bg:sp.bg||'tone'});
  return X(base,{k:'anim',K:idle(COVER[id]),cam:sp.cam||'bust',bg:sp.bg||'rays',inv:sp.inv==null?1:sp.inv})}
-function bookPages(b){const P=[],i=EL.BOOKS.indexOf(b),no='Livro '+String(i+1).padStart(2,'0');
+function bookPages(b){const P=[],i=EL.BOOKS.indexOf(b),no=b.no||'Livro '+String(i+1).padStart(2,'0');
  P.push({h:'Capa',L:['a b','1.45fr 1fr','1fr'],pn:[
   {a:'a',k:'anim',who:b.de,K:idle(COVER[b.de]),cam:'low',bg:'rays',inv:1,fy:.42,ov:`<div class="cv-no">${no}</div><div class="cv-k">${b.k}</div>`},
   {a:'b',k:'text',cls:'dark bk cv',html:`<p class="eb">${b.serie}</p><h1>${b.t}</h1><p class="sb">${b.sub}</p><p>${b.sin}</p><p class="mute">${b.ala} · ${b.cota}</p><p class="go">Clique à direita para virar a página →</p>`}]});
  b.pages.forEach(p=>P.push({h:p.h,L:p.L,pn:p.pn.map(sp=>bookPan(sp,b))}));
  P.push({h:'Fim',L:['a b','1fr 1.3fr','1fr'],pn:[bookPan({a:'a',pose:'saudacao',de:b.fimDe||b.de},b),
-  {a:'b',k:'text',cls:'dark end bk',html:`<p class="eb">Fim · ${no}</p>${b.fim||''}<p>Outros livros da Estante das Histórias:</p><div class="oth">${EL.BOOKS.filter(o=>o!==b).map(o=>`<button type="button" data-bk="${o.id}"><i style="background:${o.color}"></i>${o.t}</button>`).join('')}</div>`}]});
+  {a:'b',k:'text',cls:'dark end bk',html:`<p class="eb">Fim · ${no}</p>${b.fim||''}${b.outros?`<p>Outras pessoas da Academia:</p><div class="oth">${b.outros}</div>`:`<p>Outros livros da Estante das Histórias:</p><div class="oth">${EL.BOOKS.filter(o=>o!==b).map(o=>`<button type="button" data-bk="${o.id}"><i style="background:${o.color}"></i>${o.t}</button>`).join('')}</div>`}`}]});
  return P}
-EL.openBook=bid=>{const b=(EL.BOOKS||[]).find(x=>x.id===bid);if(!b)return;MG.sc={id:b.de,name:b.t,kana:b.k,color:b.color,book:1};MG.pages=bookPages(b);MG.pg=0;MG.el.hidden=false;MG.el.style.setProperty('--sc',b.color);mInit();
+EL.openBook=bid=>{const b=typeof bid==='object'?bid:(EL.BOOKS||[]).find(x=>x.id===bid);if(!b)return;MG.sc={id:b.de,name:b.t,kana:b.k,color:b.color,book:1};MG.pages=bookPages(b);MG.pg=0;MG.el.hidden=false;MG.el.style.setProperty('--sc',b.color);mInit();
  MG.pages.forEach(p=>p.pn.forEach(s=>{if(s.who&&s.k!=='text'){heroOf(s.who,s.hw);if(s.RK)rivalOf(s.rw,s.who)}}));mgRender(1);cancelAnimationFrame(MG.raf);MG.raf=requestAnimationFrame(mgLoop)};
 function mgClose(){MG.el.hidden=true;cancelAnimationFrame(MG.raf);MG.st.innerHTML='';MG.pans=[]}
 window.mgClose=mgClose;
@@ -796,7 +796,7 @@ function mgRender(d){const p=MG.pages[MG.pg],sc=MG.sc;const [areas,cols,rows]=p.
   if(s.k==='text')el.innerHTML=s.html;else{el.innerHTML=`<canvas></canvas>${s.ov||''}${s.sfx&&s.k==='anim'?`<div class="sfx dyn">${sfxL(s.sfx)}</div>`:''}${s.tname&&s.k==='anim'?`<div class="tcard"><b>${s.tname}</b><i>${s.tsub}</i></div>`:''}${s.steps?`<div class="kbar">${s.steps.map((x,i)=>`<b data-i="${i}">${i+1}. ${x}</b>`).join('')}<button class="slow" type="button" aria-pressed="${MG.slow}">Câmera lenta</button></div>`:''}`}
   pg.appendChild(el);return{el,s,cv:el.querySelector('canvas'),sfxEl:el.querySelector('.sfx.dyn'),tcEl:el.querySelector('.tcard'),bars:[...el.querySelectorAll('.kbar b')],done:false}});
  pg.querySelectorAll('.slow').forEach(b=>b.onclick=e=>{e.stopPropagation();MG.slow=!MG.slow;pg.querySelectorAll('.slow').forEach(x=>x.setAttribute('aria-pressed',MG.slow))});
- pg.querySelectorAll('[data-sc]').forEach(b=>b.onclick=e=>{e.stopPropagation();EL.openManga(b.dataset.sc)});pg.querySelectorAll('[data-bk]').forEach(b=>b.onclick=e=>{e.stopPropagation();EL.openBook(b.dataset.bk)});
+ pg.querySelectorAll('[data-sc]').forEach(b=>b.onclick=e=>{e.stopPropagation();EL.openManga(b.dataset.sc)});pg.querySelectorAll('[data-bk]').forEach(b=>b.onclick=e=>{e.stopPropagation();EL.openBook(b.dataset.bk)});pg.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>{e.stopPropagation();EL.openFicha(b.dataset.ch)});
  const dots=$('#mgDots');dots.innerHTML=MG.pages.map((_,i)=>`<i class="${i===MG.pg?'on':''}"></i>`).join('');$('#mgPg').textContent=(MG.pg+1)+' / '+MG.pages.length;$('#mgPrev').disabled=MG.pg===0;$('#mgNext').querySelector('span').textContent=MG.pg===MG.pages.length-1?'Fechar':'Próxima';
  MG.t0=performance.now();requestAnimationFrame(()=>MG.pans.forEach(sizePan))}
 function sizePan(pn){if(!pn.cv)return;const r=pn.cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.6);const W=Math.max(2,Math.round(r.width*dpr)),H=Math.max(2,Math.round(r.height*dpr));if(W===pn.W&&H===pn.H)return;

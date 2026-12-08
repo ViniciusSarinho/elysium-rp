@@ -113,9 +113,12 @@ body.panel-open #scard{opacity:0;pointer-events:none;transform:translateX(-12px)
 .hx svg{width:14px;height:14px}
 
 /* ações da cena: um dock de plaquetas */
-#acts{position:fixed;z-index:15;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(760px,calc(100vw - 560px))}
+#acts{position:fixed;z-index:15;left:var(--aL,300px);right:var(--aR,300px);bottom:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;align-content:flex-end;pointer-events:none}
+#acts>*{pointer-events:auto}
+body.no-clock #acts{--aL:24px;--aR:24px}
 #acts:empty{display:none}
-body.panel-open #acts{left:calc((100% - min(440px,42vw)) / 2)}
+body.panel-open #acts{--aR:448px}
+@media(max-width:1240px) and (min-width:761px){#acts{--aL:12px;--aR:12px;bottom:72px}body.panel-open #acts{--aR:440px}#hint{bottom:150px}}
 #acts .lbl-t{align-self:center;color:var(--mute);font-size:13px;padding:0 4px}
 
 /* relógio: mostrador + Lua Azul; o controle de hora abre ao clicar */
@@ -415,7 +418,6 @@ body.vista #top>:not(.top-r),body.vista .top-r>:not(#bVista),body.vista #scard,b
  .search input{display:none}
  .search.wide{width:100%;padding:0 12px;justify-content:flex-start}
  .search.wide input{display:block}
- #acts{max-width:calc(100vw - 24px);bottom:76px}
  #hint{bottom:130px}
  .cx{grid-template-columns:1fr;grid-template-rows:auto 1fr}
  .cx-side{max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}

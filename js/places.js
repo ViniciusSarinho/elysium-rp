@@ -276,16 +276,19 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
  const signT=(t1,t2,col='#e2c07a',bg='#16151a',fs=92)=>canvasTex(1024,256,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=col;g.lineWidth=6;g.strokeRect(14,14,W-28,H-28);g.fillStyle='#f3ede0';g.textAlign='center';g.font='400 '+fs+'px Marcellus, serif';g.fillText(t1,W/2,130);g.fillStyle=col;g.font='800 54px "Shippori Mincho B1", serif';g.fillText(t2,W/2,205)});
  /* coletores instanciados no fim: arbustos, flores, árvores-amaranto, árvores verdes, árvores solares, bancos */
  const BU=[],FL=[],AM=[],GT=[],ST=[],BE=[];
+ // áreas ocupadas: nada de arbusto, flor ou árvore em cima de prédio, pista ou campo ([x,z,raio] ou elipse [x,z,rx,rz])
+ const EX=[[0,0,24],[0,-26,22],[-22,-11,9],[22,-11,9],[0,-66,27],[74,-12,40,31],[-64,-14,25,36],[44,48,23],[-44,48,23],[-74,-70,34],[60,-62,34],[-34,12,11],[34,12,11],[-90,26,10],[90,26,17],[0,50,17]];
+ const free=(x,z,p=0)=>!EX.some(e=>{const rx=e[2]+p,rz=(e[3]||e[2])+p;return ((x-e[0])/rx)**2+((z-e[1])/rz)**2<1});
  const W2=(mx,mz,ry,x,z)=>[mx+x*Math.cos(ry)+z*Math.sin(ry),mz-x*Math.sin(ry)+z*Math.cos(ry)];
  /* ---------- caminhos com borda que brilha à noite e canteiros ---------- */
  const path=(x1,z1,x2,z2,wd=4,o={})=>{const L=Math.hypot(x2-x1,z2-z1),ry=-Math.atan2(z2-z1,x2-x1),mx=(x1+x2)/2,mz=(z1+z2)/2;const g=group(s,[mx,0,mz],ry);
   const m=mesh(new THREE.PlaneGeometry(L,wd).rotateX(-PI/2),pave,[0,.06,0],false);g.add(m);
   [-1,1].forEach(sd=>g.add(mesh(new THREE.PlaneGeometry(L,.2).rotateX(-PI/2),glow,[0,.07,sd*(wd/2+.12)],false)));
-  const r0=o.r0||19;for(let x=-L/2;x<L/2;x+=2.2){const d=Math.hypot(...W2(mx,mz,ry,x,0));if(d<r0||x>L/2-(o.end||13))continue;[-1,1].forEach(sd=>{if(rnd()<.25)return;const [px,pz]=W2(mx,mz,ry,x+rr(-.5,.5),sd*(wd/2+1.1));(rnd()<.55?FL:BU).push([px,pz])});
-   if(o.trees&&Math.abs(x%14)<1.1){const [px,pz]=W2(mx,mz,ry,x,(rnd()<.5?-1:1)*(wd/2+3));(rnd()<.5?AM:ST).push([px,pz,rnd()*TAU])}}};
+  const r0=o.r0||19;for(let x=-L/2;x<L/2;x+=2.2){const d=Math.hypot(...W2(mx,mz,ry,x,0));if(d<r0||x>L/2-(o.end||13))continue;[-1,1].forEach(sd=>{if(rnd()<.25)return;const [px,pz]=W2(mx,mz,ry,x+rr(-.5,.5),sd*(wd/2+1.1));if(free(px,pz,1.2))(rnd()<.55?FL:BU).push([px,pz])});
+   if(o.trees&&Math.abs(x%14)<1.1){const [px,pz]=W2(mx,mz,ry,x,(rnd()<.5?-1:1)*(wd/2+3));if(free(px,pz,2))(rnd()<.5?AM:ST).push([px,pz,rnd()*TAU])}}};
  const pav=new THREE.Mesh(new THREE.CircleGeometry(17,64).rotateX(-PI/2),pave);pav.position.y=.07;pav.receiveShadow=true;s.add(pav);
  [16.6,10].forEach(r=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.22,80).rotateX(-PI/2),glow);m.position.y=.08;s.add(m)});
- [[0,-46],[42,-44],[62,-14],[-62,-14],[44,48],[-44,48],[-70,-64],[34,12],[-34,12]].forEach(([x,z])=>path(0,0,x,z,4,{trees:1}));
+ [[0,-46],[42,-44],[46,-10],[-62,-14],[44,48],[-44,48],[-70,-64],[34,12],[-34,12]].forEach(([x,z])=>path(0,0,x,z,4,{trees:1}));
  // bancos em volta da Amaranteira
  for(let k=0;k<10;k++){const a=k/10*TAU+.15;BE.push([Math.cos(a)*14.4,Math.sin(a)*14.4,-a+PI/2])}
  /* ---------- prédios em terraço: vidro solar, brises, floreiras e telhado verde ---------- */
@@ -310,7 +313,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
   // entrada: marquise rosa e portas de vidro
   if(o.door!==false){g.add(mesh(new THREE.BoxGeometry(7,.25,3.2),roofM,[0,3.7,dep/2+1.4]));[-3.2,3.2].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.14,.14,3.5,8),white,[x,1.9,dep/2+2.8])))}
   return{g,top:y}};
- const main=terr(0,-28,0,34,9,3);terr(-22,-11,PI/2,20,8,2);terr(22,-11,-PI/2,20,8,2);
+ const main=terr(0,-28,0,34,9,3);door(w,'colegio',anchor(main.g,-12,3.2,6.6),{name:'Salão da Academia',verb:'Entrar no',cam:[12,6,18]});terr(-22,-11,PI/2,20,8,2);terr(22,-11,-PI/2,20,8,2);
  // pontes de vidro entre as alas e o bloco principal
  [-1,1].forEach(sd=>{const b=group(s,[sd*18.5,6.2,-21.5],0);b.add(mesh(new THREE.BoxGeometry(4.6,2.4,2.6),clearG,[0,0,0],false));b.add(mesh(new THREE.BoxGeometry(4.8,.25,2.8),white,[0,-1.25,0]))});
  /* ---------- Torre do Amaranto: coroa de pétalas solares que acompanha o sol ---------- */
@@ -376,20 +379,70 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
   const ps=mesh(new THREE.PlaneGeometry(7,1.75),TX(signT('Grande Biblioteca','大図書館','#e2c07a','#14202a',84)),[0,5.4,4.35],false);P.add(ps);
   pick(w,B,'biblioteca');hot(w,{id:'biblioteca',name:'Grande Biblioteca',at:[0,40,-66],cam:[18,16,40],lore:'biblioteca',acts:[{l:'Entrar na Biblioteca',f:()=>go('biblioteca')}]});
   door(w,'biblioteca',anchor(P,0,9,2),{name:'Grande Biblioteca',verb:'Entrar na'})}
- /* ---------- Campos de Individualidade ---------- */
- {const F=group(s,[64,0,-14]);F.add(mesh(new THREE.BoxGeometry(36,.5,36),std('#cfd6e2',{roughness:.6}),[0,.25,0]));const edge=new THREE.LineBasicMaterial({color:'#7fd8ff',transparent:true,opacity:.8});
-  const cell=(x,z,col)=>{const c=group(F,[x,.5,z]);c.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(15.4,7,15.4)),edge).translateY(3.5));c.add(mesh(new THREE.BoxGeometry(15.4,7,15.4),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}),[0,3.5,0],false));return c};
-  const fire=cell(-8.6,-8.6,'#ff7a45');fire.add(mesh(new THREE.BoxGeometry(15,.1,15),std('#3a2a26'),[0,.05,0]));const cr=new THREE.Mesh(new THREE.RingGeometry(3,3.6,40).rotateX(-PI/2),glowM('#ff6a2a',2));cr.position.y=.12;fire.add(cr);
-  w.cflames=[];for(let k=0;k<6;k++){const a=k/6*TAU;const f=mesh(new THREE.ConeGeometry(.7,2.6,10),glowM('#ffb347',2.6),[Math.cos(a)*5,1.3,Math.sin(a)*5],false);fire.add(f);w.cflames.push(f)}
-  const water=cell(8.6,-8.6,'#38b4e8');const pool=new THREE.Mesh(new THREE.PlaneGeometry(14.6,14.6).rotateX(-PI/2),waterMat('#2f9ccf'));pool.position.y=.2;water.add(pool);w.water.push(pool.material);
-  w.cols=[];for(let k=0;k<4;k++){const c=mesh(new THREE.CylinderGeometry(.6,.9,1,16),new THREE.MeshStandardMaterial({color:'#bfeaff',transparent:true,opacity:.6,roughness:.05}),[(k%2?3:-3),.5,(k<2?3:-3)],false);water.add(c);w.cols.push(c)}
-  const wind=cell(-8.6,8.6,'#c9f6ff');const tw=group(wind,[0,0,0]);tw.add(mesh(new THREE.CylinderGeometry(.3,.4,5.4,8),std('#e9edf2'),[0,2.7,0]));const hub=group(tw,[0,5.4,0]);for(let b=0;b<3;b++){const bl=group(hub);bl.rotation.y=b*TAU/3;bl.add(mesh(new THREE.BoxGeometry(5,.12,.8),std('#f4f4f4'),[2.5,0,0]))}w.hub=hub;
-  const sw=pts(160,()=>[0,0,0,'#e8fbff'],.8,{opacity:.8});wind.add(sw);w.swirl=sw;
-  const grav=cell(8.6,8.6,'#c9a7ff');w.blocks=[];for(let k=0;k<7;k++){const b=mesh(new THREE.BoxGeometry(1.6,1.6,1.6),std(any(['#c9a7ff','#e9e3f2','#8fe3ff']),{flatShading:true}),[rr(-5,5),rr(1.5,5.5),rr(-5,5)]);grav.add(b);w.blocks.push(b)}
-  [-4,4].forEach(x=>grav.add(mesh(new THREE.CylinderGeometry(.5,.6,2.4,10),std('#d8c9a8'),[x,1.2,-5])));
-  const tower=group(F,[19,0,19]);tower.add(mesh(new THREE.CylinderGeometry(1.4,1.8,12,10),std('#e9edf2'),[0,6,0]),mesh(new THREE.CylinderGeometry(3.4,2.4,2.6,10),winMat('#d6f2ff','#8fe3ff',1.2),[0,13,0]));
-  w.trainees=walkers(F,10,i=>({c:[i%2?8.6:-8.6,i<5?-8.6:8.6],r:rr(2,5),a:rnd()*TAU,s:rr(.2,.5)*(i%2?1:-1),y:.5}));
-  pick(w,F,'campos-dom');hot(w,{id:'campos-dom',name:'Campos de Individualidade',at:[64,14,-14],cam:[16,18,30],lore:'campos-dom'})}
+ /* ---------- Campos de Individualidade: um campo adaptativo, com áreas cobertas para quase qualquer dom ---------- */
+ {const F=group(s,[74,0,-12]);const FW=56,FD=44;w.cp={};
+  const hexT=canvasTex(1024,800,(g,Wd,H)=>{g.fillStyle='#d3dae2';g.fillRect(0,0,Wd,H);g.strokeStyle='rgba(40,140,165,.32)';g.lineWidth=2;const r=20,h=r*Math.sqrt(3);for(let y=-1;y<H/h+1;y++)for(let x=-1;x<Wd/(r*1.5)+1;x++){const cx=x*r*1.5,cy=y*h+(x%2?h/2:0);g.beginPath();for(let k=0;k<6;k++){const a=k/6*TAU;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath();g.stroke()}});
+  F.add(mesh(new THREE.BoxGeometry(FW,.5,FD),TX(hexT,{roughness:.6}),[0,.25,0]));
+  // pista de velocidade em volta de tudo
+  const trk=new THREE.Mesh(new THREE.RingGeometry(24.4,26.6,120).rotateX(-PI/2),std('#2b3550',{roughness:.5}));trk.scale.z=.74;trk.position.y=.52;F.add(trk);
+  const tl=new THREE.Mesh(new THREE.RingGeometry(25.42,25.58,160).rotateX(-PI/2),glowM('#7fe8ff',1.6));tl.scale.z=.74;tl.position.y=.53;F.add(tl);
+  w.cp.run=walkers(F,2,i=>({c:[0,0],r:25.5,e:.74,a:i*PI,s:.9*(i?1:-1),y:.5}));w.cp.trail=pts(60,()=>[0,-9,0,'#9ff0ff'],.9,{opacity:.85});F.add(w.cp.trail);
+  /* terreno vivo: placas de Elisita que sobem e descem formando morros, muros, crateras e escadas */
+  {const T=group(F,[-8.5,.5,1.5]);const N=11,sp=1.25;w.cp.grid=inst(new THREE.BoxGeometry(1.15,1,1.15),std('#ffffff',{roughness:.55}),N*N,(o,i)=>{o.position.set(((i%N)-(N-1)/2)*sp,.5,((i/N|0)-(N-1)/2)*sp);return any(['#8fa3b8','#9db0c4','#7f95ab'])});T.add(w.cp.grid);w.cp.gN=N;w.cp.gs=sp;
+   const edge=new THREE.Mesh(new THREE.RingGeometry(9.6,9.9,4,1).rotateX(-PI/2).rotateY(PI/4),glowM('#7fe8d8',1.6));edge.position.y=.05;T.add(edge);
+   // cobertura retrátil sobre o terreno vivo
+   for(let k=0;k<4;k++){const a=new THREE.Mesh(new THREE.TorusGeometry(8.6,.16,6,36,PI),white);a.position.set(0,0,-6.6+k*4.4);T.add(a)}
+   const cov=new THREE.Mesh(new THREE.CylinderGeometry(8.6,8.6,13.6,36,1,true,0,PI*.55),new THREE.MeshStandardMaterial({color:'#eaf6ff',transparent:true,opacity:.42,metalness:.3,roughness:.15,side:THREE.DoubleSide,depthWrite:false}));cov.rotation.x=PI/2;T.add(cov);w.cp.cov=cov;
+   hot(w,{id:'cp-terreno',name:'Terreno Vivo',at:anchor(T,0,10,0),cam:[-10,12,20],near:70,info:{t:'Terreno Vivo',sub:'O chão que muda a cada aula',cat:'Campos de Individualidade',body:'<p>Cento e vinte e uma placas de Elisita, cada uma num pistão ligado ao Micélio. O Orientador desenha o terreno numa tela e o chão obedece: morros para quem luta de cima, muros para quem atravessa paredes, crateras para quem voa, escadas para quem precisa de altura.</p><p>A cobertura de vidro corre sobre os arcos e fecha o campo em dias de chuva ou quando um dom precisa de sombra.</p>'}})}
+  /* domo climático: chuva, neve e calor das Camadas de Érebo */
+  {const g=group(F,[-16,.5,-12]);g.add(mesh(new THREE.SphereGeometry(5.6,40,16,0,TAU,0,PI/2),new THREE.MeshStandardMaterial({color:'#cfefff',transparent:true,opacity:.25,metalness:.3,roughness:.08,side:THREE.DoubleSide,depthWrite:false}),[0,0,0],false));
+   for(let k=0;k<6;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(5.62,.07,4,30,PI),steel);r.rotation.y=k/6*PI;g.add(r)}
+   const cl=group(g,[0,3.9,0]);[[0,0,0,1.3],[1.2,.1,.4,1],[-1.1,0,-.3,1.1]].forEach(([x,y,z,r])=>cl.add(mesh(new THREE.IcosahedronGeometry(r,1),std('#eef2f6',{flatShading:true}),[x,y,z],false)));w.cp.cloud=cl;
+   w.cp.wx=pts(260,()=>{const a=rnd()*TAU,r=Math.sqrt(rnd())*4.4;return[Math.cos(a)*r,rnd()*3.6,Math.sin(a)*r,'#ffffff']},.35,{opacity:.85,blending:THREE.NormalBlending});g.add(w.cp.wx);
+   w.cp.wxGround=mesh(new THREE.CircleGeometry(5.4,40).rotateX(-PI/2),std('#ffffff',{roughness:.6}),[0,.03,0],false);g.add(w.cp.wxGround);
+   hot(w,{id:'cp-clima',name:'Domo Climático',at:anchor(g,0,7.5,0),cam:[8,7,12],near:70,info:{t:'Domo Climático',sub:'O tempo que o aluno escolhe',cat:'Campos de Individualidade',body:'<p>Uma cúpula que reproduz o clima de qualquer lugar da ilha e das Camadas de Érebo: tempestade, neve, calor seco, neblina. Serve para dons que mudam com o tempo e para quem vai descer e precisa saber lutar molhado, com frio ou sem enxergar.</p><p>A nuvem de dentro é de verdade. Os alunos de dons de clima fazem a prova do Grau Ramo segurando ela parada.</p>'}})}
+  /* câmara de gravidade */
+  {const g=group(F,[-3,.5,-12]);g.add(mesh(new THREE.SphereGeometry(5,40,16,0,TAU,0,PI/2),new THREE.MeshStandardMaterial({color:'#d9c9ff',transparent:true,opacity:.22,metalness:.3,roughness:.08,side:THREE.DoubleSide,depthWrite:false}),[0,0,0],false));
+   const rg=new THREE.Mesh(new THREE.TorusGeometry(5.05,.12,6,48),glowM('#b48cff',1.8));rg.rotation.x=PI/2;rg.position.y=.1;g.add(rg);
+   w.cp.blocks=[];for(let k=0;k<8;k++){const b=mesh(new THREE.BoxGeometry(.9,.9,.9),std(any(['#c9a7ff','#e9e3f2','#8fe3ff']),{flatShading:true}),[rr(-3,3),rr(1,4),rr(-3,3)]);g.add(b);w.cp.blocks.push(b)}
+   const fl=group(g,[0,1.5,0]);w.cp.floater=fl;w.cp.fw=walkers(fl,1,()=>({c:[0,0],r:.001,a:0,s:0}));
+   hot(w,{id:'cp-grav',name:'Câmara de Gravidade',at:anchor(g,0,6.6,0),cam:[6,5,10],near:70,info:{t:'Câmara de Gravidade',sub:'Mais peso, menos peso, peso nenhum',cat:'Campos de Individualidade',body:'<p>Um anel de Elisita em ressonância muda o peso de tudo o que está dentro do domo. Os alunos de dons de força treinam com o corpo três vezes mais pesado; os de telecinese, com blocos que já flutuam e só precisam de direção; os que voam aprendem a cair sem se machucar.</p>'}})}
+  /* torre de vento: túnel vertical para quem voa, plana ou salta */
+  {const g=group(F,[13,.5,-10]);for(let k=0;k<8;k++){const a=k/8*TAU;g.add(mesh(new THREE.CylinderGeometry(.14,.18,20,8),white,[Math.cos(a)*3.8,10,Math.sin(a)*3.8]))}
+   for(let k=1;k<=5;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(3.8,.12,6,40),k===5?pinkGlow:white);r.rotation.x=PI/2;r.position.y=k*4;g.add(r)}
+   g.add(mesh(new THREE.CylinderGeometry(3.2,3.2,.4,30),std('#2f3a4c',{metalness:.5}),[0,.2,0]));const fan=group(g,[0,.5,0]);for(let b=0;b<5;b++){const bl=mesh(new THREE.BoxGeometry(2.8,.06,.5),steel,[1.4,0,0]);const p=group(fan);p.rotation.y=b/5*TAU;p.add(bl)}w.cp.fan=fan;
+   w.cp.sw=pts(200,()=>[0,0,0,'#e8fbff'],.6,{opacity:.75});g.add(w.cp.sw);
+   const fl=group(g,[0,6,0]);w.cp.flyG=fl;w.cp.fly=walkers(fl,2,i=>({c:[0,0],r:1.6,a:i*PI,s:1.2}));
+   hot(w,{id:'cp-vento',name:'Torre de Vento',at:anchor(g,0,22,0),cam:[12,6,16],near:80,info:{t:'Torre de Vento',sub:'Vinte metros de ar para subir',cat:'Campos de Individualidade',body:'<p>Uma turbina no chão sopra uma coluna de ar dentro de uma torre aberta. Quem voa aprende a parar no ar, quem plana aprende a subir, quem salta aprende a cair. Os anéis marcam a altura: só alunos do Grau Ramo para cima podem passar do quarto.</p><p>Dons de som e de vento também usam a torre, para treinar contra uma corrente que não para.</p>'}})}
+  /* tanque abissal: água funda e corrente para dons aquáticos e resgate */
+  {const g=group(F,[14,.5,6.5]);g.add(mesh(new THREE.CylinderGeometry(5.4,5.6,.6,40),stone,[0,.3,0]));
+   const wt=mesh(new THREE.CylinderGeometry(4.9,4.9,5.4,40),waterMat('#2f8fc0',{opacity:.55,depthWrite:false}),[0,3.3,0],false);g.add(wt);w.water.push(wt.material);
+   g.add(mesh(new THREE.CylinderGeometry(5.05,5.05,6,40,1,true),clearG,[0,3.6,0],false));const rim=new THREE.Mesh(new THREE.TorusGeometry(5.05,.14,6,48),white);rim.rotation.x=PI/2;rim.position.y=6.6;g.add(rim);
+   const sw=group(g,[0,2.4,0]);w.cp.swimG=sw;w.cp.swim=walkers(sw,2,i=>({c:[0,0],r:2.4,a:i*PI,s:.5}));
+   w.cp.bub=pts(80,()=>[rr(-3.5,3.5),rr(.6,6),rr(-3.5,3.5),'#e6faff'],.25,{opacity:.8});g.add(w.cp.bub);
+   hot(w,{id:'cp-abissal',name:'Tanque Abissal',at:anchor(g,0,8.2,0),cam:[10,6,12],near:70,info:{t:'Tanque Abissal',sub:'Água funda, corrente e escuro',cat:'Campos de Individualidade',body:'<p>Um cilindro de vidro com seis metros de água salgada trazida de Talassa. As bombas criam correntes, e as luzes de baixo podem apagar para simular o fundo do mar. Dons de água, de respiração e de pressão treinam aqui; todo aluno faz pelo menos um treino de resgate antes do Grau Caule.</p>'}})}
+  /* forja dos elementos: fogo, raio e calor */
+  {const g=group(F,[2,.5,10]);g.add(mesh(new THREE.CylinderGeometry(4.2,4.2,.12,40),std('#1d1b22',{metalness:.4,roughness:.25}),[0,.06,0]));
+   const cr=new THREE.Mesh(new THREE.RingGeometry(3.4,3.9,48).rotateX(-PI/2),glowM('#ff6a2a',2));cr.position.y=.14;g.add(cr);
+   w.cp.flames=[];for(let k=0;k<5;k++){const a=k/5*TAU;const f=mesh(new THREE.ConeGeometry(.45,1.8,10),glowM('#ffb347',2.6),[Math.cos(a)*2.2,.9,Math.sin(a)*2.2],false);g.add(f);w.cp.flames.push(f)}
+   [-1,1].forEach(sd=>{g.add(mesh(new THREE.CylinderGeometry(.16,.24,5,8),steel,[sd*5.4,2.5,-1]));g.add(mesh(new THREE.SphereGeometry(.42,14,10),glowM('#9fd8ff',2.2),[sd*5.4,5.2,-1],false))});
+   const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.BufferAttribute(new Float32Array(16*3),3));const arc=new THREE.Line(ag,new THREE.LineBasicMaterial({color:'#dff4ff'}));g.add(arc);w.cp.arc=arc;
+   hot(w,{id:'cp-forja',name:'Forja dos Elementos',at:anchor(g,0,6.6,0),cam:[4,6,12],near:70,info:{t:'Forja dos Elementos',sub:'Fogo, raio e calor sem incendiar nada',cat:'Campos de Individualidade',body:'<p>Um piso de vidro negro que não queima, um anel de contenção e dois para-raios que descarregam no chão. Dons de fogo, eletricidade, calor e explosão treinam aqui. Tudo o que é gasto volta para as baterias do Jardim Solar: um aluno de raio carrega o campus por uma tarde.</p>'}})}
+  /* bosque vivo: plantas que o Micélio faz crescer de novo depois de cada treino */
+  {const g=group(F,[-9,.5,13]);const P=[];for(let k=0;k<26;k++)P.push([rr(-6.5,6.5),rr(-1.8,1.8),rr(.6,1.4),rnd()*TAU]);
+   w.cp.grow=inst(new THREE.IcosahedronGeometry(1,1),std('#ffffff',{flatShading:true,emissive:'#3fbf8f',emissiveIntensity:.25}),P.length,(o,i)=>{o.position.set(P[i][0],P[i][2],P[i][1]);o.scale.setScalar(P[i][2]);return any(['#4f9b4d','#5fb55a','#3f8f6f','#7fd8a8'])},false);g.add(w.cp.grow);w.cp.gP=P;
+   g.add(pts(40,()=>[rr(-6.5,6.5),rr(.2,2.5),rr(-2,2),any(['#bfffe8','#7fe8d8'])],.35,{opacity:.9}));
+   hot(w,{id:'cp-bosque',name:'Bosque Vivo',at:anchor(g,0,4,0),cam:[-4,5,10],near:60,info:{t:'Bosque Vivo',sub:'Um bosque que cresce de novo toda noite',cat:'Campos de Individualidade',body:'<p>Um canteiro ligado direto ao Micélio. Os alunos de dons de planta, terra e vida podem arrancar, dobrar e queimar o quanto quiserem: de madrugada, o Micélio faz tudo crescer de novo. Dons de cura treinam aqui também, recuperando plantas antes de recuperar gente.</p>'}})}
+  /* caixa do silêncio: som, mente e sentidos */
+  {const g=group(F,[-20,.5,-1]);g.add(mesh(new THREE.BoxGeometry(4,3.6,4),std('#1a1c24',{roughness:.9}),[0,1.8,0]),mesh(new THREE.BoxGeometry(1.2,2.4,.08),glowM('#c9a7ff',.8),[2.02,1.2,0],false).rotateY(PI/2));
+   w.cp.waves=[];for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.04,4,40),glowM('#c9a7ff',1.4,{transparent:true}));r.rotation.x=PI/2;r.position.y=.1;g.add(r);w.cp.waves.push(r)}
+   hot(w,{id:'cp-silencio',name:'Caixa do Silêncio',at:anchor(g,0,5,0),cam:[8,4,8],near:60,info:{t:'Caixa do Silêncio',sub:'Onde o som e a mente treinam',cat:'Campos de Individualidade',body:'<p>Uma sala sem eco, sem luz e sem nada para ver. Dons de som treinam sem machucar ninguém de fora; dons de mente, de sentidos e de ilusão treinam sem distrações. Os Ouvintes do Pavilhão da Escuta acompanham as sessões e decidem quando o aluno está pronto para sair.</p>'}})}
+  /* torre de controle e galeria coberta dos Orientadores */
+  {const tw=group(F,[24,0,18]);tw.add(mesh(new THREE.CylinderGeometry(1.2,1.6,11,10),white,[0,5.5,0]),mesh(new THREE.CylinderGeometry(3.2,2.4,2.6,10),winMat('#d6f2ff','#8fe3ff',1.2),[0,12.2,0]),mesh(new THREE.CylinderGeometry(3.5,3.5,.3,10),white,[0,13.6,0]));
+   const gal=group(F,[-6,0,20.6]);gal.add(mesh(new THREE.BoxGeometry(30,.2,2.6),clearG,[0,3.6,0],false));gal.add(inst(new THREE.BoxGeometry(1.8,.06,1.4),pv,14,(o,i)=>{o.position.set(-13+i*2,3.78,0);o.rotation.x=-.18},false));[-14,-7,0,7,14].forEach(x=>gal.add(mesh(new THREE.CylinderGeometry(.12,.16,3.6,8),white,[x,1.8,1])));
+   for(let k=0;k<6;k++)gal.add(mesh(new THREE.BoxGeometry(2.2,.18,.6),wood,[-12.5+k*5,.55,-.4]))}
+  w.trainees=walkers(F,16,i=>{const Z=[[-8.5,1.5,4],[-16,-12,2.6],[-3,-12,2],[13,-10,2],[2,10,2.4],[-9,13,3],[14,6.5,6.4],[-6,20.6,6]][i%8];return{c:[Z[0],Z[1]],r:Z[2],a:rnd()*TAU,s:rr(.06,.14)*(i%2?1:-1),y:.5}},{pal:{top:['#1f2a4a','#26305a','#f4eef0','#7a2a4f'],low:['#1f2a4a','#2a2f3f','#3b3046']}});
+  pick(w,F,'campos-dom');hot(w,{id:'campos-dom',name:'Campos de Individualidade',at:anchor(F,0,16,0),cam:[28,40,58],lore:'campos-dom',acts:[{l:'Terreno Vivo',f:()=>selectHot('cp-terreno')},{l:'Domo Climático',f:()=>selectHot('cp-clima')},{l:'Câmara de Gravidade',f:()=>selectHot('cp-grav')},{l:'Torre de Vento',f:()=>selectHot('cp-vento')},{l:'Tanque Abissal',f:()=>selectHot('cp-abissal')},{l:'Forja dos Elementos',f:()=>selectHot('cp-forja')},{l:'Bosque Vivo',f:()=>selectHot('cp-bosque')},{l:'Caixa do Silêncio',f:()=>selectHot('cp-silencio')}]})}
  /* ---------- Ginásio de Força e pista ---------- */
  {const G=group(s,[-64,0,-14]);const tr=new THREE.Mesh(new THREE.RingGeometry(19,23,72).rotateX(-PI/2),std('#c0583e',{roughness:.9}));tr.scale.z=1.45;tr.position.y=.06;G.add(tr);
   [20.3,21.7].forEach(r=>{const l=new THREE.Mesh(new THREE.RingGeometry(r,r+.12,96).rotateX(-PI/2),std('#ffffff'));l.scale.z=1.45;l.position.y=.08;G.add(l)});
@@ -482,8 +535,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
   pick(w,g,'jardim-solar');hot(w,{id:'jardim-solar',name:'Jardim Solar',at:anchor(g,0,16,0),cam:[-20,16,30],info:{t:'Jardim Solar',sub:'A energia do campus',cat:'Academia',body:'<p>Painéis solares em círculo entre o capim, três turbinas helicoidais e dois blocos de baterias que acendem de verde-água quando estão cheios. Com a coroa da Torre do Amaranto, o Jardim mantém o campus sem nenhuma máquina que polua.</p><p>Os alunos do Grau Ramo fazem aqui o estágio de manutenção, e as aulas de Engenharia da Ala das Máquinas usam o Jardim como laboratório.</p>'}})}
  /* ---------- árvores solares, amarantos, árvores verdes, canteiros e bancos ---------- */
  // espalha árvores verdes no gramado, longe dos prédios
- const EX=[[0,0,24],[0,-26,22],[-22,-11,9],[22,-11,9],[0,-66,27],[64,-14,27],[-64,-14,33],[44,48,23],[-44,48,23],[-74,-70,34],[60,-62,34],[-34,12,11],[34,12,11],[-90,26,10],[90,26,17],[0,50,17]];
- for(let k=0;k<420&&GT.length<70;k++){const x=rr(-102,102),z=rr(-100,80);if(Math.hypot(x,z)>104)continue;if(EX.some(e=>Math.hypot(x-e[0],z-e[1])<e[2]))continue;if(Math.abs(z-92)<10)continue;(rnd()<.25?AM:GT).push([x,z,rnd()*TAU])}
+ for(let k=0;k<420&&GT.length<70;k++){const x=rr(-102,102),z=rr(-100,80);if(Math.hypot(x,z)>104)continue;if(!free(x,z))continue;if(Math.abs(z-92)<10)continue;(rnd()<.25?AM:GT).push([x,z,rnd()*TAU])}
  for(let k=0;k<10;k++){const a=k/10*TAU+.3;ST.push([Math.cos(a)*24,Math.sin(a)*24,a])}
  s.add(inst(new THREE.CylinderGeometry(.22,.34,3.6,7),std('#6b4a3a'),AM.length+GT.length,(m,i)=>{const t=i<AM.length?AM[i]:GT[i-AM.length];m.position.set(t[0],1.8,t[1])}));
  s.add(inst(new THREE.IcosahedronGeometry(1,1),std('#ffffff',{flatShading:true}),AM.length*2,(m,i)=>{const t=AM[i>>1];m.position.set(t[0]+(i%2?.6:-.4),4.2+(i%2)*.8,t[1]+(i%2?-.3:.4));m.scale.setScalar(i%2?1.4:1.9);return any(['#e05a8a','#ff8fb6','#e8789e'])}));
@@ -506,7 +558,8 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
  w.plaza=walkers(s,14,i=>({c:[0,0],r:rr(8,12),a:rnd()*TAU,s:rr(.04,.08)*(rnd()<.5?-1:1),y:.07}),{pal:UNI});
  /* ---------- passeio e ações ---------- */
  const HI=id=>w.hots.find(h=>h.id===id).info;const tour=()=>{closePanel();flyPath([{p:[30,24,40],t:[0,8,84],d:2.6,f:()=>showInfo(HI('portao')),wait:3200},{p:[22,18,62],t:[0,2,40],d:2.2,f:()=>showInfo(HI('alameda')),wait:3000},{p:[26,30,0],t:[0,30,-30],d:2.4,f:()=>showInfo(HI('torre')),wait:3200},{p:[30,40,-20],t:[0,14,-66],d:2.6,f:()=>showInfo('biblioteca'),wait:3200},{p:[90,30,16],t:[64,2,-14],d:2.6,f:()=>showInfo('campos-dom'),wait:3200},{p:[74,30,-20],t:[50,4,-60],d:2.4,f:()=>showInfo(HI('via-portal')),wait:3200},{p:[-30,28,20],t:[-64,4,-14],d:2.6,f:()=>showInfo('ginasio'),wait:3200},{p:[-60,26,56],t:[-90,12,26],d:2.4,f:()=>showInfo(HI('horta')),wait:3000},{p:[60,24,70],t:[90,4,26],d:2.4,f:()=>showInfo(HI('jardim-solar')),wait:3000},{p:[60,24,84],t:[44,0,48],d:2.4,f:()=>showInfo('quadras'),wait:3000},{p:[-44,20,82],t:[-44,3,44],d:2.4,f:()=>showInfo('palco'),wait:3000},{p:[-30,40,-30],t:[-74,18,-70],d:2.6,f:()=>showInfo('monte'),wait:3000},{p:[0,86,142],t:[0,0,-4],d:2.6}])};
- w.acts=[{l:'Passeio pela Academia',icon:'play',cls:'gold',f:tour},{l:'Vista geral',icon:'map',f:goHome},{l:'Grande Biblioteca',f:()=>go('biblioteca')},{l:'Via Marcial',f:()=>selectHot('via-portal')},{l:'Campos de Individualidade',f:()=>selectHot('campos-dom')},{l:'Os sete Graus',f:()=>selectHot('grau3')},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
+ w.acts=[{l:'Passeio pela Academia',icon:'play',cls:'gold',f:tour},{l:'Vista geral',icon:'map',f:goHome},{l:'Salão da Academia',f:()=>go('colegio')},{l:'Grande Biblioteca',f:()=>go('biblioteca')},{l:'Via Marcial',f:()=>selectHot('via-portal')},{l:'Campos de Individualidade',f:()=>selectHot('campos-dom')},{l:'Os sete Graus',f:()=>selectHot('grau3')},{l:'Voltar à capital',icon:'up',f:()=>go('arcadia')}];
+ const O3=new THREE.Object3D();
  w.update=(dt,now)=>{[w.people,w.strollers,w.plaza,w.spar,w.trainees,w.gym,w.runners,w.drill,w.fans,w.audience,w.hermit,w.monks,w.via,w.farm].forEach(p=>p.update(now));
   w.ring.rotation.z+=dt*.3;w.ring.position.y=38.5+Math.sin(now*.8)*.5;w.crown.rotation.y=Math.sin(now*.05)*.6;w.pet.rotation.y+=dt*.1;const p=w.pet.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.8;if(y<0)y=12;p.setY(i,y)}p.needsUpdate=true;
   w.cords.forEach((m,k)=>m.emissiveIntensity=.2+.25*Math.sin(now*2+k));w.shelves.rotation.y+=dt*.04;w.drones.forEach(D=>{const a=now*D.s+D.p;D.d.position.set(Math.cos(a)*D.r,D.y+Math.sin(now+D.p),Math.sin(a)*D.r);D.d.rotation.y+=dt*2});
@@ -517,9 +570,27 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
   w.dlv.forEach(D=>{const a=now*D.s+D.p;D.d.position.set(D.c[0]+Math.cos(a)*D.r,D.y+Math.sin(now*.7+D.p)*1.2,D.c[1]+Math.sin(a)*D.r);D.d.rotation.y=-a});
   w.vawt.forEach((v,k)=>v.rotation.y+=dt*(1.2+k*.2));
   const sm=w.smoke.geometry.attributes.position;for(let i=0;i<sm.count;i++){const y=(i*.2+now*.8)%8;sm.setXYZ(i,2+Math.sin(i*1.7+now*.5)*y*.15,9+y,Math.cos(i*2.3)*y*.12)}sm.needsUpdate=true;
-  w.cflames.forEach((f,k)=>f.scale.set(1+.2*Math.sin(now*9+k),1+.5*Math.abs(Math.sin(now*5+k*2)),1));w.cols.forEach((c,k)=>{const h=1+5*Math.abs(Math.sin(now*.8+k));c.scale.y=h;c.position.y=h/2});w.hub.rotation.y+=dt*4;
-  const sp=w.swirl.geometry.attributes.position;for(let i=0;i<sp.count;i++){const a=now*2+i*.4,r=1+(i%20)*.3,y=(i*.13+now*1.5)%6.5;sp.setXYZ(i,Math.cos(a)*r,y,Math.sin(a)*r)}sp.needsUpdate=true;
-  w.blocks.forEach((b,k)=>{b.position.y=2.5+Math.sin(now*.9+k)*1.6;b.rotation.x+=dt*.3;b.rotation.y+=dt*.2});w.flagsM.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.4);w.vflags.forEach((b,k)=>b.rotation.y=Math.sin(now*1.2+k)*.18)};
+  {const C=w.cp;C.run.update(now);C.fw.update(now);C.fly.update(now);C.swim.update(now);
+   const tp=C.trail.geometry.attributes.position;for(let i=0;i<tp.count;i++){const r=i<30?0:1,j=i%30,sv=r?.9:-.9,a=(r?PI:0)+(now-j*.02)*sv;tp.setXYZ(i,Math.cos(a)*25.5,1.2+Math.sin(j*1.3)*.15,Math.sin(a)*25.5*.74)}tp.needsUpdate=true;
+   const md=Math.floor(now/9)%4,N=C.gN,H=C.gH||(C.gH=new Float32Array(N*N).fill(.3)),k2=Math.min(1,dt*2.2);
+   for(let i=0;i<N*N;i++){const gx=(i%N)-(N-1)/2,gz=(i/N|0)-(N-1)/2;let h;
+    if(md===0)h=.3+2.6*(Math.sin(gx*.7+now*1.4)*.5+.5)*(Math.cos(gz*.6-now)*.5+.5);
+    else if(md===1)h=Math.abs(gx)<1?3.4:(Math.abs(gz)>3.5&&Math.abs(gx)>3.5?1.2:.3);
+    else if(md===2){const d=Math.hypot(gx,gz);h=d<2?.12:Math.min(3,.3+(d-2)*.7)}
+    else h=.3+(gx+5)*.32;
+    H[i]+=(h-H[i])*k2;O3.position.set(gx*C.gs,H[i]/2,gz*C.gs);O3.rotation.set(0,0,0);O3.scale.set(1,H[i],1);O3.updateMatrix();C.grid.setMatrixAt(i,O3.matrix)}C.grid.instanceMatrix.needsUpdate=true;
+   C.cov.rotation.y=PI*.725+PI*.22*Math.sin(now*.12);
+   const wm=Math.floor(now/10)%3,WX=[['#9fd8ff',-7,'#8aa7ba'],['#ffffff',-.9,'#f4f8fb'],['#ffb066',1.2,'#d9a066']][wm];C.wx.material.color.set(WX[0]);C.wx.material.size=wm===1?.5:.32;C.wxGround.material.color.set(WX[2]);
+   const wp=C.wx.geometry.attributes.position;for(let i=0;i<wp.count;i++){let y=wp.getY(i)+WX[1]*dt;if(y<0)y+=3.6;if(y>3.6)y-=3.6;wp.setY(i,y)}wp.needsUpdate=true;C.cloud.rotation.y+=dt*.2;C.cloud.visible=wm!==2;
+   C.blocks.forEach((b,k)=>{b.position.y=2.4+Math.sin(now*.9+k)*1.5;b.rotation.x+=dt*.3;b.rotation.y+=dt*.2});C.floater.position.y=1.5+Math.sin(now*.8)*1.2;C.floater.rotation.y+=dt*.3;
+   C.fan.rotation.y+=dt*6;C.flyG.position.y=6+Math.sin(now*.45)*5;C.flyG.rotation.y+=dt*.2;
+   const sw=C.sw.geometry.attributes.position;for(let i=0;i<sw.count;i++){const a=now*2.4+i*.5,r=.5+(i%18)*.17,y=(i*.1+now*3)%19.5;sw.setXYZ(i,Math.cos(a)*r,y+.5,Math.sin(a)*r)}sw.needsUpdate=true;
+   C.swimG.rotation.y+=dt*.3;C.swimG.position.y=2.4+Math.sin(now*.7)*.6;const bb=C.bub.geometry.attributes.position;for(let i=0;i<bb.count;i++){let y=bb.getY(i)+dt*1.2;if(y>5.8)y=.6;bb.setY(i,y)}bb.needsUpdate=true;
+   C.flames.forEach((f,k)=>f.scale.set(1+.2*Math.sin(now*9+k),1+.5*Math.abs(Math.sin(now*5+k*2)),1));
+   const ap=C.arc.geometry.attributes.position;for(let i=0;i<16;i++){const u=i/15;ap.setXYZ(i,-5.4+u*10.8,5.2-Math.sin(u*PI)*1.6+(i&&i<15?rr(-.35,.35):0),-1+(i&&i<15?rr(-.3,.3):0))}ap.needsUpdate=true;C.arc.visible=(now*2.7%1)<.55;
+   C.gP.forEach((P,i)=>{const sc=P[2]*(.55+.45*(Math.sin(now*.35+i*1.7)*.5+.5));O3.position.set(P[0],sc,P[1]);O3.rotation.set(0,P[3],0);O3.scale.setScalar(sc);O3.updateMatrix();C.grow.setMatrixAt(i,O3.matrix)});C.grow.instanceMatrix.needsUpdate=true;
+   C.waves.forEach((r,k)=>{const f=(now*.5+k/3)%1;r.scale.setScalar(2.6+f*5);r.material.opacity=1-f})}
+  w.flagsM.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.4);w.vflags.forEach((b,k)=>b.rotation.y=Math.sin(now*1.2+k)*.18)};
 }});
 /* ================= VILA DA RAIZ ================= */
 EL.def('vila',{title:'Vila da Raiz',parent:'ilha',kana:'ねっこの村',sub:'Casas dentro das árvores antigas',desc:'Uma vila na floresta: as famílias mais antigas moram em casas-tronco ligadas por pontes de corda, e outras em casas grandes de madeira, pedra e vidro, como a dos Fuujin. No centro, a Árvore-Avó guarda o Templo do Ciclo em suas raízes.',lore:'vila-raiz',seed:51,
