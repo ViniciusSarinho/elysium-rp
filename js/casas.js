@@ -3,7 +3,7 @@
    Usado na Vila da Raiz e no anel de casas em volta do Templo do Ciclo. */
 const VL={},VLG={};
 /* modelos do Blender (tools/blender/build_vila.py): carrega uma vez, devolve {nome: malha} */
-function vlGLB(name){if(!VLG[name])VLG[name]=(THREE.GLTFLoader?fetch(`models/${name}.glb?b=94`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}):Promise.reject(new Error('sem GLTFLoader')))
+function vlGLB(name){if(!VLG[name])VLG[name]=(THREE.GLTFLoader?fetch(`models/${name}.glb?b=95`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}):Promise.reject(new Error('sem GLTFLoader')))
   .then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no))).then(gl=>{const M={};gl.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material;
    // o site usa as cores "como estão" (sem conversão sRGB); as texturas assadas seguem a mesma regra
    if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=4;m.map.needsUpdate=true}if(m.normalMap)m.normalScale.multiplyScalar(1.2);m.metalness=0;m.userData.noTx=1;M[o.name]=o});return M});return VLG[name]}
@@ -90,6 +90,6 @@ function vlSmoke(par,E){const per=18,N=E.length*per;if(!N)return()=>{};const P=p
 function vlPath(par,pts2,wd,h,o={}){const cv=new THREE.CatmullRomCurve3(pts2.map(p=>V(p[0],0,p[1]))),n=Math.max(8,Math.round(cv.getLength()/1.2)),pos=[],col=[],idx=[],c=new THREE.Color(),A=C(o.c0||'#8a7050'),B=C(o.c1||'#6e5a40');
  for(let i=0;i<=n;i++){const u=i/n,p=cv.getPointAt(u),t=cv.getTangentAt(u),s=V(-t.z,0,t.x),W=wd*(1+(fbm(u*9+3,1.7,2)-.5)*.5)*(o.taper?lerp(1,.55,u):1);
   for(const k of[-1,-.5,0,.5,1]){const x=p.x+s.x*W*k/2,z=p.z+s.z*W*k/2;pos.push(x,(h?h(x,z):0)+.07,z);c.copy(A).lerp(B,clamp(fbm(x*.4,z*.4,2)*1.4-.2,0,1));if(Math.abs(k)===1)c.lerp(C('#5a7a3a'),.55);col.push(c.r,c.g,c.b)}}
- for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=i*5+j,b=a+5;idx.push(a,b,a+1,b,b+1,a+1)}
+ for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=i*5+j,b=a+5;idx.push(a,a+1,b,b,a+1,b+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;par.add(m);return m}

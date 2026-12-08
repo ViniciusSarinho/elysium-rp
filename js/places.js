@@ -635,74 +635,24 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
   w.flagsM.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.4);w.vflags.forEach((b,k)=>b.rotation.y=Math.sin(now*1.2+k)*.18)};
 }});
 /* ================= VILA DA RAIZ ================= */
-EL.def('vila',{title:'Vila da Raiz',parent:'ilha',kana:'ねっこの村',sub:'Casas dentro das árvores antigas',desc:'Uma vila na floresta: as famílias mais antigas moram em casas-tronco ligadas por pontes de corda, e outras em casas grandes de madeira, pedra e vidro, como a dos Fuujin. No centro, a Árvore-Avó guarda o Templo do Ciclo em suas raízes.',lore:'vila-raiz',seed:51,
-build(w){const s=w.scene;s.fog=new THREE.Fog('#bcd8c8',60,300);w.min=14;w.max=95;w.home={p:[10,40,95],t:[0,14,0]};w.polar=[.2,PI*.47];w.bound=[0,0,30];w.water=[];w.bloom=.6;
- const rig=skyRig(w,{R:500,shadow:60,D:150,ground:'#2f4a2a'});
- groundDisc(s,110,'#4f7a3e','#3d6a36',{f:.08});forestRing(s,44,90,420,['#2e6b3f','#25593a','#1f4a30','#3c7d45']);
- s.add(inst(new THREE.IcosahedronGeometry(1,0),std('#ffffff',{flatShading:true}),110,(o,i)=>{const a=rnd()*TAU,d=rr(16,42);o.position.set(Math.cos(a)*d,.3,Math.sin(a)*d);o.scale.set(rr(.6,1.4),rr(.4,.8),rr(.6,1.4));return any(['#5f8f4a','#6f9e52','#4c7a3a','#c78bb0'])}));
- // capim que balança com o vento
- s.add(flInst(flMerge(flGrass(9,1.1,'#3f6a2a','#9acb5a',{sp:.5})),flMat({bend:.25,ds:true}),900,(o,i)=>{let x,z;do{const a=rnd()*TAU,d=rr(15,60);x=Math.cos(a)*d;z=-10+Math.sin(a)*d}while(Math.abs(z-38-Math.sin((x+60)/120*5)*4)<4);o.position.set(x,0,z);o.rotation.y=rnd()*TAU;o.scale.setScalar(rr(.7,1.4))},false));
- // a Árvore-Avó: tronco de casca listrada, raízes enormes, galhos abertos, copa em camadas e lanternas penduradas
- const bark=std('#5a4232',{roughness:.95});{const t=group(s,[0,0,-10]);
-  const tA=mesh(flTree({h:40,r:5.8,roots:10,rootR:17,rootH:8,br:8,brY:.58,brL:15,brUp:.32,leaf:['#2a5f38','#6aa85a'],cl:4,cr:7.5,sy:.72,vines:3,vineC:'#3f7a3a',vineGlow:'#ffd27f',bark:'#5e4430',bark2:'#3a281c'}),flMat({bend:.0008,gi:1.4}));
-  const tB=mesh(flMerge([[flBlob(12,1,.3,.6),(c,x,y,z,ny)=>c.set('#2f6a3e').lerp(C('#78b862'),clamp(ny*.5+.45,0,1)),flMx([0,47,0])]]),flMat({bend:.0008,gi:0}));t.add(tA,tB);
-  // a Árvore-Avó modelada e texturizada no Blender entra no lugar da de código assim que carrega
-  vlGLB('vila_arvore').then(G=>{if(!G.arvore_tronco)return;t.remove(tA,tB);w.picks=w.picks.filter(m=>m!==tA&&m!==tB);const a1=G.arvore_tronco.clone(),a2=G.arvore_copa.clone();t.add(a1,a2);pick(w,a1,'go-santuario');pick(w,a2,'go-santuario')}).catch(e=>console.warn('árvore do Blender não carregou',e));
-  const tdoor=group(t,[0,0,6.3]);const dm=winMat('#2a1a10','#ffcf8a',2.2);w.win.push(dm);dm.userData.k=1.4;tdoor.add(mesh(new THREE.CylinderGeometry(2,2,.6,24,1,false,0,PI),dm,[0,2.4,0]).rotateX(PI/2));tdoor.add(mesh(new THREE.BoxGeometry(4,2.4,.5),dm,[0,1.2,0]));
-  tdoor.add(mesh(new THREE.TorusGeometry(2.25,.28,6,24,PI),std('#3e2616'),[0,2.4,.3]),mesh(new THREE.BoxGeometry(.5,2.4,.5),std('#3e2616'),[-2.25,1.2,.3]),mesh(new THREE.BoxGeometry(.5,2.4,.5),std('#3e2616'),[2.25,1.2,.3]));
-  const gl=spiralGlyph(1.1,glowM('#7fd8ff',2),.1);gl.position.set(0,6.2,.4);tdoor.add(gl);w.tgl=gl;
-  const lan=pts(120,()=>{const a=rnd()*TAU,d=rr(6,16);return[Math.cos(a)*d,rr(20,36),Math.sin(a)*d,'#ffd27f']},1.8,{opacity:.95});t.add(lan);pick(w,t,'go-santuario');door(w,'santuario',anchor(t,0,10,7),{name:'Templo do Ciclo'})}
- // casas-tronco (kit da vila): palha, chapéu de cogumelo ou copa viva; as seis primeiras têm varanda e ponte
- const homes=[],H8=[],smokeE=[];
- const spots=[[-12,-30,2.6,5,0],[-26,-14,2.6,5,1],[22,4,3.2,7,0],[25,-16,2.6,5,1],[-14,22,2.4,5,0],[14,22,2.6,5,1],[-34,-22,2.2,4.4,0],[33,-4,2.3,4.6,1],[0,26,2.8,6,0]];
- spots.forEach(([x,z,r,h,cap],i)=>{const H=vlHouse(w,s,{p:[x,0,z],look:[0,0,-10],R:r*1.15,H:h*1.5,roof:cap?'cap':(i%2?'leaf':'thatch'),deck:i<6||i===8});homes.push(H.g);H8.push(H);if(H.chim)smokeE.push(H.chim);
-  const d=V(-x,0,-10-z).normalize(),sd=V(-d.z,0,d.x).multiplyScalar(i%2?1:-1),yp=V(x,0,z).addScaledVector(sd,r*2.6+2.6).addScaledVector(d,-1);vlYard(s,[yp.x,0,yp.z],Math.atan2(d.x,d.z),['lenha','horta','varal','barris'][i%4])});
- // pontes de tábuas entre as varandas
- [[0,1],[2,3],[4,5]].forEach(([a,b])=>{const A=H8[a],B=H8[b],pa=A.g.position,pb=B.g.position,d=pb.clone().sub(pa).setY(0).normalize();vlBridge(s,V(pa.x+d.x*A.deckR,A.deckY+.12,pa.z+d.z*A.deckR),V(pb.x-d.x*B.deckR,B.deckY+.12,pb.z-d.z*B.deckR),{lights:true})});
- // caminhos de terra: da porta da Árvore-Avó até cada porta, e até a ponte do riacho
- const P0=[0,-2.6];homes.forEach((g,i)=>{const p=g.localToWorld(V(0,0,spots[i][2]*1.15*1.1+1.6));const m=[(P0[0]+p.x)/2+rr(-3,3),(P0[1]+p.z)/2+rr(-3,3)];vlPath(s,[P0,m,[p.x,p.z]],1.6)});
- vlPath(s,[P0,[-3,8],[-5,20],[-6,30],[-4,37],[-4,45],[-5,56]],2.4);
- // lanternas de pedra pelo caminho principal
- [[-1.4,6],[-3.6,15],[-7.7,25],[-7.6,33],[-6.4,45]].forEach(([x,z])=>{const g=group(s,[x,0,z]);g.add(mesh(new THREE.CylinderGeometry(.18,.22,1.4,6),vlMats().stone,[0,.7,0]),mesh(new THREE.BoxGeometry(.6,.5,.6),vlMats().stone,[0,1.6,0]),mesh(new THREE.SphereGeometry(.16,8,6),glowM('#ffd27f',2),[0,1.6,0],false),mesh(new THREE.ConeGeometry(.55,.4,4).rotateY(PI/4),vlMats().stone,[0,2.05,0]))});
- // canteiros de flores em volta das casas
- s.add(inst(new THREE.SphereGeometry(.11,6,4),std('#ffffff',{roughness:.8}),170,(o,i)=>{const g=homes[i%homes.length],R=spots[i%homes.length][2]*1.15,a=rnd()*TAU,d=R*rr(1.9,2.4);o.position.set(g.position.x+Math.cos(a)*d,.18,g.position.z+Math.sin(a)*d);return any(vlMats().flower)},false));
- const smoke=vlSmoke(s,smokeE);
- // casas grandes de madeira, pedra e vidro (a dos Fuujin é a maior)
- const timber=(x,z,sc,sign)=>{const g=group(s,[x,0,z]);g.lookAt(x*.3,0,60);g.scale.setScalar(sc);const lw=new THREE.MeshStandardMaterial({map:plankTex('#9a6640',18,.35),roughness:.85}),stn=std('#8d877e',{roughness:.95,flatShading:true}),dk=std('#3e2616'),sl=std('#39404a',{roughness:.7,flatShading:true});
-  const gw=winMat('#cfe4ff','#ffcf8a',1.05,{roughness:.1,metalness:.3});w.win.push(gw);
-  g.add(mesh(new THREE.BoxGeometry(14.6,1,10.6),stn,[0,.5,0]),mesh(new THREE.BoxGeometry(14,7,10),lw,[0,4.5,0]),mesh(gableGeo(16.4,5.6,11.8),sl,[0,8,0]),mesh(gableGeo(13.4,4.7,.2),gw,[0,8.15,5.95],false),mesh(new THREE.BoxGeometry(.3,4.6,.3),dk,[0,10.4,6.1]),mesh(new THREE.BoxGeometry(13.4,.3,.3),dk,[0,10.2,6.1]));
-  [[-7,5],[7,5],[-7,-5],[7,-5]].forEach(([a,b])=>g.add(mesh(new THREE.BoxGeometry(.6,7.2,.6),dk,[a,4.6,b])));g.add(mesh(new THREE.BoxGeometry(14.2,.4,.4),dk,[0,8.05,5.1]));
-  [-4.2,4.2].forEach(a=>{g.add(mesh(new THREE.BoxGeometry(3.4,3.6,.2),gw,[a,4.4,5.05],false));g.add(mesh(new THREE.BoxGeometry(.2,3.6,.3),dk,[a,4.4,5.12]))});g.add(mesh(new THREE.BoxGeometry(2,3.4,.2),gw,[0,2.7,5.05],false));
-  [-4.2,0,4.2].forEach(a=>g.add(mesh(new THREE.BoxGeometry(2.4,2.4,.2),gw,[7.05,4.6,a],false).rotateY(PI/2)));
-  g.add(mesh(new THREE.BoxGeometry(14,.4,4),std('#7a5232'),[0,1.1,7]),mesh(new THREE.BoxGeometry(14.8,.3,4.6),dk,[0,5.4,7.3]));[-6.6,-2.2,2.2,6.6].forEach(a=>g.add(mesh(new THREE.BoxGeometry(.35,4.2,.35),dk,[a,3.3,8.9])));
-  g.add(mesh(new THREE.BoxGeometry(1.8,8,1.8),stn,[4.6,10,-2]));g.add(mesh(new THREE.BoxGeometry(6.4,5.2,7.4),lw,[-9.8,3.6,-1]),mesh(gableGeo(7.6,2.8,8.2),sl,[-9.8,6.2,-1]));g.add(mesh(new THREE.BoxGeometry(2.6,2.2,.2),gw,[-9.8,3.6,2.75],false));
-  const lan=mesh(new THREE.SphereGeometry(.35,10,8),glowM('#ffd27f',2.2),[-3,4.6,8.6],false);g.add(lan);
-  if(sign){const tx=canvasTex(512,128,(c,W2,H2)=>{c.fillStyle='#3e2616';c.fillRect(0,0,W2,H2);c.fillStyle='#e2c07a';c.font='700 64px Marcellus, serif';c.textAlign='center';c.fillText(sign,W2/2,86)});g.add(mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshStandardMaterial({map:tx}),[0,5.9,9.62],false))}
-  return g};
- const casa=timber(-28,8,1,'FUUJIN');pick(w,casa,'go-casa');door(w,'casa',anchor(casa,0,14.5,0),{name:'Casa da família Fuujin'});
- const t2=timber(41,-21,.75),t3=timber(-43,-5,.7);
- hot(w,{id:'casas',name:'Casas de madeira',at:anchor(t2,0,15,0),cam:[-8,6,22],lore:'casas',near:90});
- // riacho, roda d'água e ponte
- {const pts3=[];for(let j=0;j<=20;j++){const t=j/20;pts3.push([lerp(-60,60,t),.08,38+Math.sin(t*5)*4])}const cv=new THREE.CatmullRomCurve3(pts3.map(p=>V(...p)));
-  const rv=new THREE.Mesh(new THREE.TubeGeometry(cv,80,2.4,8,false),waterMat('#3f9fb8'));rv.scale.y=.08;s.add(rv);w.water.push(rv.material);
-  const wh=group(s,[20,2.6,38.7]);for(let k=0;k<8;k++){const p=group(wh);p.rotation.z=k*TAU/8;p.add(mesh(new THREE.BoxGeometry(.3,2.6,1.2),std('#7a5a3e'),[0,1.3,0]))}wh.add(mesh(new THREE.CylinderGeometry(.4,.4,1.6,10).rotateX(PI/2),std('#5a4232')));w.wheel=wh;
-  const br=mesh(new THREE.BoxGeometry(3,.4,7),std('#8a6a48'),[-4,.9,40.9]);br.rotation.y=.2;s.add(br)}
- // praça com bacia de Giro e santuário de devolução
- {const g=group(s,[-6,0,10]);g.add(mesh(new THREE.CylinderGeometry(2.4,2.6,.6,24),std('#8d8a84'),[0,.3,0]));g.add(mesh(new THREE.CylinderGeometry(2,1.2,.4,24),std('#3a4660',{metalness:.4}),[0,.62,0]));pick(w,g,'giros-vila');
-  hot(w,{id:'giros-vila',name:'Bacia de Giro da praça',at:[-6,3,10],cam:[4,6,10],lore:'giros',acts:[{l:'Ir à Arena dos Giros',f:()=>go('giros')}]})}
- {const g=group(s,[12,0,-24]);g.add(inst(new THREE.ConeGeometry(.3,1,5),std('#ffffff'),40,(o,i)=>{const a=rnd()*TAU,d=rr(1,5);o.position.set(Math.cos(a)*d,.5,Math.sin(a)*d);o.scale.set(1,rr(.8,2),1);return any(['#e7a6c2','#9fe6ff','#ffe08a','#c6a8ff'])}));pick(w,g,'devolucao');
-  hot(w,{id:'devolucao',name:'Jardim da Devolução',at:[12,4,-24],cam:[8,8,12],lore:'devolucao'})}
- // casa do Ouvinte
- {const g=homes[3];hot(w,{id:'ouvintes',name:'Casa do Ouvinte',at:anchor(g,0,9,0),cam:[6,6,12],lore:'clero'})}
- hot(w,{id:'vila',name:'A Vila',at:[-22,12,6],cam:[-10,10,20],lore:'vila-raiz',near:80});
- hot(w,{id:'costumes',name:'Costumes',at:[-14,9,22],cam:[0,8,16],lore:'costumes',near:80});
- const ff=pts(300,()=>[rr(-40,40),rr(1,14),rr(-40,40),'#d6ff8a'],1.2,{opacity:0});s.add(ff);
+EL.def('vila',{title:'Vila da Raiz',parent:'ilha',kana:'ねっこの村',sub:'Casas dentro das árvores antigas',desc:'Uma vila na floresta: as famílias mais antigas moram em casas-tronco ligadas por pontes de corda, e outras em casas grandes de madeira, pedra e vidro, como a dos Fuujin. No centro, o pátio murado do Templo do Ciclo, aos pés da Árvore-Avó; entra-se pelo Portal da Espiral, onde começa a estrada para a capital.',lore:'vila-raiz',seed:51,
+build(w){const s=w.scene;s.fog=new THREE.Fog('#bcd8c8',180,1250);w.min=14;w.max=420;w.home={p:[-112,64,176],t:[-22,4,50]};w.polar=[.12,PI*.47];w.bound=[-30,50,140];w.water=[];w.bloom=.6;
+ skyRig(w,{R:2200,shadow:140,D:320,ground:'#2f4a2a'});
+ // o mesmo mapa do Templo do Ciclo: mesmas casas, mesma estrada, mesmo rio, mesmo pátio
+ stEnv(w,s,{vila:true});stTemplo(w,s,{lite:true});
+ // a entrada do templo é o Portal da Espiral, no começo da estrada (é por ali que se chega na outra cena)
+ door(w,'santuario',[0,17,42],{name:'Templo do Ciclo',opt:{portal:1},near:420});
+ hot(w,{id:'ouvintes',name:'Casa dos Ouvintes',at:[24,9,14],cam:[-16,7,14],lore:'clero',near:200});
+ hot(w,{id:'vila',name:'A Vila',at:[-86,16,12],cam:[-30,26,56],lore:'vila-raiz',near:420});
+ hot(w,{id:'costumes',name:'Costumes',at:[-30,8,92],cam:[14,10,18],lore:'costumes',near:160});
+ const ff=pts(300,()=>[rr(-110,10),rr(1,10),rr(40,130),'#d6ff8a'],1.2,{opacity:0});s.add(ff);
  w.onSky=(d,nt,L)=>{ff.material.opacity=Math.max(nt*.5,L)*.9};
- w.people=walkers(s,16,i=>({c:[0,-10],r:rr(14,24),a:rnd()*TAU,s:rr(.04,.08)*(rnd()<.5?-1:1)}));
- w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Casa dos Fuujin',icon:'door',f:()=>go('casa')},{l:'Templo do Ciclo',icon:'spiral',f:()=>go('santuario')},{l:'Voltar à ilha',icon:'up',cls:'gold',f:()=>go('ilha')}];
- w.update=(dt,now)=>{w.people.update(now);smoke(dt,now);w.wheel.rotation.z-=dt*.8;w.tgl.rotation.z+=dt*.4;ff.rotation.y+=dt*.01};
+ w.crew=vlCrew(w,s);
+ w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Casa dos Fuujin',icon:'door',f:()=>go('casa')},{l:'Templo do Ciclo',icon:'spiral',f:()=>go('santuario',{portal:1})},{l:'Voltar à ilha',icon:'up',cls:'gold',f:()=>go('ilha')}];
+ // vindo do Templo, a câmera sai pelo Portal e sobe até a vista da vila
+ w.enter=(o={})=>{if(o.portal){camera.position.set(0,8,36);controls.target.set(0,6,70);controls.update();flyTo(homeP(),V(...w.home.t),3.2)}};
+ w.update=(dt,now)=>{w.crew.update(dt,now);if(w.smk)w.smk(dt,now);w.wheel.rotation.z-=dt*.8;w.tplUp(dt,now);if(w.envUp)w.envUp(dt,now);ff.rotation.y+=dt*.002};
 }});
-
 /* ================= CASA DA FAMÍLIA FUUJIN (interior) ================= */
 const PAPEIS=[
  {t:'Uma promessa de casamento',b:'Prometi ficar. Não porque é fácil, mas porque, quando a casa fica em silêncio, é a sua respiração que eu procuro no escuro. Tenho medo de ser menos do que você merece. Se um dia eu falhar, que esta pedra pese no seu bolso e não no seu peito. Se eu for devolvido primeiro, saiba que fiquei até o fim por escolha, todos os dias.'},
@@ -857,11 +807,16 @@ function steleTex(title,lines,o={}){return canvasTex(512,640,(g,W,H)=>{g.fillSty
  g.font='500 27px Figtree, Arial, sans-serif';g.textAlign='left';lines.forEach((l,i)=>{const y=150+i*(o.gap||64);if(l.c){g.fillStyle=l.c;g.beginPath();g.arc(62,y-9,13,0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;g.stroke()}g.fillStyle='#2a2420';g.fillText(l.t||l,l.c?90:50,y)})})}
 /* entorno do Templo do Ciclo: a Vila da Raiz em volta, a estrada para a capital e o horizonte fiel ao mapa
  (o templo fica no meio da vila, na floresta a oeste de Nova Arcádia; montanhas a nordeste, mar a oeste) */
-function stH(x,z){const d=Math.hypot(x,z+10);let h=sstep(110,280,d)*(3+12*fbm(x*.006+4,z*.006,3));if(x<-240)h-=(-240-x)*.11;return h}
-function stEnv(w,s){
- {const g=new THREE.PlaneGeometry(2600,2600,190,190);g.rotateX(-PI/2);const p=g.attributes.position,col=new Float32Array(p.count*3),c=C();
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=stH(x,z);p.setY(i,h);const q=fbm(x*.03,z*.03,3),d=Math.hypot(x,z+10);
-   if(h<.6&&x<-200)c.set('#d8c89a');else c.set('#2c4d30').lerp(C('#41683a'),q).lerp(C('#4a7040'),sstep(120,60,d)*.6);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+/* o rio da vila: nasce nos morros ao sul, passa atrás do moinho e desce para o mar a oeste */
+const RIV=(()=>{const cv=new THREE.CatmullRomCurve3([[40,214],[4,178],[-34,150],[-70,128],[-110,120],[-160,126],[-210,114],[-250,100],[-300,86]].map(([x,z])=>V(x,0,z)));return{cv,P:cv.getSpacedPoints(160)}})();
+function rivD(x,z){if(z<48)return 99;const P=RIV.P;let m=1e9;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1),ex=a.x+dx*t-x,ez=a.z+dz*t-z;const q=ex*ex+ez*ez;if(q<m)m=q}return Math.sqrt(m)}
+function stH(x,z){const d=Math.hypot(x,z+10),r=rivD(x,z);let h=sstep(110,280,d)*(3+12*fbm(x*.006+4,z*.006,3))*(1-sstep(40,16,r));if(x<-240)h-=(-240-x)*.11;return h-2*sstep(13,6,r)}
+/* o mapa inteiro da vila e do templo; as duas cenas chamam isto, então as casas, a estrada e o rio ficam nos mesmos lugares.
+ o.vila: liga as explicações e portas que só fazem sentido na cena da vila */
+function stEnv(w,s,o={}){setSeed(4242);
+ {const g=new THREE.PlaneGeometry(2600,2600,230,230);g.rotateX(-PI/2);const p=g.attributes.position,col=new Float32Array(p.count*3),c=C();
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=stH(x,z);p.setY(i,h);const q=fbm(x*.03,z*.03,3),d=Math.hypot(x,z+10),rv=rivD(x,z);
+   if(h<.6&&x<-200)c.set('#d8c89a');else c.set('#2c4d30').lerp(C('#41683a'),q).lerp(C('#4a7040'),sstep(120,60,d)*.6);if(rv<16)c.lerp(C('#6b6448'),sstep(16,8,rv)*.8);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95});m.userData.noTx=1;const t=mesh(g,m,[0,-.02,0],false);t.receiveShadow=true;s.add(t)}
  {const wm=waterMat('#2f7fa0',{opacity:.9});w.water.push(wm);s.add(mesh(new THREE.PlaneGeometry(8000,8000).rotateX(-PI/2),wm,[0,-3,0],false))}
  // estrada do portal até a capital, e a placa
@@ -891,14 +846,44 @@ function stEnv(w,s){
   const H=vlHouse(w,s,{p:[x,y,z],look:[0,y,-6],R,H:Hh,roof:i%3===0?'cap':i%3===1?'thatch':'leaf',deck:i%3!==2});homes.push(H);if(H.chim)smk.push(H.chim);
   if(i%2===0){const d=V(-x,0,-26-z).normalize(),sd=V(-d.z,0,d.x),yp=V(x,0,z).addScaledVector(sd,R*2.6+2.8);vlYard(s,[yp.x,stH(yp.x,yp.z),yp.z],Math.atan2(d.x,d.z),['lenha','horta','varal','barris'][(i/2)%4])}}
  for(let i=0;i<15;i+=3){const A=homes[i],B=homes[i+1],pa=A.g.position,pb=B.g.position,d=pb.clone().sub(pa).setY(0).normalize();vlBridge(s,V(pa.x+d.x*A.deckR,pa.y+A.deckY+.12,pa.z+d.z*A.deckR),V(pb.x-d.x*B.deckR,pb.y+B.deckY+.12,pb.z-d.z*B.deckR),{lights:true})}
+ // a vila fora do muro: praça do Giro, casas grandes de madeira (a dos Fuujin é a maior), moinho no rio e o Jardim da Devolução
+ const VX={praca:[-28,84],fuujin:[-60,92],moinho:[-100,106],t3:[-16,116],devol:[-64,46]};w.vx=VX;
+ const casa=stTimber(w,s,...VX.fuujin,1,'FUUJIN',[-28,80]),moinho=stTimber(w,s,...VX.moinho,.62,null,[-60,86]),t3=stTimber(w,s,...VX.t3,.7,null,[-24,84]);w.vxh={casa,moinho,t3};[casa,moinho,t3].forEach(g=>smk.push(g.userData.chim));
+ // ruelas de terra: do começo da estrada até a praça, e da praça até cada casa, o moinho, a ponte e o jardim
+ const LN=[[[1,60],[-6,68],[-17,77],[-28,84]],[[-28,84],[-38,88],[-49,89]],[[-28,84],[-45,98],[-66,104],[-92,102]],[[-28,84],[-22,98],[-17.6,108.6]],[[-17,77],[-40,62],[-58,50]],[[-28,84],[-33,104],[-38,124]]],LP=[];
+ LN.forEach((L,i)=>{vlPath(s,L,i?1.8:2.6,stH);const cv=new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)));cv.getSpacedPoints(Math.ceil(cv.getLength()/2)).forEach(q=>LP.push(q));
+  if(i<2)[.2,.55,.9].forEach((u,k)=>{const q=cv.getPointAt(u),t=cv.getTangentAt(u),sd=k%2?-2.8:2.8,x=q.x-t.z*sd,z=q.z+t.x*sd,g=group(s,[x,stH(x,z),z]),M=vlMats();g.add(mesh(new THREE.CylinderGeometry(.18,.22,1.4,6),M.stone,[0,.7,0]),mesh(new THREE.BoxGeometry(.6,.5,.6),M.stone,[0,1.6,0]),mesh(new THREE.SphereGeometry(.16,8,6),glowM('#ffd27f',2),[0,1.6,0],false),mesh(new THREE.ConeGeometry(.55,.4,4).rotateY(PI/4),M.stone,[0,2.05,0]))})});
+ // praça: chão de pedra, bancos e a bacia de Giro
+ {const[x,z]=VX.praca,g=group(s,[x,stH(x,z),z]);g.add(mesh(new THREE.CircleGeometry(7.5,40).rotateX(-PI/2),std('#a39d90',{roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),[0,.08,0],false));
+  g.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff',{roughness:.95}),36,(o,i)=>{const a=i/36*TAU;o.position.set(Math.cos(a)*7.6,.1,Math.sin(a)*7.6);o.rotation.y=-a;o.scale.set(.5,.2,1.4);return any(['#8d877e','#7d776f','#9a948a'])}));
+  const bs=group(g);bs.add(mesh(new THREE.CylinderGeometry(2.4,2.6,.6,24),std('#8d8a84'),[0,.3,0]),mesh(new THREE.CylinderGeometry(2,1.2,.4,24),std('#3a4660',{metalness:.4}),[0,.62,0]));w.vxBasin=bs;
+  [[-5.6,2.6,.5],[5,-3.6,2.5]].forEach(([a,b,r])=>{const bn=group(g,[a,0,b],r);bn.add(mesh(new THREE.BoxGeometry(2.4,.12,.6),std('#7a5232'),[0,.5,0]),mesh(new THREE.BoxGeometry(.3,.45,.5),vlMats().stone,[-.9,.22,0]),mesh(new THREE.BoxGeometry(.3,.45,.5),vlMats().stone,[.9,.22,0]))})}
+ // Jardim da Devolução
+ {const[x,z]=VX.devol,g=group(s,[x,stH(x,z),z]);g.add(inst(new THREE.ConeGeometry(.3,1,5),std('#ffffff'),40,(o,i)=>{const a=rnd()*TAU,d=rr(1,5);o.position.set(Math.cos(a)*d,.5,Math.sin(a)*d);o.scale.set(1,rr(.8,2),1);return any(['#e7a6c2','#9fe6ff','#ffe08a','#c6a8ff'])}));w.vxDevol=g}
+ // o rio: espelho d'água em faixa, a roda do moinho e uma ponte de tábuas em arco
+ {const P=RIV.P.filter(p=>p.x>-276),pos=[],idx=[],HW=10;P.forEach((q,i)=>{const n=P[Math.min(i+1,P.length-1)],m=P[Math.max(i-1,0)],t=n.clone().sub(m).setY(0).normalize(),y=q.x>-232?-.3:lerp(-.3,-2.85,clamp((-232-q.x)/40,0,1));[-1,1].forEach(sd=>pos.push(q.x-t.z*HW*sd,y,q.z+t.x*HW*sd));if(i){const a=(i-1)*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const rv=mesh(g,waterMat('#3f8fa8',{side:THREE.DoubleSide}),null,false);rv.receiveShadow=true;s.add(rv);w.water.push(rv.material);
+  const at=(x,z)=>{let k=0;P.forEach((q,i)=>{if(Math.hypot(q.x-x,q.z-z)<Math.hypot(P[k].x-x,P[k].z-z))k=i});const t=P[Math.min(k+1,P.length-1)].clone().sub(P[Math.max(k-1,0)]).setY(0).normalize();return{q:P[k],n:V(-t.z,0,t.x)}};
+  {const{q,n}=at(-88,120),wh=group(s,[q.x+n.x*9.2,1.2,q.z+n.z*9.2]);wh.rotation.y=Math.atan2(n.x,n.z);const wr=group(wh);for(let k=0;k<8;k++){const p=group(wr);p.rotation.z=k*TAU/8;p.add(mesh(new THREE.BoxGeometry(.3,2.6,1.2),std('#7a5a3e'),[0,1.3,0]))}wr.add(mesh(new THREE.CylinderGeometry(.4,.4,1.6,10).rotateX(PI/2),std('#5a4232')));w.wheel=wr}
+  {const{q,n}=at(-40,148),bg=group(s,[q.x,0,q.z]);bg.rotation.y=Math.atan2(n.x,n.z);const pl=std('#8a6a48',{roughness:.9}),dk=std('#5a3a28');for(let k=0;k<=28;k++){const u=k/28-.5,b=mesh(new THREE.BoxGeometry(2.8,.16,.95),pl,[0,1.7*Math.cos(u*PI)-.25,u*27]);b.rotation.x=-Math.sin(u*PI)*.19;bg.add(b)}
+   [-1.35,1.35].forEach(x=>{bg.add(tube([...Array(11)].map((_,k)=>{const u=k/10-.5;return[x,1.7*Math.cos(u*PI)+.65,u*26]}),.06,dk,24));for(let k=0;k<=6;k++){const u=k/6-.5;bg.add(mesh(new THREE.BoxGeometry(.14,.95,.14),dk,[x,1.7*Math.cos(u*PI)+.2,u*26]))}})}}
+ if(o.vila){pick(w,casa,'go-casa');door(w,'casa',anchor(casa,0,14.5,0),{name:'Casa da família Fuujin'});
+  hot(w,{id:'casas',name:'Casas de madeira',at:anchor(t3,0,15,0),cam:[-12,7,24],lore:'casas',near:160});
+  pick(w,w.vxBasin,'giros-vila');hot(w,{id:'giros-vila',name:'Bacia de Giro da praça',at:[VX.praca[0],4,VX.praca[1]],cam:[8,6,10],lore:'giros',near:140,acts:[{l:'Ir à Arena dos Giros',f:()=>go('giros')}]});
+  pick(w,w.vxDevol,'devolucao');hot(w,{id:'devolucao',name:'Jardim da Devolução',at:[VX.devol[0],4,VX.devol[1]],cam:[8,8,12],lore:'devolucao',near:140});
+  pick(w,moinho,'moinho');hot(w,{id:'moinho',name:'Moinho do rio',at:anchor(moinho,0,16,0),cam:[14,8,20],near:160,info:{t:'Moinho do rio',sub:'A roda que gira o dia inteiro',cat:'Lugares',body:'<p>Uma casa de madeira na beira do rio que desce dos morros ao sul. A roda d\'água move a mó que faz a farinha da vila; ao lado, o lenhador racha a lenha que aquece as casas no inverno.</p>',rel:['vila-raiz','casas']}})}
  w.smk=vlSmoke(s,smk);
  // floresta em volta (folhosas perto, coníferas longe), sem cobrir a estrada nem a vila
- const near=(x,z,r)=>{for(const h of homes){if(Math.hypot(x-h.g.position.x,z-h.g.position.z)<r)return true}const u=w.road;for(let k=0;k<=40;k++){const q=u.getPointAt(k/40);if(Math.hypot(x-q.x,z-q.z)<r+3)return true}return false};
+ const CLR=[[...VX.praca,11],[...VX.fuujin,17],[...VX.moinho,13],[...VX.t3,12],[...VX.devol,9]];
+ const near=(x,z,r)=>{for(const h of homes){if(Math.hypot(x-h.g.position.x,z-h.g.position.z)<r)return true}for(const[a,b,c]of CLR){if(Math.hypot(x-a,z-b)<c+r)return true}for(const q of LP){if(Math.hypot(x-q.x,z-q.z)<r+1.5)return true}if(rivD(x,z)<r+10)return true;const u=w.road;for(let k=0;k<=40;k++){const q=u.getPointAt(k/40);if(Math.hypot(x-q.x,z-q.z)<r+3)return true}return false};
  const T=[0,1,2].map(()=>flTree({h:rr(11,16),r:.6,br:5,brL:5,brUp:.5,leaf:[any(['#2f6b4a','#3a7a4a','#2a5f40']),'#5a9a5a'],cr:3.6,cl:3,bark:'#4a3528',bark2:'#2e2018'}));const P=[];
  for(let i=0;i<12000&&P.length<900;i++){const a=rnd()*TAU,r=rr(104,430),x=Math.cos(a)*r,z=-10+Math.sin(a)*r,h=stH(x,z);if(h<1||near(x,z,9))continue;P.push([x,h,z])}
  T.forEach((G,j)=>{const Q=P.filter((_,i)=>i%3===j);s.add(flInst(G,flMat({bend:.0006,sp:.8}),Q.length,(o,i)=>{const[x,h,z]=Q[i];o.position.set(x,h-.4,z);o.rotation.y=rnd()*TAU;o.scale.setScalar(rr(.8,1.4))},true))});
  const F=[];for(let i=0;i<9000&&F.length<1600;i++){const a=rnd()*TAU,r=rr(380,1000),x=Math.cos(a)*r,z=-10+Math.sin(a)*r,h=stH(x,z);if(h<1.5||near(x,z,14))continue;F.push([x,h,z])}
  s.add(inst(new THREE.ConeGeometry(1,1,7),std('#ffffff',{flatShading:true}),F.length,(o,i)=>{const[x,h,z]=F[i],sz=rr(6,12);o.position.set(x,h+sz*1.4,z);o.scale.set(sz,sz*3,sz);return any(['#1f3a2a','#24402e','#2a4a34','#2f5238'])},false));
+ // capim que balança com o vento, entre a mureta do templo, as casas e a beira do rio
+ {const Q=[];for(let i=0;i<16000&&Q.length<1500;i++){const a=rnd()*TAU,r=rr(20,150),x=Math.cos(a)*r*1.1-20,z=20+Math.sin(a)*r;if((x/49)**2+((z-6)/65)**2<1)continue;if(Math.hypot(x,z+10)>150||near(x,z,4))continue;Q.push([x,stH(x,z),z])}
+  s.add(flInst(flMerge(flGrass(9,1.1,'#3f6a2a','#9acb5a',{sp:.5})),flMat({bend:.25,ds:true}),Q.length,(o,i)=>{o.position.set(...Q[i]);o.rotation.y=rnd()*TAU;o.scale.setScalar(rr(.7,1.4))},false))}
  // horizonte: Nova Arcádia a leste-nordeste, com a Torre de Pesquisa, e as montanhas a nordeste
  const C0=V(640,0,-450);{const g=group(s,[C0.x,stH(C0.x,C0.z)-2,C0.z]);g.scale.setScalar(.62);const st=std('#e8eef2',{roughness:.6}),gr=std('#5f9c4b',{roughness:1}),wn=winMat('#cfe0ea','#ffd9a0',1.6);w.win.push(wn);
   g.add(mesh(new THREE.CylinderGeometry(150,170,14,40),std('#6f8a5e'),[0,4,0],false));
@@ -915,100 +900,16 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#13213f',180,1250);w.min=8;w.max=3
  const rig=skyRig(w,{R:2200,shadow:95,D:300,ground:'#2f4a2a'});const amb={intensity:0};
  stEnv(w,s);
  const sun=new THREE.DirectionalLight(0xffc88a,0);sun.position.set(60,18,40);s.add(sun);const warm=new THREE.PointLight(0xffb36b,0,50,2);warm.position.set(0,5,8);s.add(warm);
- const stoneC=std('#a29d94',{roughness:.9,flatShading:true}),stoneD=std('#7d786f',{roughness:.95,flatShading:true}),woodD=std('#5a3a28',{roughness:.85}),tile=std('#2f3440',{flatShading:true,roughness:.7});
- // caminho de pedra
- s.add(inst(new THREE.BoxGeometry(1,1,1),std('#ffffff',{roughness:.95}),44,(o,i)=>{const z=44-i*1.15;o.position.set(rr(-.15,.15),.06,z);o.scale.set(rr(3.2,4),.12,1);o.rotation.y=rr(-.05,.05);return any(['#b5afa4','#a8a296','#c2bcb0'])}));
- // a Árvore-Avó
- const bark=std('#5a4232',{roughness:.95});const T=group(s,[0,0,-26]);T.add(mesh(new THREE.CylinderGeometry(5.5,9.5,40,16),bark,[0,20,0]));
- for(let k=0;k<11;k++){const a=k/11*TAU+.2,L=rr(18,26);T.add(tube([[Math.cos(a)*5,7,Math.sin(a)*5],[Math.cos(a)*11,2.5,Math.sin(a)*11],[Math.cos(a)*L*.75,.3,Math.sin(a)*L*.75],[Math.cos(a+.1)*L,-.6,Math.sin(a+.1)*L]],rr(1.2,1.8),bark,28))}
- for(let k=0;k<8;k++){const a=k/8*TAU+.3;T.add(tube([[0,32,0],[Math.cos(a)*10,40,Math.sin(a)*10],[Math.cos(a)*19,44,Math.sin(a)*19]],1.3,bark,16))}
- [[0,54,0,16],[14,47,5,11],[-13,48,-4,12],[4,60,-6,11],[-8,45,12,10],[10,51,-12,10],[-15,53,8,9],[16,44,-8,9],[0,46,15,10]].forEach(([a,b,c,r],k)=>T.add(mesh(new THREE.IcosahedronGeometry(r,1),std(['#2f6b52','#3a7a5a','#2a5f48'][k%3],{flatShading:true}),[a,b,c])));
- const oldT=[...T.children];// a árvore de código; sai quando a do Blender chega
- {const rope=new THREE.Mesh(new THREE.TorusGeometry(7.4,.6,10,64),std('#d9c27a',{roughness:.9}));rope.rotation.x=PI/2;rope.position.y=11;T.add(rope);
-  for(let k=0;k<14;k++){const a=k/14*TAU;const sd=mesh(new THREE.PlaneGeometry(.7,1.8),std('#f4f1ea',{side:THREE.DoubleSide,emissive:'#ffffff',emissiveIntensity:.15}),[Math.cos(a)*7.6,9.6,Math.sin(a)*7.6],false);sd.rotation.y=-a+PI/2;T.add(sd)}}
- T.add(pts(260,()=>{const a=rnd()*TAU,d=rr(4,20);return[Math.cos(a)*d,rr(36,58),Math.sin(a)*d,any(['#ffd27f','#ffe9a8','#9fe6ff'])]},1.8,{opacity:.95}));
- T.add(pts(120,()=>{const a=rnd()*TAU,y=rr(2,30),r=9.5-y*.1;return[Math.cos(a)*r,y,Math.sin(a)*r,'#7fffb0']},.9,{opacity:.8}));
- pick(w,T,'arvore');hot(w,{id:'arvore',name:'Árvore-Avó',at:anchor(T,0,64,0),cam:[34,-14,60],lore:'ciclo'});
- vlGLB('templo_arvore').then(G=>{if(!G.templo_tronco)return;oldT.forEach(o=>T.remove(o));w.picks=w.picks.filter(m=>!oldT.includes(m));const a1=G.templo_tronco.clone(),a2=G.templo_copa.clone();T.add(a1,a2);pick(w,a1,'arvore');pick(w,a2,'arvore')}).catch(e=>console.warn('árvore do templo do Blender não carregou',e));
- w.leaves=pts(220,()=>[rr(-26,26),rr(0,46),rr(-46,6),any(['#e7a6c2','#9fd88a','#ffd27f'])],1.1,{opacity:.85});s.add(w.leaves);
- // os sete Assentos dos Guardiões, em arco entre as raízes
- w.seat=[];w.seatPos=[];SEATS.forEach(([n,c],k)=>{const a=PI*.16+k*(PI*.68)/6,r=17,x=Math.cos(a)*r,z=-26+Math.sin(a)*r;const sg=group(s,[x,0,z]);sg.lookAt(0,0,8);w.seatPos.push(V(x,0,z));
-  sg.add(mesh(new THREE.CylinderGeometry(2.2,2.5,.6,8),stoneD,[0,.3,0]),mesh(new THREE.BoxGeometry(2.6,1.2,2),stoneC,[0,1.2,.2]),mesh(new THREE.BoxGeometry(2.8,5.2,.9),stoneC,[0,3.2,-.9]),mesh(new THREE.ConeGeometry(1.6,1.2,4).rotateY(PI/4),stoneD,[0,6.3,-.9]));
-  if(k===3)sg.add(mesh(new THREE.BoxGeometry(2.4,.2,.95),std('#c8a670',{metalness:.8,roughness:.3}),[0,5,-.9]));
-  const em=new THREE.MeshStandardMaterial({color:'#222',emissive:c,emissiveIntensity:0});sg.add(mesh(new THREE.CircleGeometry(.7,32),em,[0,4,-.44],false));sg.add(mesh(new THREE.TorusGeometry(.78,.08,6,32),std(c,{metalness:.4}),[0,4,-.42],false));
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.3,40,16,1,true),addM(c,0,{side:THREE.DoubleSide}));beam.position.y=21;sg.add(beam);w.seat.push({em,beam,g:sg});pick(w,sg,'seat'+k);
-  hot(w,{id:'seat'+k,name:'Assento '+ART[k]+' '+n,at:anchor(sg,0,7.6,0),cam:[x*.25,7,17],show:()=>!!selId&&(selId==='assentos'||selId.startsWith('seat')),f:()=>{const on=EL.occ[k];showInfo({t:'Assento '+ART[k]+' '+n,sub:on?'Ocupado':'Vago',cat:'Os sete Assentos',body:`<p>${SEATINFO[k]}</p><p class="mute">${on?'A pedra acende com a cor do assento enquanto o Guardião vive.':'Sem Guardião: a pedra fica apagada até a ilha escolher alguém.'}</p>`,rel:['guardioes','chamado'],acts:[{l:on?'Marcar como vago':'Marcar como ocupado',f:()=>{EL.occ[k]=!EL.occ[k];EL.saveOcc();selectHot('seat'+k)}}]})}})});
- // a pedra que explica os assentos
- {const g=group(s,[-8,0,2],.35);g.add(mesh(new THREE.BoxGeometry(5.6,.6,1.8),stoneD,[0,.3,0]));const tx=steleTex('OS SETE ASSENTOS',SEATS.map(([n,c],k)=>({t:'Assento '+ART[k]+' '+n,c})),{gap:62});
-  g.add(mesh(new THREE.BoxGeometry(4.6,6,.7),stoneC,[0,3.6,0]));g.add(mesh(new THREE.PlaneGeometry(4.2,5.4),new THREE.MeshStandardMaterial({map:tx,roughness:.9}),[0,3.7,.36],false));pick(w,g,'assentos');
-  hot(w,{id:'assentos',name:'Os sete Assentos',at:[0,8,-14],cam:[20,26,52],f:()=>showInfo({t:'Os sete Assentos',sub:'Os lugares dos Guardiões, entre as raízes',cat:'Religião',body:'<p>Sete pedras em arco entre as raízes da Árvore-Avó, uma para cada Face. A pedra acende com a cor do assento enquanto o seu Guardião vive; sem Guardião, fica apagada até a ilha escolher alguém. A Pedra dos Assentos, ao lado, traz os sete nomes gravados.</p><p class="mute">Escolha um assento abaixo para ver de perto.</p>',rel:['guardioes','chamado'],acts:SEATS.map(([n],k)=>({l:n+(EL.occ[k]?' ●':''),f:()=>selectHot('seat'+k)}))})})}
- // Pavilhão do Sopro e a Pedra do Sopro
- {const P=group(s,[0,0,10]);[[-4.6,-4.6],[4.6,-4.6],[-4.6,4.6],[4.6,4.6]].forEach(([x,z])=>P.add(mesh(new THREE.CylinderGeometry(.35,.42,6.4,10),std('#8a2f2a',{roughness:.7}),[x,3.2,z])));
-  P.add(mesh(new THREE.BoxGeometry(11,.5,11),woodD,[0,6.6,0]));const rf=mesh(new THREE.ConeGeometry(9.6,3.6,4,1).rotateY(PI/4),tile,[0,8.6,0]);rf.scale.set(1,1,1);P.add(rf);P.add(mesh(new THREE.CylinderGeometry(.25,.25,1.6,8),std('#c8a670',{metalness:.6}),[0,11,0]));
-  P.add(mesh(new THREE.CylinderGeometry(6.6,7,.5,24),std('#b5afa4'),[0,.25,0]));
-  const pd=group(P);pd.add(mesh(new THREE.CylinderGeometry(2.6,3,1,9),stoneC,[0,1,0]));const rune=new THREE.Mesh(new THREE.TorusGeometry(3.6,.12,6,64),glowM('#7fd8ff',1.6));rune.rotation.x=-PI/2;rune.position.y=.55;pd.add(rune);w.rune=rune;
-  w.baby=mesh(new THREE.SphereGeometry(.27,14,10),std('#f1e6d6',{emissive:'#fff2c0',emissiveIntensity:0}),[0,1.75,0]);w.baby.scale.set(1.5,.8,.8);w.baby.visible=false;s.add(w.baby);
-  pick(w,P,'pedra');hot(w,{id:'pedra',name:'Pavilhão do Sopro',at:anchor(P,0,12.5,0),cam:[10,1,14],near:200,lore:'primeiro-sopro'})}
- // Bacia do Orvalho
- {const g=group(s,[-9,0,22]);g.add(mesh(new THREE.CylinderGeometry(1.6,1.3,1.4,12),stoneC,[0,.7,0]));const wt=new THREE.Mesh(new THREE.CircleGeometry(1.35,24),waterMat('#3fa6c8'));wt.rotation.x=-PI/2;wt.position.y=1.42;g.add(wt);w.water.push(wt.material);
-  const sp=tube([[2.6,2.6,0],[1.6,2.4,0],[.6,1.9,0]],.12,std('#7a9a4a'),10);g.add(sp);g.add(mesh(new THREE.CylinderGeometry(.14,.14,2.6,6),std('#7a9a4a'),[2.6,1.3,0]));w.drip=pts(12,()=>[.6,rr(1.4,1.9),0,'#cfefff'],.6,{opacity:.9});g.add(w.drip);w.basin=g;pick(w,g,'bacia');
-  hot(w,{id:'bacia',name:'Bacia do Orvalho',at:anchor(g,0,4.4,0),cam:[6,5,9],near:70,info:{t:'Bacia do Orvalho',sub:'A água das folhas da Árvore-Avó',cat:'Religião',body:'<p>Uma bacia de pedra que recebe, por um cano de bambu, a água que escorre das folhas da Árvore-Avó. Quem entra no templo lava as mãos aqui. No Primeiro Sopro, o Ouvinte molha os pés do bebê com essa água antes de deitá-lo na pedra.</p>',rel:['primeiro-sopro','templo']}})}
- // lanternas de pedra ao longo do caminho
- const lantM=winMat('#fff1cf','#ffc46b',2.2);lantM.userData.k=1.6;w.win.push(lantM);[20,27,34].forEach(z=>[-4.4,4.4].forEach(x=>{const l=group(s,[x,0,z]);l.add(mesh(new THREE.CylinderGeometry(.3,.45,1.6,8),stoneC,[0,.8,0]),mesh(new THREE.BoxGeometry(1.1,.9,1.1),lantM,[0,2,0],false),mesh(new THREE.ConeGeometry(1,.7,4).rotateY(PI/4),stoneD,[0,2.8,0]))}));
- // Portal da Espiral e a Pedra dos Tabus
- {const p=group(s,[0,0,42]);const st=std('#d9d4c7',{roughness:.7});p.add(mesh(new THREE.CylinderGeometry(.8,1,12,16),st,[-7,6,0]),mesh(new THREE.CylinderGeometry(.8,1,12,16),st,[7,6,0]),mesh(new THREE.BoxGeometry(19,1.2,1.6),st,[0,12.4,0]),mesh(new THREE.BoxGeometry(16,.8,1.2),st,[0,10.2,0]));
-  const sp=spiralGlyph(2.2,glowM('#7fd8ff',2.4),.13);sp.position.y=6.6;p.add(sp);w.spiral=sp;pick(w,p,'portal');hot(w,{id:'portal',name:'Portal da Espiral',at:anchor(p,0,15,0),cam:[0,4,24],near:240,lore:'simbolos'})}
- {const g=group(s,[10,0,38],-.5);g.add(mesh(new THREE.BoxGeometry(3.4,4.6,.7),stoneC,[0,2.3,0]));g.add(mesh(new THREE.PlaneGeometry(3,4.1),new THREE.MeshStandardMaterial({map:steleTex('O QUE NUNCA SE FAZ',['Queimar um corpo','Caçar na Lua Azul','Dar rosto à Mãe-Ilha','Levar terra do templo','Gritar no Poço'],{gap:84}),roughness:.9}),[0,2.4,.36],false));
-  pick(w,g,'tabus');hot(w,{id:'tabus',name:'Pedra dos Tabus',at:anchor(g,0,6.2,0),cam:[-4,0,8],near:70,lore:'tabus'})}
- // Muro dos Chegados: pedras de muitas terras assentadas a seco num arco raso, sob um telhadinho de cedro, com corda de papéis, nichos acesos e a tigela das pedras da ilha
- {const m=group(s,[-27,0,10],.9),R=14,A0=.6,H=3.1,PAL=['#9c8a74','#5e6268','#b8b2a6','#a07264','#66786c','#7a5e50','#525c70','#b9a27a','#767670','#8c9884','#8e7c88','#a8955f','#4c4a46','#c2b8a4'],P=(a,r,y)=>[Math.sin(a)*r,y,R-Math.cos(a)*r],ST=[],GL=[];
-  // pedras em fiadas: cada uma de uma terra, largura e cor próprias
-  for(let row=0,y=0;row<6;row++){const h=rr(.42,.58);let a=-A0+(row%2?.03:0);while(a<A0){const wd=rr(.55,1.15),da=wd/R;if(a+da>A0+.01)break;const glow=Math.random()<.035&&row>0&&row<5;(glow?GL:ST).push([a+da/2,y+h/2,wd-.06,h-.05,rr(.75,.95),any(PAL)]);a+=da}y+=h;if(row===5)m.userData.top=y}
-  const top=m.userData.top,box=new THREE.BoxGeometry(1,1,1);
-  const place=(o,d,r)=>{const[a,y,wd,h,dp]=d;o.position.set(...P(a,R+rr(-.06,.06),y));o.rotation.set(rr(-.05,.05),-a+rr(-.04,.04),rr(-.05,.05));o.scale.set(wd,h,dp)};
-  const rock=new THREE.DodecahedronGeometry(.62,0);m.add(inst(rock,std('#ffffff',{flatShading:true,roughness:.95}),ST.length,(o,i)=>{place(o,ST[i]);o.scale.x*=1.12;o.scale.y*=1.18;o.rotation.z+=rr(-.25,.25);const c=new THREE.Color(ST[i][5]);c.offsetHSL(0,rr(-.05,0),rr(-.06,.05));return c}));
-  // núcleo escuro (argamassa seca) atrás das pedras, para não ver o céu pelas frestas
-  m.add(inst(box,std('#3a3732',{roughness:1}),24,(o,i)=>{const a=-A0+(i+.5)/24*A0*2;o.position.set(...P(a,R+.35,top/2));o.rotation.y=-a;o.scale.set(R*A0*2/24+.05,top,.5)}));
-  // pedras recém-chegadas: brilham de leve, como quem ainda está se acostumando
-  w.newSt=[];GL.forEach(d=>{const g=mesh(rock,glowM(any(['#9fe0ff','#ffd98a','#d4b8ff']),1.2),[0,0,0],false);place(g,d);g.scale.x*=1.1;g.scale.y*=1.15;g.position.z-=0;m.add(g);w.newSt.push(g)});
-  // capeamento: lajes + musgo, e um telhadinho de cedro de duas águas correndo o arco
-  const cedar=std('#5b3b2a',{roughness:.8,flatShading:true}),shg=std('#40302a',{roughness:.75,flatShading:true}),moss=std('#4f7a3e',{roughness:1,flatShading:true}),N=14;
-  m.add(inst(box,stoneD,N,(o,i)=>{const a=-A0+(i+.5)/N*A0*2;o.position.set(...P(a,R+.1,top+.1));o.rotation.y=-a;o.scale.set(R*A0*2/N+.08,.2,1.25)}));
-  m.add(inst(box,moss,N*2,(o,i)=>{const a=-A0+(i/2+.25)/N*A0*2+rr(-.01,.01);o.position.set(...P(a,R+rr(-.4,.5),top+.24));o.rotation.y=-a+rr(-.3,.3);o.scale.set(rr(.5,1),.14,rr(.3,.6))}));
-  const NP=5;for(let k=0;k<NP;k++){const a=-A0+.02+k/(NP-1)*(A0*2-.04);[-.75,1.05].forEach(off=>{const p=mesh(new THREE.BoxGeometry(.2,top+1.1,.2),cedar,P(a,R+off,(top+1.1)/2));p.rotation.y=-a;m.add(p)})}
-  [[-1,.38],[1,-.38]].forEach(([sd,tilt])=>m.add(inst(box,shg,N,(o,i)=>{const a=-A0-.03+(i+.5)/N*(A0*2+.06);o.position.set(...P(a,R+.15+sd*.62,top+1.12));o.rotation.order='YXZ';o.rotation.set(tilt,-a,0);o.scale.set(R*(A0*2+.06)/N+.1,.1,1.45)})));
-  m.add(inst(box,cedar,N,(o,i)=>{const a=-A0-.03+(i+.5)/N*(A0*2+.06);o.position.set(...P(a,R+.15,top+1.36));o.rotation.y=-a;o.scale.set(R*(A0*2+.06)/N+.1,.16,.2)}));
-  // corda com tiras de papel claras, na face de quem chega
-  {const pts=[];for(let i=0;i<=40;i++){const a=-A0+i/40*A0*2,sag=Math.sin(((i%10)/10)*PI)*.18;pts.push(V(...P(a,R-.62,top+.55-sag)))}
-   m.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,.045,5),std('#c9b48a',{roughness:1}),[0,0,0],false));
-   const pap=std('#f4f0e6',{side:THREE.DoubleSide,roughness:.9,emissive:'#fff6e0',emissiveIntensity:.08});m.add(inst(new THREE.PlaneGeometry(.16,.5),pap,20,(o,i)=>{const a=-A0+(i+.5)/20*A0*2,sag=Math.sin((((i*2+1)%10)/10)*PI)*.18;o.position.set(...P(a,R-.64,top+.25-sag));o.rotation.y=-a;o.rotation.z=rr(-.08,.08)},false))}
-  // três nichos com lamparina; à noite, acendem
-  const nm=winMat('#fff1cf','#ffc46b',2.2);nm.userData.k=1.5;w.win.push(nm);[-.435,-.145,.145,.435].forEach(a=>{const g=group(m,P(a,R-.5,1.55),-a);g.add(mesh(new THREE.BoxGeometry(1.15,1,.12),std('#2b2620'),[0,0,0],false),mesh(new THREE.BoxGeometry(1.35,.14,.5),stoneC,[0,-.55,.12]),mesh(new THREE.BoxGeometry(1.35,.14,.5),stoneC,[0,.55,.12]),mesh(new THREE.BoxGeometry(.32,.42,.32),nm,[0,-.27,.12],false))});
-  // placa, tigela das pedras da ilha, banco e canteiro na frente
-  const sign=canvasTex(512,170,(c,W,H)=>{c.fillStyle='#3e2616';c.fillRect(0,0,W,H);c.strokeStyle='#8a6a3a';c.lineWidth=6;c.strokeRect(8,8,W-16,H-16);c.fillStyle='#e8c87e';c.textAlign='center';c.font='600 38px Marcellus, serif';c.fillText('MURO DOS CHEGADOS',W/2,68);c.font='italic 24px Georgia, serif';c.fillStyle='#e0d2ae';c.fillText('traga uma pedra da sua terra;',W/2,112);c.fillText('leve uma pedra da ilha em troca',W/2,142)});
-  const sg=group(m,[-3.3,0,4.3],.12);sg.add(mesh(new THREE.BoxGeometry(.16,1.9,.16),cedar,[-1.1,.95,0]),mesh(new THREE.BoxGeometry(.16,1.9,.16),cedar,[1.1,.95,0]));const sm=new THREE.MeshStandardMaterial({map:sign,roughness:.9});sm.userData.noTx=1;sg.add(mesh(new THREE.BoxGeometry(2.5,.88,.08),cedar,[0,1.5,-.03]),mesh(new THREE.PlaneGeometry(2.4,.8),sm,[0,1.5,.02],false));
-  const bw=group(m,[2.6,0,3.6]);bw.add(mesh(new THREE.CylinderGeometry(.95,.7,.8,14),stoneC,[0,.4,0]),mesh(new THREE.CylinderGeometry(.82,.82,.08,14),std('#3a3630'),[0,.78,0],false));
-  bw.add(inst(new THREE.SphereGeometry(.17,10,8),std('#e8f0ee',{emissive:'#7fd8ff',emissiveIntensity:.35,roughness:.5}),12,(o,i)=>{const a=i/12*TAU,r=i%2?.55:.25;o.position.set(Math.cos(a)*r,.86,Math.sin(a)*r);o.scale.set(1,.55,.8)},false));
-  m.add(mesh(new THREE.BoxGeometry(2.6,.35,.8),cedar,[5.4,.62,4.4]).rotateY(-.3),mesh(new THREE.BoxGeometry(.4,.45,.6),stoneD,[4.5,.22,4.65]),mesh(new THREE.BoxGeometry(.4,.45,.6),stoneD,[6.3,.22,4.1]));
-  m.add(inst(new THREE.IcosahedronGeometry(1,0),std('#ffffff',{flatShading:true}),46,(o,i)=>{const a=rr(-A0,A0);o.position.set(...P(a,R-rr(.7,1.6),.12));o.scale.set(rr(.22,.45),rr(.18,.34),rr(.22,.45));return any(['#4f7a3e','#5a8a4a','#4f7a3e','#e7a6c2','#ffe08a','#9fd0ff'])},false));
-  pick(w,m,'muro');const ca=Math.cos(.9),sa=Math.sin(.9),lc=[0,2.2,12.5];hot(w,{id:'muro',name:'Muro dos Chegados',at:anchor(m,0,top+1.9,1),look:anchor(m,0,1.9,1),cam:[lc[0]*ca+lc[2]*sa,lc[1],-lc[0]*sa+lc[2]*ca],near:80,lore:'acolhida'})}
- // Casa dos Ouvintes, com o arquivo das correntes de fé
- {const g=group(s,[24,0,14],-.9);g.add(mesh(new THREE.BoxGeometry(9,.6,7),stoneD,[0,.3,0]),mesh(new THREE.BoxGeometry(7,4,5),std('#7a5a3e'),[0,2.6,-.4]),mesh(new THREE.ConeGeometry(6.4,2.6,4).rotateY(PI/4),tile,[0,5.9,-.4]));
-  const lm=winMat('#ffe7a8','#ffd27f',2);w.win.push(lm);g.add(mesh(new THREE.BoxGeometry(1.6,2.4,.2),lm,[0,1.8,2.15],false));[-3,3].forEach(x=>g.add(mesh(new THREE.CylinderGeometry(.16,.16,4,6),woodD,[x,2.2,2.9])));
-  const ar=group(g,[3.9,0,1.6]);ar.add(mesh(new THREE.BoxGeometry(1.6,3,1),woodD,[0,1.8,0]));for(let k=0;k<9;k++)ar.add(mesh(new THREE.CylinderGeometry(.12,.12,.9,8).rotateZ(PI/2),std(any(['#efe4c8','#d9c4a0','#c9a7ff'])),[0,.9+Math.floor(k/3)*.8,-.3+(k%3)*.3]));pick(w,g,'clero');pick(w,ar,'seitas');
-  hot(w,{id:'clero',name:'Casa dos Ouvintes',at:anchor(g,0,8.6,0),cam:[-10,4,9],near:110,lore:'clero',acts:[{l:'Abrir o arquivo das correntes',f:()=>selectHot('seitas')}]});
-  hot(w,{id:'seitas',name:'Arquivo das correntes',at:anchor(ar,0,4.4,0),cam:[-5.5,2,4.5],near:40,lore:'seitas'})}
- // lago das carpas
- {const g=group(s,[-22,0,30]);const lk=new THREE.Mesh(new THREE.CircleGeometry(5,32),waterMat('#2f8aa6'));lk.rotation.x=-PI/2;lk.position.y=.1;lk.scale.set(1.4,1,1);g.add(lk);w.water.push(lk.material);g.add(inst(new THREE.DodecahedronGeometry(.8,0),stoneD,12,(o,i)=>{const a=i/12*TAU;o.position.set(Math.cos(a)*7,.3,Math.sin(a)*5.2);o.scale.set(1,.5,1)}));
-  w.koi=[0,1,2,3,4].map(k=>{const f=mesh(new THREE.SphereGeometry(.3,10,6),std(any(['#ff8a2a','#ffffff','#e05a3a']),{emissive:'#552200',emissiveIntensity:.3}),null,false);f.scale.set(2.2,.5,.8);g.add(f);return f})}
+ stTemplo(w,s);
+ // a saída para a vila fica na placa, logo depois do Portal da Espiral
+ door(w,'vila',[10,7.4,68],{name:'Vila da Raiz',verb:'Sair para',opt:{portal:1},near:400});
  // criaturas da floresta
  w.beasts=[['Chifre-Duplo','#a8865a',[-38,0,-6]],['Lebre-de-Geada','#e8e4dc',[36,0,-4]],['Chifre-Duplo','#8a6a48',[38,0,34]]].map(([n,c,p],k)=>{const cr=fauna(n,c);cr.g.scale.setScalar(k===1?.6:.62);cr.g.position.set(...p);s.add(cr.g);return{cr,home:V(...p),tgt:null,ph:k*2}});
  // fiéis no pátio (somem durante os ritos, para que só a cena do rito fique na tela)
- const fiel=group(s);w.people=walkers(fiel,10,i=>({c:[0,14],r:rr(9,13),a:rnd()*TAU,s:rr(.03,.06)*(rnd()<.5?-1:1)}));
+ const fiel=stCrew(w,s);w.crew=fiel;
+ hot(w,{id:'gente',name:'Gente do templo',at:[13,5,27],cam:[10,7,16],near:90,info:{t:'Gente do templo',sub:'Quem cuida do pátio e quem passa por ele',cat:'Religião',body:'<p>Os <b>Aprendizes</b> varrem o caminho de pedra e acendem as lanternas; um <b>Ouvinte</b> recebe quem chega no Portal e outro reza no Pavilhão do Sopro e limpa os sete Assentos. Gente da vila cuida dos canteiros e alimenta as carpas, e os mais velhos passam a tarde no banco do Muro dos Chegados.</p><p>Quem vem rezar entra pelo Portal da Espiral, lava as mãos na Bacia do Orvalho e escolhe aonde ir: a mesa das promessas, o pavilhão, as raízes da Árvore-Avó, o Muro ou o lago. Sai pelo mesmo Portal.</p>',rel:['clero','templo','acolhida']}});
  // atores dos ritos: roupas que dizem quem é quem e um nome flutuante
- const actor=(o,name)=>{const f=pessoa(o);f.visible=false;f.userData.name=name;s.add(f);const b=f.userData.b;
-  if(o.robe)b.add(mesh(new THREE.ConeGeometry(.52,1.45,16,1,true),std(o.c,{side:THREE.DoubleSide,roughness:.85}),[0,.78,0]));
-  if(o.stole)b.add(mesh(new THREE.TorusGeometry(.3,.05,6,20).rotateX(PI/2.3),std(o.stole,{emissive:o.stole,emissiveIntensity:.5}),[0,1.45,.02],false));return f};
+ const actor=(o,name)=>{const f=npcDress(pessoa(o),o);f.visible=false;f.userData.name=name;s.add(f);return f};
  const A={ouv:actor({c:'#efe8d8',hc:'#c9c4bc',robe:1,stole:'#7fd8ff'},'Ouvinte'),mae:actor({c:'#a8323e'},'Mãe'),pai:actor({c:'#2f5f9a'},'Pai'),avo:actor({c:'#6a4aa8',hc:'#d9d4cc',robe:1},'Avó'),
   cand:actor({c:'#e8dcc0',stole:'#ffffff'},'Quem foi chamado'),sumo:actor({c:'#f4f1ea',hc:'#e8e4dc',robe:1,stole:'#ffd36b',sc:1.06},'Sumo-Ouvinte'),gen1:actor({c:'#3a3a48',band:'#c8a670'},'General'),gen2:actor({c:'#4f6f3f',band:'#c8a670'},'General')};w.actors=A;
  const place=(f,x,z,face)=>{f.visible=true;f.position.set(x,0,z);f.userData.tgt=V(x,0,z);f.userData.kT=0;f.userData.k=0;f.userData.armT=0;f.userData.sp=2.2;if(face!=null){f.rotation.y=face;f.userData.face=face}};
@@ -1040,7 +941,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#13213f',180,1250);w.min=8;w.max=3
  const riteFill=new THREE.HemisphereLight('#a9c2ff','#4a3a2a',0);s.add(riteFill);
  // onde a câmera do rito não pode entrar: pavilhão, estelas, casa, tronco da Árvore-Avó
  const OBST=[[-8,2,3.4],[10,38,2.6],[-9,22,2.4],[24,14,7],[0,-26,13.5],[-26.2,10.6,3]];
- const camBlocked=p=>(Math.abs(p.x)<6.6&&p.z>3.2&&p.z<16.8&&p.y<11.6)||OBST.some(([x,z,r])=>Math.hypot(p.x-x,p.z-z)<r&&p.y<(r>10?62:8));
+ const camBlocked=p=>(Math.abs(p.x)<7.8&&p.z>2.2&&p.z<17.8&&p.y<14.4)||OBST.some(([x,z,r])=>Math.hypot(p.x-x,p.z-z)<r&&p.y<(r>10?62:8));
  const FX={face:null,roots:0,warm:0,fog:0,dawn:0,glow:0,wind:0,beasts:null,seat:-1};const fx={roots:0,warm:0,fog:0,dawn:0,glow:0,wind:0};w.FX=FX;
  const reset=()=>{w.babyStone=false;Object.assign(FX,{face:null,roots:0,warm:0,fog:0,dawn:0,glow:0,wind:0,beasts:null,seat:-1});Object.values(A).forEach(f=>f.visible=false);w.baby.visible=false;w.beasts.forEach(b=>b.tgt=null);
   const P=STEPS.geometry.attributes.position;for(let i=0;i<P.count;i++)P.setY(i,-99);P.needsUpdate=true;lastSt=null;waves.forEach(m=>m.userData.t=9)};
@@ -1072,12 +973,13 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#13213f',180,1250);w.min=8;w.max=3
  const begin=(r)=>{keepH();closePanel();selId=null;document.body.classList.add('rite-on');controls.enabled=false;w.rite=r;step()};
  const sopro=(face)=>begin({title:'Primeiro Sopro · '+SOPRO[face][0],steps:soproSteps(face),i:-1,lore:'primeiro-sopro',again:()=>sopro(face)});
  const chamado=()=>begin({title:'Rito do Chamado',steps:chamSteps(),i:-1,lore:'chamado',again:chamado});
- w.acts=[{text:'Primeiro Sopro:'},{l:'Raiz',f:()=>sopro('raiz')},{l:'Véu',f:()=>sopro('veu')},{l:'Centelha',f:()=>sopro('centelha')},{l:'Rito do Chamado',icon:'play',f:chamado},{l:'Vista geral',icon:'map',f:()=>{if(w.rite)stopRite();else goHome()}},{l:'No mapa',icon:'map',f:()=>EL.openMap&&EL.openMap()},{l:'Voltar à vila',icon:'up',cls:'gold',f:()=>go('vila')}];
+ w.acts=[{text:'Primeiro Sopro:'},{l:'Raiz',f:()=>sopro('raiz')},{l:'Véu',f:()=>sopro('veu')},{l:'Centelha',f:()=>sopro('centelha')},{l:'Rito do Chamado',icon:'play',f:chamado},{l:'Vista geral',icon:'map',f:()=>{if(w.rite)stopRite();else goHome()}},{l:'No mapa',icon:'map',f:()=>EL.openMap&&EL.openMap()},{l:'Voltar à vila',icon:'up',cls:'gold',f:()=>go('vila',{portal:1})}];
+ // vindo da vila, a câmera atravessa o Portal da Espiral
+ w.enter=(o={})=>{if(o.portal){camera.position.set(0,7,78);controls.target.set(0,6,30);controls.update();flyTo(V(0,7.5,58),V(0,5,12),3)}};
  w.leave=()=>{if(camera.view&&camera.view.enabled)camera.clearViewOffset();w.rite=null;w.path=null;reset();backH();endUI()};
  w.min=14;w.polar=[.12,PI*.45];
  const cc=new THREE.Color(),tp=V(),TRUNK=V(0,0,-26);
- w.update=(dt,now)=>{w.people.update(now);fiel.visible=!w.rite;w.spiral.rotation.z+=dt*.4;w.rune.material.emissiveIntensity=1.2+.5*Math.sin(now*2)+fx.glow*2;
-  if(w.newSt)w.newSt.forEach((g,k)=>g.material.emissiveIntensity=1+Math.sin(now*1.3+k*1.7)*.6);
+ w.update=(dt,now)=>{fiel.g.visible=!w.rite;if(!w.rite)fiel.update(dt,now);w.tplUp(dt,now,FX.face==='centelha'?Math.sin(now*1.3)*3:.4);w.rune.material.emissiveIntensity=1.2+.5*Math.sin(now*2)+fx.glow*2;
   // rito: tempo do passo, giro lento da câmera e nomes sobre as pessoas
   // durante o rito, o centro da imagem sobe para a área livre acima da legenda
   {const be=w.rite&&document.getElementById('riteBar'),oy=be?Math.round(be.offsetHeight*.5):0;if(oy){if(!camera.view||camera.view.offsetY!==oy||camera.view.fullWidth!==innerWidth||camera.view.fullHeight!==innerHeight){camera.setViewOffset(innerWidth,innerHeight,0,oy,innerWidth,innerHeight)}}else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
@@ -1093,7 +995,6 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#13213f',180,1250);w.min=8;w.max=3
   if(w.baby.visible){if(w.babyStone)w.baby.position.lerp(V(0,1.75,10),Math.min(1,dt*2));else w.baby.position.copy(A.mae.position).add(V(Math.sin(A.mae.rotation.y)*.45,1.25-A.mae.userData.k*.5,Math.cos(A.mae.rotation.y)*.45))}
   w.baby.material.emissiveIntensity=fx.glow*1.6*(.6+.4*Math.sin(now*6));
   ['roots','warm','fog','dawn','glow','wind'].forEach(k=>fx[k]+=(FX[k]-fx[k])*Math.min(1,dt*.9));
-  SEATS.forEach((d,k)=>{const on=EL.occ[k]||FX.seat===k;const S=w.seat[k];S.em.emissiveIntensity+=((on?2.6:0)-S.em.emissiveIntensity)*.08;S.beam.material.opacity+=((on?(FX.seat===k?.4:.14):0)-S.beam.material.opacity)*.08});
   w.roots.forEach((x,i)=>{const tg=sstep(0,1,fx.roots*1.4-i*.05);x.scale.y+=(Math.max(.001,tg)-x.scale.y)*.08;x.material.emissiveIntensity=fx.roots*(.22+.15*Math.sin(now*2+i))});
   veinM.uniforms.uP.value=fx.roots*1.05;{const q=new THREE.Object3D();SP.forEach((p,i)=>{const g=sstep(p[3]*.6,p[3]*.6+.4,fx.roots)*p[2];q.position.set(p[0],0,p[1]);q.scale.set(g,g*(1+Math.sin(now*2+i)*.05),g);q.updateMatrix();sprout.setMatrixAt(i,q.matrix)});sprout.instanceMatrix.needsUpdate=true}
   mists.forEach((m,k)=>{m.material.uniforms.uO.value=fx.fog*(.75-k*.15);m.rotation.y+=dt*.02*(k%2?1:-1)});
@@ -1101,8 +1002,6 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#13213f',180,1250);w.min=8;w.max=3
   pillar.material.uniforms.uO.value=fx.glow*.45;pillar.scale.x=pillar.scale.z=1+Math.sin(now*3)*.06;
   waves.forEach(m=>{const u=m.userData;u.t+=dt;const k=u.t/u.d;if(k<1){m.scale.setScalar(.5+k*u.R);m.material.opacity=(1-k)*.85}else m.material.opacity=0});
   warm.intensity=fx.warm*1.3+fx.glow*.7;sun.intensity=fx.dawn*.6;s.fog.near=180-fx.fog*172;s.fog.far=1250-fx.fog*1110;if(w.rite&&w.saveH!=null){EL.hour=5.35+fx.dawn*1.35;clockUI()}riteFill.intensity+=((w.rite?.75-fx.dawn*.35:0)-riteFill.intensity)*Math.min(1,dt*2);if(w.envUp)w.envUp(dt,now);if(w.smk)w.smk(dt,now);
-  {const p=w.leaves.geometry.attributes.position;const wind=FX.face==='centelha'?Math.sin(now*1.3)*3:.4;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*(1+i%3*.4),x=p.getX(i)+dt*wind;if(y<0){y=46;x=rr(-26,26)}p.setY(i,y);p.setX(i,x)}p.needsUpdate=true}
-  w.drip.position.y=-((now*1.5)%1)*.6;w.koi.forEach((f,k)=>{const a=now*(.3+k*.05)+k*1.3;f.position.set(Math.cos(a)*4.4,.2,Math.sin(a)*3);f.rotation.y=-a-PI/2});
   w.beasts.forEach(b=>{const tg=FX.beasts?FX.beasts.clone().add(b.home.clone().sub(FX.beasts).normalize().multiplyScalar(8.5)):b.home.clone().add(V(Math.sin(now*.2+b.ph)*4,0,Math.cos(now*.17+b.ph)*4));const d=tg.sub(b.cr.g.position);d.y=0;const L=d.length();if(L>.3){b.cr.g.position.addScaledVector(d.normalize(),Math.min(L,dt*(FX.beasts?3:1.2)));b.cr.g.rotation.y=Math.atan2(d.x,d.z)-PI/2}b.cr.anim(now+b.ph,L>.3);b.cr.g.rotation.z=FX.beasts&&L<.4?-.18:0});
   // partículas de cada Face: Raiz = poeira dourada que sobe, Véu = vagalumes azuis na névoa, Centelha = faíscas em espiral
   const r=FX.face,P2=w.fxp.geometry.attributes.position,Cc=w.fxp.geometry.attributes.color;cc.set(r==='centelha'?'#fff2a8':r==='veu'?'#bfe8ff':'#ffc46b');
