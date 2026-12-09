@@ -227,15 +227,18 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  for(let i=0;i<cur.hots.length;i++){const h=cur.hots[i],el=lblEls[i];h.anc.getWorldPosition(wp);const dd=camera.position.distanceTo(wp),nr=h.near||(h.kind!=='exit'?cur.pinNear:0);
   if((nr&&dd>nr&&selId!==h.id)||(h.far&&dd<h.far)||(h.show&&!h.show())){if(el.style.display!=='none')el.style.display='none';continue}
   wp.project(camera);if(wp.z>1||Math.abs(wp.x)>1.08||Math.abs(wp.y)>1.08){if(el.style.display!=='none')el.style.display='none';continue}
-  if(el.style.display!=='flex'){el.classList.remove('mini');el.style.display='flex';el._w=0;el._y=null}el.classList.toggle('hov',hoverId===h.id);el.classList.toggle('act',selId===h.id);if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}
+  if(el.style.display!=='flex'){el.classList.remove('mini');el.style.display='flex';el._w=0;el._y=null;el._x=null}el.classList.toggle('hov',hoverId===h.id);el.classList.toggle('act',selId===h.id);if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}
   const x=(wp.x*.5+.5)*W,y=(-wp.y*.5+.5)*H;
   if(h.kind==='exit')LB.push({el,x,y,w:el._w,h:el._h,id:h.id,k:dd*(el._full?.8:1)});else PB.push({el,h,x,y})}
  // placas de entrada: a mais perto da câmera fica inteira; as que encostariam nela viram só o ícone (o nome volta ao passar o mouse)
  LB.sort((a,b)=>a.k-b.k);const placed=[],hit=(P,x,y,w,h)=>Math.abs(P.x-x)<(P.w+w)/2+6&&y<P.y+P.h+4&&y+h+4>P.y;
  for(const L of LB){const el=L.el,big=hoverId===L.id||selId===L.id,mini=!big&&placed.some(P=>hit(P,L.x,L.y-14-L.h,L.w,L.h)),w=mini?36:L.w,hh=mini?36:L.h;
-  let y=L.y-14-hh,tries=0;while(tries<3){const P=placed.filter(P=>hit(P,L.x,y,w,hh));if(!P.length)break;y=Math.min(...P.map(P=>P.y))-hh-6;tries++}
-  el.classList.toggle('mini',mini);el._full=!mini;placed.push({x:L.x,y,w,h:hh});el._y=el._y==null?y:el._y+(y-el._y)*.22;
-  el.style.transform=`translate(${L.x.toFixed(1)}px,${el._y.toFixed(1)}px) translate(-50%,0)`;el.style.zIndex=big?4:mini?1:2}
+  // o ícone fica ao lado de quem o cobre, na altura do próprio lugar (nada de pilha subindo pelo céu)
+  let x=L.x,y=L.y-14-hh;const col=(x,y)=>placed.filter(P=>hit(P,x,y,w,hh));let Cc=col(x,y);
+  if(Cc.length){const P=Cc[0],xs=[P.x-(P.w+w)/2-8,P.x+(P.w+w)/2+8].sort((a,b)=>Math.abs(a-L.x)-Math.abs(b-L.x));for(const nx of xs)if(!col(nx,y).length){x=nx;Cc=[];break}
+   if(Cc.length){const ny=P.y+P.h+8;if(!col(L.x,ny).length){y=ny;x=L.x}}}
+  el.classList.toggle('mini',mini);el._full=!mini;placed.push({x,y,w,h:hh});el._y=el._y==null?y:el._y+(y-el._y)*.22;el._x=el._x==null?x:el._x+(x-el._x)*.22;
+  el.style.transform=`translate(${el._x.toFixed(1)}px,${el._y.toFixed(1)}px) translate(-50%,0)`;el.style.zIndex=big?4:mini?1:2}
  // losangos: somem quando ficam debaixo de uma placa ou em cima de outro losango
  const pp=[];for(const P of PB){const el=P.el,act=hoverId===P.h.id||selId===P.h.id,cov=!act&&(placed.some(Q=>Math.abs(Q.x-P.x)<Q.w/2+10&&P.y>Q.y-10&&P.y<Q.y+Q.h+24)||pp.some(Q=>Math.hypot(Q[0]-P.x,Q[1]-P.y)<28));
   el.classList.toggle('cov',cov);if(!cov)pp.push([P.x,P.y]);el.style.transform=`translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px)`;el.style.zIndex=act?3:1}

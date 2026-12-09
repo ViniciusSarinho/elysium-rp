@@ -3,7 +3,7 @@
    Usado na Vila da Raiz e no anel de casas em volta do Templo do Ciclo. */
 const VL={},VLG={};
 /* modelos do Blender (tools/blender/build_vila.py): carrega uma vez, devolve {nome: malha} */
-function vlGLB(name){if(!VLG[name])VLG[name]=(THREE.GLTFLoader?fetch(`models/${name}.glb?b=100`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}):Promise.reject(new Error('sem GLTFLoader')))
+function vlGLB(name){if(!VLG[name])VLG[name]=(THREE.GLTFLoader?fetch(`models/${name}.glb?b=106`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}):Promise.reject(new Error('sem GLTFLoader')))
   .then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no))).then(gl=>{const M={};gl.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material;
    // o site usa as cores "como estão" (sem conversão sRGB); as texturas assadas seguem a mesma regra
    if(m.map){m.map.encoding=THREE.LinearEncoding;m.map.anisotropy=4;m.map.needsUpdate=true}if(m.normalMap)m.normalScale.multiplyScalar(1.2);m.metalness=0;m.userData.noTx=1;M[o.name]=o});return M});return VLG[name]}
