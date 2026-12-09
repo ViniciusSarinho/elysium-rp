@@ -86,7 +86,7 @@ build(w){const s=w.scene;s.background=C('#05091a');s.fog=new THREE.Fog('#05091a'
 /* ================= 2. A ILHA ================= */
 EL.def('ilha',{title:'Elysium',parent:'regiao',kana:'エリジウム',sub:'A ilha viva',desc:'A pata de gato no Pacífico: a capital no centro, vilas e florestas em volta, montanhas a nordeste e três ilhotas ao norte. Estradas levam às vilas, aos poços e à Ponte-Selo de Talassa; do cais do norte saem as barcas para as ilhotas. Clique nas placas douradas para entrar.',lore:'pata',seed:11,
 build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.min=30;w.max=560;w.pan=true;w.bound=[0,0,200];w.polar=[.1,PI*.43];
- w.home={p:[0,265,185],t:[0,0,-6]};w.water=[];w.pinNear=240;
+ w.home={p:[0,265,185],t:[0,0,-6]};w.water=[];w.pinNear=175;
  const rig=skyRig(w,{R:1800,shadow:190,D:420,ground:'#3d5a2c'});
  // terreno
  const tg=new THREE.PlaneGeometry(400,400,250,250);tg.rotateX(-PI/2);const P=tg.attributes.position,cols=new Float32Array(P.count*3),cc=new THREE.Color();
@@ -127,14 +127,15 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  const toSea=(x,z,dx,dz)=>{const L=Math.hypot(dx,dz);dx/=L;dz/=L;for(let i=0;i<400&&landSdf(x,z)<0;i++){x+=dx*.4;z+=dz*.4}return[x,z,dx,dz]};
  const NP=toSea(-14,-30,0,-1),NPL=[NP[0],NP[1]+7],TP=PAW.toes.map(([tx,tz])=>toSea(tx,tz,NP[0]-tx,NP[1]-12-tz));
  // estradas de terra entre a capital, as vilas, a Vila da Raiz, os poços e o porto; a principal, de pedra, vai da capital ao porto
- const RDS=[],RG=new Set(),rk=(x,z)=>Math.round(x/2)+','+Math.round(z/2),onRd=(x,z)=>RG.has(rk(x,z));
+ const RA=24.6,RDS=[],RG=new Set(),rk=(x,z)=>Math.round(x/2)+','+Math.round(z/2),onRd=(x,z)=>RG.has(rk(x,z));
  const road=(a,b,ra,rb,wd=1.4,main)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),A=[a[0]+dx/L*ra,a[1]+dz/L*ra],B=[b[0]-dx/L*rb,b[1]-dz/L*rb];
   for(const bf of[(fbm(A[0]*.1+3,B[1]*.1,2)-.5)*.5,0]){const l=L-ra-rb,M=[(A[0]+B[0])/2-dz/L*bf*l*.5,(A[1]+B[1])/2+dx/L*bf*l*.5],P=[A,M,B],cv=new THREE.CatmullRomCurve3(P.map(([x,z])=>V(x,0,z))),S=cv.getSpacedPoints(Math.ceil(cv.getLength()));
    if(S.some(q=>landSdf(q.x,q.z)>-1.6))continue;RDS.push({P,wd,main});const R=wd/2+2.2;S.forEach(q=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.round(q.x/2)*2+i*2,z=Math.round(q.z/2)*2+j*2;if(Math.hypot(x-q.x,z-q.z)<R)RG.add(rk(x,z))}});return}};
- road(CAP,[56,66],16,0,2.2,1);VIL.forEach(v=>road(CAP,v,16,5.3));road(CAP,VILA,16,8);road(CAP,PN,16,10);road(CAP,PM,16,9);road(CAP,[42,24],16,4);
+ road(CAP,[56,66],RA,0,2.2,1);VIL.forEach(v=>road(CAP,v,RA,5.3));road(CAP,VILA,RA,8);road(CAP,PN,RA,10);road(CAP,PM,RA,9);road(CAP,[42,24],RA,4);
  road(PN,NPL,9,0);road(VIL[0],VIL[1],5.3,5.3);road(VIL[1],VIL[2],5.3,5.3);road(VIL[0],VILA,5.3,8);road(VIL[3],VILA,5.3,8);road(VIL[0],PS,5.3,10);
+ {const P=[];let run=[];const flush=()=>{if(run.length>3)RDS.push({P:run,wd:2,main:1,loop:1});run=[]};for(let k=0;k<=72;k++){const a=k/72*TAU+.4,x=CAP[0]+Math.cos(a)*(RA-.6),z=CAP[1]+Math.sin(a)*(RA-.6);if(islandH(x,z)<13.5&&landSdf(x,z)<-3){run.push([x,z]);P.push([x,z])}else flush()}flush();P.forEach(([x,z])=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=Math.round(x/2)*2+i*2,Z=Math.round(z/2)*2+j*2;if(Math.hypot(X-x,Z-z)<3)RG.add(rk(X,Z))}})}
  RIVP.forEach(q=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.round(q.x/2)*2+i*2,z=Math.round(q.z/2)*2+j*2;if(Math.hypot(x-q.x,z-q.z)<3.4)RG.add(rk(x,z))}});
- const keep=[[...CAP,30],[...VILA,20],[...NPL,6],[...PN,13],[...PS,10],[...PM,10],...VIL.map(v=>[...v,15])];const clearOf=(x,z)=>!keep.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&!onRd(x,z);
+ const SOL=[44,24];const keep=[[...CAP,30],[...VILA,20],[...NPL,6],[...SOL,17],[...PN,15],[...PS,10],[...PM,10],...VIL.map(v=>[...v,22])];const clearOf=(x,z)=>!keep.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&!onRd(x,z);
  RDS.forEach(r=>vlPath(s,r.P,r.wd,(x,z)=>islandH(x,z)+.2,r.main?{c0:'#d9d3c4',c1:'#bdb6a6'}:{c0:'#c4ad80',c1:'#a38c64'}));
  // o rio: margem, água por cima, pedras na nascente e pontes onde as estradas cruzam
  {const rp=RIVP.map(q=>[q.x,q.z]),hf=(x,z)=>Math.max(islandH(x,z),.1);vlPath(s,rp,3.8,(x,z)=>hf(x,z)+.04,{c0:'#8a7a5a',c1:'#6e8a4a'});
@@ -149,6 +150,11 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  const flowers=pts(flw.length,i=>[...flw[i],any(['#9fe6ff','#ffffff','#7fd8ff','#c6a8ff'])],1.6,{opacity:0});s.add(flowers);
  const ff=pts(600,()=>{const x=rr(-90,90),z=rr(-110,90);return[x,Math.max(1,islandH(x,z))+rr(2,9),z,'#d6ff8a']},1.4,{opacity:0});s.add(ff);
  w.onSky=(day,nt,L)=>{beach.material.opacity=L*.95;flowers.material.opacity=L*.9;ff.material.opacity=Math.max(L,nt*.25)*.9;ff.rotation.y+=.0004};
+ // flores de dia nos prados e pedras na costa
+ {const F=[];for(let i=0;i<9000&&F.length<1600;i++){const x=rr(-100,100),z=rr(-110,95);if(landSdf(x,z)>-5||forestMask(x,z)>.48||islandH(x,z)>16||!clearOf(x,z))continue;const n=fbm(x*.09+7,z*.09,2);if(n<.52)continue;F.push([x,islandH(x,z),z])}
+  s.add(inst(new THREE.IcosahedronGeometry(.16,0),std('#ffffff',{flatShading:true,roughness:.8}),F.length,(o,i)=>{const[x,h,z]=F[i];o.position.set(x,h+.18,z);o.scale.setScalar(rr(.7,1.3));return any(['#ffffff','#ffd6e6','#ffe08a','#c9a7ff','#ff9ab8'])},false));
+  const RK=[];for(let i=0;i<coast.length;i+=5){const[x,z]=coast[i];if(rnd()<.35&&!onRd(x,z))RK.push([x,z])}
+  s.add(inst(new THREE.DodecahedronGeometry(.6,0),std('#9a958c',{flatShading:true,roughness:1}),RK.length,(o,i)=>{const[x,z]=RK[i];o.position.set(x,Math.max(islandH(x,z),0)+.1,z);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(rr(.6,1.4),rr(.4,.9),rr(.6,1.4))}))}
  // floresta
  const tl=[];for(let i=0;i<16000&&tl.length<2600;i++){const x=rr(-110,110),z=rr(-120,90);const fm=forestMask(x,z);if(fm<.53||landSdf(x,z)>-4.5)continue;const h=islandH(x,z);if(h>27)continue;if(Math.hypot(x-CAP[0],z-CAP[1])<20||Math.hypot(x-VILA[0],z-VILA[1])<9||!clearOf(x,z))continue;tl.push([x,h,z])}
  const TM=flMat({flat:true}),bark='#5a4232',lit=C('#8fc46a');
@@ -160,14 +166,16 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  // capital em miniatura, na mesma disposição de Nova Arcádia (escala 0,47): o Conclave ao norte da praça e as Torres-Folha atrás dele, o anel maglev,
  // a Academia Amaranto a sudeste, a Arena dos Giros a sudoeste, a Torre de Pesquisa a oeste, o Poço Central a leste e o Vieux-Quartier ao sul
  const CK=.47,CF=.8;{const cg=group(s,[CAP[0],9.5,CAP[1]]);cg.scale.setScalar(CF);const gy=(x,z)=>(islandH(CAP[0]+x*CF,CAP[1]+z*CF)-9.5)/CF;
-  const clr=(x,z,r)=>{for(let k=0;k<44;k++){const a=(k%2?1:-1)*Math.ceil(k/2)*.06,c=Math.cos(a),sn=Math.sin(a),X=x*c-z*sn,Z=x*sn+z*c;let ok=!onRd(CAP[0]+X*CF,CAP[1]+Z*CF);for(let i=0;i<10&&ok;i++){const b=i/10*TAU;if(onRd(CAP[0]+(X+Math.cos(b)*r)*CF,CAP[1]+(Z+Math.sin(b)*r)*CF))ok=false}if(ok)return[X,Z]}return[x,z]};const glass=winMat('#d3edf2','#8fe3ff',1.2,{metalness:.35,roughness:.15});w.win.push(glass);const leaf=std('#4f9b4d',{flatShading:true});
+  const clr=(x,z,r)=>{for(let k=0;k<44;k++){const a=(k%2?1:-1)*Math.ceil(k/2)*.06,c=Math.cos(a),sn=Math.sin(a),X=x*c-z*sn,Z=x*sn+z*c;let ok=!onRd(CAP[0]+X*CF,CAP[1]+Z*CF)&&Math.abs(gy(X,Z))<2.2;for(let i=0;i<10&&ok;i++){const b=i/10*TAU;if(onRd(CAP[0]+(X+Math.cos(b)*r)*CF,CAP[1]+(Z+Math.sin(b)*r)*CF))ok=false}if(ok)return[X,Z]}return[x,z]};const glass=winMat('#d3edf2','#8fe3ff',1.2,{metalness:.35,roughness:.15});w.win.push(glass);const leaf=std('#4f9b4d',{flatShading:true});
   cg.add(mesh(new THREE.CylinderGeometry(9.6,10.2,1.2,48),std('#e3dccb',{roughness:.85})));[3,5.6].forEach(r=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.14,48).rotateX(-PI/2),std('#c8bfa8'));m.position.y=.62;cg.add(m)});
   {const c=group(cg,[0,.6,-9.4]);c.add(mesh(new THREE.CylinderGeometry(5.6,5.9,1.4,40),std('#e9e4d8'),[0,.7,0]),mesh(new THREE.SphereGeometry(5.2,40,20,0,TAU,0,PI/2),std('#3c4a62',{metalness:.55,roughness:.3}),[0,1.4,0]));
    const hx=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(5.25,2)),new THREE.LineBasicMaterial({color:'#9fe6ff',transparent:true,opacity:.45}));hx.position.y=1.4;c.add(hx)}
   const pebble=(x0,z0,n)=>{const[x,z]=clr(x0,z0,2.2),g=group(cg,[x,gy(x,z),z]);let y=0;for(let j=0;j<n;j++){const r=rr(1.5,2.25);const p=mesh(new THREE.SphereGeometry(r,16,10),glass,[rr(-.35,.35),y+r*.36,rr(-.35,.35)]);p.scale.y=.4;g.add(p);y+=r*.62}g.add(mesh(new THREE.IcosahedronGeometry(1,1),leaf,[0,y+.55,0]))};
   pebble(-14.1,-11.3,7);pebble(14.1,-12.2,8);pebble(-23.5,-3.8,5);pebble(22.6,-5.6,5);
-  {const prof=[];for(let i=0;i<=24;i++){const t=i/24;prof.push(new THREE.Vector2((1+3.6*Math.pow(Math.sin(PI*Math.min(1,t*1.05)),.7))*CK,t*48*CK))}const lg=new THREE.LatheGeometry(prof,20);const fm=winMat('#6fb08a','#7fe3c0',.9,{roughness:.4,metalness:.2});w.win.push(fm);
-   [[-7.5,-20.7],[7.5,-21.6],[0,-26.3]].forEach(([x0,z0],k)=>{const[x,z]=clr(x0,z0,2.2),m=mesh(lg,fm,[x,gy(x,z),z]);m.scale.setScalar(.8+k*.15);cg.add(m)})}
+  {const prof=[];for(let i=0;i<=24;i++){const t=i/24;prof.push(new THREE.Vector2((.8+2.2*Math.pow(Math.sin(PI*Math.min(1,t*1.05)),.7))*CK,t*48*CK))}const lg=new THREE.LatheGeometry(prof,20);const fm=winMat('#6fb08a','#7fe3c0',.9,{roughness:.4,metalness:.2});w.win.push(fm);
+   const bal=std('#f4f1ea',{roughness:.6});[[-7.5,-20.7],[7.5,-21.6],[0,-26.3]].forEach(([x0,z0],k)=>{const[x,z]=clr(x0,z0,2.2),sc=.8+k*.15,m=mesh(lg,fm,[x,gy(x,z),z]);m.scale.setScalar(sc);cg.add(m);
+   for(let j=1;j<8;j++){const t=j/8,r=(.8+2.2*Math.pow(Math.sin(PI*Math.min(1,t*1.05)),.7))*CK*sc+.25;const b=new THREE.Mesh(new THREE.TorusGeometry(r,.13,4,20),bal);b.rotation.x=PI/2;b.position.set(x,gy(x,z)+t*48*CK*sc,z);cg.add(b)}
+   cg.add(mesh(new THREE.IcosahedronGeometry(.9*sc,1),leaf,[x,gy(x,z)+48*CK*sc+.4,z]))})}
   const ring=new THREE.Mesh(new THREE.TorusGeometry(15,.35,6,90),std('#e9e6dc'));ring.rotation.x=PI/2;ring.position.y=3.2;cg.add(ring);const moss=new THREE.Mesh(new THREE.TorusGeometry(15,.38,5,90),std('#5f9c4b',{roughness:1}));moss.rotation.x=PI/2;moss.position.y=3.45;moss.scale.z=.4;cg.add(moss);
   cg.add(inst(new THREE.CylinderGeometry(.25,.3,1,6),std('#cfcac0'),24,(o,i)=>{const a=i/24*TAU,x=Math.cos(a)*15,z=Math.sin(a)*15,g0=gy(x,z);o.position.set(x,(g0+3.2)/2,z);o.scale.y=Math.max(.5,3.2-g0)}));
   const train=mesh(new THREE.BoxGeometry(5,.8,1),winMat('#f4f6f8','#ffe7a8',1.5),null,false);w.win.push(train.material);cg.add(train);w.train=train;
@@ -249,9 +257,12 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   s.add(inst(new THREE.IcosahedronGeometry(1,0),std('#ffffff',{flatShading:true}),ORCH.length,(o,i)=>{const[x,h,z]=ORCH[i];o.position.set(x,h+1.1,z);o.scale.setScalar(rr(.6,.85));return any(['#e7a6c2','#d0567e','#6faa52'])}));
   s.add(inst(new THREE.CylinderGeometry(.6,.7,.9,10),std('#d9c27a'),HAY.length,(o,i)=>{const[x,z]=HAY[i];o.position.set(x,islandH(x,z)+.45,z)}));s.add(inst(new THREE.ConeGeometry(.72,.6,10),std('#c9b06a'),HAY.length,(o,i)=>{const[x,z]=HAY[i];o.position.set(x,islandH(x,z)+1.2,z)}))}
  // campos solares e turbinas
- {const pn=[];for(let i=0;i<220;i++){const x=rr(30,58),z=rr(10,38);if(landSdf(x,z)>-6)continue;pn.push([x,islandH(x,z),z])}
-  s.add(inst(new THREE.BoxGeometry(2.4,.12,1.4),std('#24345a',{metalness:.5,roughness:.25,emissive:'#0d2a5a',emissiveIntensity:.3}),pn.length,(o,i)=>{const[x,h,z]=pn[i];o.position.set(x,h+1,z);o.rotation.x=-.5}));
-  w.turb=[];for(let k=0;k<9;k++){const x=MONT[0]+rr(-22,26),z=MONT[1]+rr(8,24);const h=islandH(x,z);if(landSdf(x,z)>-5)continue;const tg2=group(s,[x,h,z]);tg2.add(mesh(new THREE.CylinderGeometry(.18,.3,11,6),std('#f2f2f2'),[0,5.5,0]));const hub=group(tg2,[0,11,.4]);for(let b=0;b<3;b++){const p=group(hub);p.rotation.z=b*TAU/3;p.add(mesh(new THREE.BoxGeometry(.3,4.6,.08),std('#f7f7f7'),[0,2.3,0]))}w.turb.push(hub)}
+ {const pn=[];for(let x=31;x<=58;x+=2.9)for(let z=11;z<=38;z+=3.4){if(landSdf(x,z)>-6||Math.hypot(x-SOL[0],z-SOL[1])>16||onRd(x,z)||VIL.some(v=>Math.hypot(x-v[0],z-v[1])<20))continue;pn.push([x,islandH(x,z),z])}
+  s.add(inst(new THREE.BoxGeometry(2.6,.1,1.5),std('#2c4a7a',{metalness:.6,roughness:.22,emissive:'#0d2a5a',emissiveIntensity:.25}),pn.length,(o,i)=>{const[x,h,z]=pn[i];o.position.set(x,h+1.25,z);o.rotation.x=-.45}));
+  s.add(inst(new THREE.BoxGeometry(2.7,.06,1.6),std('#dfe3ea',{metalness:.4,roughness:.4}),pn.length,(o,i)=>{const[x,h,z]=pn[i];o.position.set(x,h+1.19,z+.03);o.rotation.x=-.45},false));
+  s.add(inst(new THREE.CylinderGeometry(.06,.06,1.2,5),std('#cfd4dc'),pn.length*2,(o,i)=>{const[x,h,z]=pn[i>>1];o.position.set(x+(i%2?1.1:-1.1),h+.6,z)},false));
+  s.add(inst(new THREE.BoxGeometry(2.6,.25,1.8),std('#ffffff',{roughness:1}),pn.length,(o,i)=>{const[x,h,z]=pn[i];o.position.set(x,h+.1,z);return any(['#7fb35a','#8fc46a','#6faa52','#a8c25a'])},false));
+  w.turb=[];for(let k=0;k<60&&w.turb.length<9;k++){const x=MONT[0]+rr(-22,26),z=MONT[1]+rr(8,24);const h=islandH(x,z);if(landSdf(x,z)>-5||!clearOf(x,z))continue;const tg2=group(s,[x,h,z]);tg2.scale.setScalar(.75);tg2.add(mesh(new THREE.CylinderGeometry(.18,.3,11,6),std('#f2f2f2'),[0,5.5,0]));const hub=group(tg2,[0,11,.4]);for(let b=0;b<3;b++){const p=group(hub);p.rotation.z=b*TAU/3;p.add(mesh(new THREE.BoxGeometry(.3,4.6,.08),std('#f7f7f7'),[0,2.3,0]))}w.turb.push(hub)}
   const sp=group(s,[44,0,24]);pick(w,sp,'solar');w.solarA=anchor(s,44,10,24)}
  // Poços (elevadores para Érebo): colar de pedra que desce até o chão mais baixo
  const stoneM=std('#9a948a',{flatShading:true,roughness:1});
@@ -259,13 +270,14 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  const collar=(p,R,dep,top=.3)=>{p.add(mesh(new THREE.CylinderGeometry(R+1.3,R+1.9,dep,28),stoneM,[0,top-dep/2,0]));p.add(mesh(new THREE.CircleGeometry(R,32).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:pitTex}),[0,top+.03,0],false))};
  const poco=(x,z,col,id,big)=>{const R=big?3.2:2.3;const[lo,hi]=ringH(x,z,R+2);const p=group(s,[x,hi+.1,z]);collar(p,R,hi-lo+3);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(R+.6,.4,10,40),glowM(col,1.6));rim.rotation.x=-PI/2;rim.position.y=.45;p.add(rim);const fr=std('#d7dbe2',{metalness:.4,roughness:.4});
-  const H2=big?22:14;for(let k=0;k<4;k++){const a=k/4*TAU+PI/4;p.add(mesh(new THREE.BoxGeometry(.45,H2,.45),fr,[Math.cos(a)*(R+.4),H2/2,Math.sin(a)*(R+.4)]))}
-  p.add(mesh(new THREE.CylinderGeometry(R+.9,R+.9,.8,16),fr,[0,H2,0]));const cab=mesh(new THREE.BoxGeometry(1.6,2.2,1.6),winMat('#e9f6ff','#7fd8ff',2),[0,4,0],false);w.win.push(cab.material);p.add(cab);(w.cabs=w.cabs||[]).push([cab,H2]);
+  const H2=big?12.5:10;for(let k=0;k<4;k++){const a=k/4*TAU+PI/4;p.add(mesh(new THREE.BoxGeometry(.35,H2,.35),fr,[Math.cos(a)*(R+.4),H2/2,Math.sin(a)*(R+.4)]))}
+  for(let y=2.5;y<H2;y+=2.5){const rg=new THREE.Mesh(new THREE.TorusGeometry((R+.4)*1.414,.1,5,4),fr);rg.rotation.x=PI/2;rg.position.y=y;p.add(rg)}
+  {const cap=new THREE.Mesh(new THREE.TorusGeometry(R+.55,.22,6,32),fr);cap.rotation.x=PI/2;cap.position.y=H2;p.add(cap)}const cab=mesh(new THREE.BoxGeometry(1.6,2.2,1.6),winMat('#e9f6ff','#7fd8ff',2),[0,4,0],false);w.win.push(cab.material);p.add(cab);(w.cabs=w.cabs||[]).push([cab,H2]);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(1.4,2,60,20,1,true),addM(col,0,{side:THREE.DoubleSide}));b.position.y=30;p.add(b);(w.beams=w.beams||[]).push(b.material);
-  if(!big){const FR=R+6.5,[l2,h2]=ringH(x,z,FR),top=Math.max(hi,h2)-hi+2.2,bot=l2-hi-1,wm2=std('#b9c0cc',{roughness:.7});
-   const wall=new THREE.Mesh(new THREE.CylinderGeometry(FR,FR,top-bot,40,1,true,.45,TAU-.9),std('#b9c0cc',{roughness:.7,side:THREE.DoubleSide}));wall.position.y=(top+bot)/2;p.add(wall);
-   for(let k=0;k<4;k++){const a=k/4*TAU+PI/4+.45,tx=Math.cos(a)*FR,tz=Math.sin(a)*FR,th=islandH(x+tx,z+tz)-hi;p.add(mesh(new THREE.CylinderGeometry(1.1,1.3,top-th+2.4,10),wm2,[tx,(top+th+2.4)/2-.6,tz]));p.add(mesh(new THREE.CylinderGeometry(.6,.6,.6,10),winMat('#c9cfd8','#7fd8ff',1.4),[tx,top+2.3,tz],false))}
-   p.add(mesh(new THREE.BoxGeometry(3,2.6,2.4),wm2,[FR-3.4,1.3,-3]),mesh(new THREE.BoxGeometry(3.2,.3,2.6),std('#3a4a6a'),[FR-3.4,2.7,-3]))}
+  if(!big){const FR=R+5.5,wm2=std('#c4c9d2',{roughness:.75}),gate=-PI/2+.2,seg=[];for(let k=0;k<44;k++){const a=k/44*TAU;if(Math.abs(((a-gate)%TAU+TAU*1.5)%TAU-PI)<.32)continue;seg.push(a)}
+   p.add(inst(new THREE.BoxGeometry(1.2,1,.7),wm2,seg.length,(o,i)=>{const a=seg[i],tx=Math.cos(a)*FR,tz=Math.sin(a)*FR,th=islandH(x+tx,z+tz)-(hi+.1);o.position.set(tx,th+.6,tz);o.rotation.y=-a-PI/2;o.scale.set(1,1.8,1)}));
+   for(let k=0;k<4;k++){const a=k/4*TAU+PI/4,tx=Math.cos(a)*FR,tz=Math.sin(a)*FR,th=islandH(x+tx,z+tz)-(hi+.1);p.add(mesh(new THREE.CylinderGeometry(.8,.95,3.4,10),wm2,[tx,th+1.5,tz]),mesh(new THREE.ConeGeometry(1.05,1,10),std('#3a4a6a'),[tx,th+3.7,tz]))}
+   const gx=Math.cos(gate)*(FR-2.4),gz=Math.sin(gate)*(FR-2.4),gh=islandH(x+gx,z+gz)-(hi+.1);p.add(mesh(new THREE.BoxGeometry(2.2,1.8,1.8),wm2,[gx+2.4,gh+.9,gz]),mesh(new THREE.BoxGeometry(2.5,.25,2.1),std('#3a4a6a'),[gx+2.4,gh+1.9,gz]))}
   pick(w,p,id);return p};
  const pc=poco(CAP[0]+10.3*CF,CAP[1]-1.7*CF,'#ff9a5a','go-elevador',true);const pN=poco(PN[0],PN[1],'#7fd8ff','pocos');poco(PS[0],PS[1],'#7fd8ff','pocos');
  // Poço dos Mortos: boca de pedra, pedras em pé, portal e névoa violeta
@@ -348,7 +360,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  // marcadores
  door(w,'arcadia',[CAP[0],32,CAP[1]],{cam:[0,40,60]});
  door(w,'vila',[VILA[0],34,VILA[1]]);
- door(w,'santuario',w.tplA,{name:'Templo do Ciclo',near:340});
+ door(w,'santuario',w.tplA,{name:'Templo do Ciclo',near:150});
  door(w,'ilhotas',[0,18,-92],{name:'As Três Ilhotas'});
  door(w,'talassa',[TAL[0],30,TAL[1]]);
  door(w,'elevador',anchor(pc,0,26,0),{name:'Poço Central',verb:'Descer pelo'});
@@ -357,9 +369,9 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  hot(w,{id:'vilas',name:'Vilas do Anel Médio',at:[VIL[0][0],islandH(...VIL[0])+9,VIL[0][1]],cam:[18,22,26],lore:'vilas-campo'});
  hot(w,{id:'solar',name:'Campos Solares',at:w.solarA,cam:[40,30,50],lore:'solarpunk'});
  hot(w,{id:'mortos',name:'Poço dos Mortos',at:[PM[0],w.pmY+8,PM[1]],cam:[-14,16,22],lore:'poco-mortos'});
- hot(w,{id:'pocos',name:'Poço Norte',at:anchor(pN,0,18,0),cam:[20,22,30],lore:'pocos',near:250});
- hot(w,{id:'praias',name:'Praias da Lua',at:[-20,4,-48],cam:[-30,30,50],lore:'lua-azul',near:250,f:()=>{if(!EL.lua)setLua(true)}});
- hot(w,{id:'defesas',name:'Defesas contra a Liga',at:[WALL[40][0],12,WALL[40][1]],cam:[40,40,30],lore:'defesas',near:250});
+ hot(w,{id:'pocos',name:'Poço Norte',at:anchor(pN,0,18,0),cam:[20,22,30],lore:'pocos',near:175});
+ hot(w,{id:'praias',name:'Praias da Lua',at:[-20,4,-48],cam:[-30,30,50],lore:'lua-azul',near:175,f:()=>{if(!EL.lua)setLua(true)}});
+ hot(w,{id:'defesas',name:'Defesas contra a Liga',at:[WALL[40][0],12,WALL[40][1]],cam:[40,40,30],lore:'defesas',near:175});
  w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Sobrevoar a ilha',icon:'play',f:()=>{flyPath([{p:[-150,70,40],t:[-30,0,0],d:3},{p:[-60,60,-170],t:[0,0,-70],d:3},{p:[140,60,-60],t:[40,0,0],d:3},{p:[200,50,180],t:[100,0,100],d:3},{p:[10,200,265],t:[0,0,-8],d:3}])}},{l:'Mapa do Pacífico',icon:'up',f:()=>go('regiao')}];
  w.enter=()=>{};
  w.update=(dt,now)=>{const nt=rig.night||0,L=EL.luaK;
