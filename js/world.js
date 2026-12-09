@@ -84,9 +84,32 @@ build(w){const s=w.scene;s.background=C('#05091a');s.fog=new THREE.Fog('#05091a'
 }});
 
 /* ================= 2. A ILHA ================= */
-EL.def('ilha',{title:'Elysium',parent:'regiao',kana:'エリジウム',sub:'A ilha viva',desc:'A pata de gato no Pacífico: a capital no centro, vilas e florestas em volta, montanhas a nordeste e três ilhotas ao norte. Estradas levam às vilas, aos poços e à Ponte-Selo de Talassa; do cais do norte saem as barcas para as ilhotas. Clique nas placas douradas para entrar.',lore:'pata',seed:11,
+/* traçado da ilha (vilas, poços, rio, cais e estradas): usado pela cena e pelo mapa */
+let ILHA_L=null;
+function ilhaLayout(){if(ILHA_L)return ILHA_L;
+ const ringH=(x,z,R)=>{let lo=1e9,hi=-1e9;for(let k=0;k<16;k++){const a=k/16*TAU;for(const q of[R*.45,R]){const h=islandH(x+Math.cos(a)*q,z+Math.sin(a)*q);lo=Math.min(lo,h);hi=Math.max(hi,h)}}return[lo,hi]};
+ const flatSpot=(x0,z0,R,S=10,avoid=[])=>{let best=[x0,z0],bv=1e9;for(let dx=-S;dx<=S;dx+=2)for(let dz=-S;dz<=S;dz+=2){const x=x0+dx,z=z0+dz;if(landSdf(x,z)>-R-4||avoid.some(([a,b,r])=>Math.hypot(x-a,z-b)<r))continue;const[lo,hi]=ringH(x,z,R);const v=hi-lo+Math.hypot(dx,dz)*.04;if(v<bv){bv=v;best=[x,z]}}return best};
+ const VIL=[[-28,54],[4,74],[32,50],[-58,2]].map(v=>flatSpot(v[0],v[1],6,6,[[...VILA,24],[...CAP,30]]));const vAvoid=VIL.map(v=>[...v,18]);
+ const PN=flatSpot(14,-36,7,10),PS=flatSpot(-12,84,6,8,vAvoid),PM=flatSpot(-62,56,5,8,vAvoid);
+ // rio da Vila da Raiz: o mesmo traçado do rio de dentro da vila (escala 0,12), da nascente nos morros do sul até o mar a oeste
+ const RIVP=(()=>{const cv=new THREE.CatmullRomCurve3([[-1.8,19.5],[-5.6,17],[-9.6,15],[-14.1,14.4],[-18.6,15.1],[-23,14.3],[-27.3,13],[-31.6,11.5],[-36,10.3],[-42,9],[-48,8]].map(([x,z])=>V(VILA[0]+x,0,VILA[1]+z)));const out=[];for(const q of cv.getSpacedPoints(90)){out.push(q);if(landSdf(q.x,q.z)>3)break}return out})();
+ const nearRiv=(x,z,r)=>RIVP.some(q=>Math.hypot(q.x-x,q.z-z)<r);
+ // cais do norte: daqui saem as barcas para as três ilhotas
+ const toSea=(x,z,dx,dz)=>{const L=Math.hypot(dx,dz);dx/=L;dz/=L;for(let i=0;i<400&&landSdf(x,z)<0;i++){x+=dx*.4;z+=dz*.4}return[x,z,dx,dz]};
+ const NP=toSea(-14,-30,0,-1),NPL=[NP[0],NP[1]+7],TP=PAW.toes.map(([tx,tz])=>toSea(tx,tz,NP[0]-tx,NP[1]-12-tz));
+ // estradas de terra entre a capital, as vilas, a Vila da Raiz, os poços e o porto; a principal, de pedra, vai da capital ao porto
+ const RA=24.6,RDS=[],RG=new Set(),rk=(x,z)=>Math.round(x/2)+','+Math.round(z/2),onRd=(x,z)=>RG.has(rk(x,z));
+ const road=(a,b,ra,rb,wd=1.4,main)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),A=[a[0]+dx/L*ra,a[1]+dz/L*ra],B=[b[0]-dx/L*rb,b[1]-dz/L*rb];
+  for(const bf of[(fbm(A[0]*.1+3,B[1]*.1,2)-.5)*.5,0]){const l=L-ra-rb,M=[(A[0]+B[0])/2-dz/L*bf*l*.5,(A[1]+B[1])/2+dx/L*bf*l*.5],P=[A,M,B],cv=new THREE.CatmullRomCurve3(P.map(([x,z])=>V(x,0,z))),S=cv.getSpacedPoints(Math.ceil(cv.getLength()));
+   if(S.some(q=>landSdf(q.x,q.z)>-1.6))continue;RDS.push({P,wd,main});const R=wd/2+2.2;S.forEach(q=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.round(q.x/2)*2+i*2,z=Math.round(q.z/2)*2+j*2;if(Math.hypot(x-q.x,z-q.z)<R)RG.add(rk(x,z))}});return}};
+ road(CAP,[56,66],RA,0,2.2,1);VIL.forEach(v=>road(CAP,v,RA,5.3));road(CAP,VILA,RA,8);road(CAP,PN,RA,10);road(CAP,PM,RA,9);road(CAP,[42,24],RA,4);
+ road(PN,NPL,9,0);road(VIL[0],VIL[1],5.3,5.3);road(VIL[1],VIL[2],5.3,5.3);road(VIL[0],VILA,5.3,8);road(VIL[3],VILA,5.3,8);road(VIL[0],PS,5.3,10);
+ {const P=[];let run=[];const flush=()=>{if(run.length>3)RDS.push({P:run,wd:2,main:1,loop:1});run=[]};for(let k=0;k<=72;k++){const a=k/72*TAU+.4,x=CAP[0]+Math.cos(a)*(RA-.6),z=CAP[1]+Math.sin(a)*(RA-.6);if(islandH(x,z)<13.5&&landSdf(x,z)<-3){run.push([x,z]);P.push([x,z])}else flush()}flush();P.forEach(([x,z])=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=Math.round(x/2)*2+i*2,Z=Math.round(z/2)*2+j*2;if(Math.hypot(X-x,Z-z)<3)RG.add(rk(X,Z))}})}
+ RIVP.forEach(q=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.round(q.x/2)*2+i*2,z=Math.round(q.z/2)*2+j*2;if(Math.hypot(x-q.x,z-q.z)<3.4)RG.add(rk(x,z))}});
+ return ILHA_L={ringH,flatSpot,VIL,vAvoid,PN,PS,PM,RIVP,nearRiv,toSea,NP,NPL,TP,RA,RDS,RG,rk,onRd}}
+EL.def('ilha',{title:'Elysium',parent:'regiao',kana:'エリジウム',sub:'A ilha viva',desc:'Clique numa placa dourada para entrar. Aproxime a câmera para ver os detalhes de cada canto.',lore:'pata',seed:11,
 build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.min=30;w.max=560;w.pan=true;w.bound=[0,0,200];w.polar=[.1,PI*.43];
- w.home={p:[0,265,185],t:[0,0,-6]};w.water=[];w.pinNear=175;
+ w.home={p:[22,250,215],t:[22,0,12]};w.water=[];w.pinNear=85;
  const rig=skyRig(w,{R:1800,shadow:190,D:420,ground:'#3d5a2c'});
  // terreno
  const tg=new THREE.PlaneGeometry(400,400,250,250);tg.rotateX(-PI/2);const P=tg.attributes.position,cols=new Float32Array(P.count*3),cc=new THREE.Color();
@@ -116,25 +139,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  w.balloons=gates.map(g=>{const p=WALL[(g+3)%N],b=group(s,[p[0],0,p[1]]);const bl=mesh(new THREE.SphereGeometry(1.6,16,10),std('#f4f1ea',{roughness:.6}),[0,26,0]);bl.scale.set(1,1.15,1);b.add(bl);
   b.add(mesh(new THREE.CylinderGeometry(.03,.03,16,4),std('#8a8f98'),[0,17,0],false));const lm=mesh(new THREE.CylinderGeometry(.45,.45,.3,10),winMat('#c9cfd8','#ff5a4a',1.6),[0,24.2,0],false);w.win.push(lm.material);bl.add(lm);lm.position.set(0,-1.5,0);lm.scale.set(1,.87,1);return bl});
  // lugares que precisam de chão limpo e plano
- const ringH=(x,z,R)=>{let lo=1e9,hi=-1e9;for(let k=0;k<16;k++){const a=k/16*TAU;for(const q of[R*.45,R]){const h=islandH(x+Math.cos(a)*q,z+Math.sin(a)*q);lo=Math.min(lo,h);hi=Math.max(hi,h)}}return[lo,hi]};
- const flatSpot=(x0,z0,R,S=10,avoid=[])=>{let best=[x0,z0],bv=1e9;for(let dx=-S;dx<=S;dx+=2)for(let dz=-S;dz<=S;dz+=2){const x=x0+dx,z=z0+dz;if(landSdf(x,z)>-R-4||avoid.some(([a,b,r])=>Math.hypot(x-a,z-b)<r))continue;const[lo,hi]=ringH(x,z,R);const v=hi-lo+Math.hypot(dx,dz)*.04;if(v<bv){bv=v;best=[x,z]}}return best};
- const VIL=[[-28,54],[4,74],[32,50],[-58,2]].map(v=>flatSpot(v[0],v[1],6,6,[[...VILA,24],[...CAP,30]]));const vAvoid=VIL.map(v=>[...v,18]);
- const PN=flatSpot(14,-36,7,10),PS=flatSpot(-12,84,6,8,vAvoid),PM=flatSpot(-62,56,5,8,vAvoid);
- // rio da Vila da Raiz: o mesmo traçado do rio de dentro da vila (escala 0,12), da nascente nos morros do sul até o mar a oeste
- const RIVP=(()=>{const cv=new THREE.CatmullRomCurve3([[-1.8,19.5],[-5.6,17],[-9.6,15],[-14.1,14.4],[-18.6,15.1],[-23,14.3],[-27.3,13],[-31.6,11.5],[-36,10.3],[-42,9],[-48,8]].map(([x,z])=>V(VILA[0]+x,0,VILA[1]+z)));const out=[];for(const q of cv.getSpacedPoints(90)){out.push(q);if(landSdf(q.x,q.z)>3)break}return out})();
- const nearRiv=(x,z,r)=>RIVP.some(q=>Math.hypot(q.x-x,q.z-z)<r);
- // cais do norte: daqui saem as barcas para as três ilhotas
- const toSea=(x,z,dx,dz)=>{const L=Math.hypot(dx,dz);dx/=L;dz/=L;for(let i=0;i<400&&landSdf(x,z)<0;i++){x+=dx*.4;z+=dz*.4}return[x,z,dx,dz]};
- const NP=toSea(-14,-30,0,-1),NPL=[NP[0],NP[1]+7],TP=PAW.toes.map(([tx,tz])=>toSea(tx,tz,NP[0]-tx,NP[1]-12-tz));
- // estradas de terra entre a capital, as vilas, a Vila da Raiz, os poços e o porto; a principal, de pedra, vai da capital ao porto
- const RA=24.6,RDS=[],RG=new Set(),rk=(x,z)=>Math.round(x/2)+','+Math.round(z/2),onRd=(x,z)=>RG.has(rk(x,z));
- const road=(a,b,ra,rb,wd=1.4,main)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),A=[a[0]+dx/L*ra,a[1]+dz/L*ra],B=[b[0]-dx/L*rb,b[1]-dz/L*rb];
-  for(const bf of[(fbm(A[0]*.1+3,B[1]*.1,2)-.5)*.5,0]){const l=L-ra-rb,M=[(A[0]+B[0])/2-dz/L*bf*l*.5,(A[1]+B[1])/2+dx/L*bf*l*.5],P=[A,M,B],cv=new THREE.CatmullRomCurve3(P.map(([x,z])=>V(x,0,z))),S=cv.getSpacedPoints(Math.ceil(cv.getLength()));
-   if(S.some(q=>landSdf(q.x,q.z)>-1.6))continue;RDS.push({P,wd,main});const R=wd/2+2.2;S.forEach(q=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.round(q.x/2)*2+i*2,z=Math.round(q.z/2)*2+j*2;if(Math.hypot(x-q.x,z-q.z)<R)RG.add(rk(x,z))}});return}};
- road(CAP,[56,66],RA,0,2.2,1);VIL.forEach(v=>road(CAP,v,RA,5.3));road(CAP,VILA,RA,8);road(CAP,PN,RA,10);road(CAP,PM,RA,9);road(CAP,[42,24],RA,4);
- road(PN,NPL,9,0);road(VIL[0],VIL[1],5.3,5.3);road(VIL[1],VIL[2],5.3,5.3);road(VIL[0],VILA,5.3,8);road(VIL[3],VILA,5.3,8);road(VIL[0],PS,5.3,10);
- {const P=[];let run=[];const flush=()=>{if(run.length>3)RDS.push({P:run,wd:2,main:1,loop:1});run=[]};for(let k=0;k<=72;k++){const a=k/72*TAU+.4,x=CAP[0]+Math.cos(a)*(RA-.6),z=CAP[1]+Math.sin(a)*(RA-.6);if(islandH(x,z)<13.5&&landSdf(x,z)<-3){run.push([x,z]);P.push([x,z])}else flush()}flush();P.forEach(([x,z])=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const X=Math.round(x/2)*2+i*2,Z=Math.round(z/2)*2+j*2;if(Math.hypot(X-x,Z-z)<3)RG.add(rk(X,Z))}})}
- RIVP.forEach(q=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.round(q.x/2)*2+i*2,z=Math.round(q.z/2)*2+j*2;if(Math.hypot(x-q.x,z-q.z)<3.4)RG.add(rk(x,z))}});
+ const {ringH,flatSpot,VIL,vAvoid,PN,PS,PM,RIVP,nearRiv,toSea,NP,NPL,TP,RA,RDS,RG,rk,onRd}=ilhaLayout();
  const SOL=[44,24];const keep=[[...CAP,30],[...VILA,20],[...NPL,6],[...SOL,17],[...PN,15],[...PS,10],[...PM,10],...VIL.map(v=>[...v,22])];const clearOf=(x,z)=>!keep.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&!onRd(x,z);
  RDS.forEach(r=>vlPath(s,r.P,r.wd,(x,z)=>islandH(x,z)+.2,r.main?{c0:'#d9d3c4',c1:'#bdb6a6'}:{c0:'#c4ad80',c1:'#a38c64'}));
  // o rio: margem, água por cima, pedras na nascente e pontes onde as estradas cruzam
@@ -358,20 +363,20 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  // bichos: baleias fora da muralha, golfinhos e tartarugas na laguna, raias em Kaze-jima, gaivotas, cervos e ovelhas (js/fauna.js)
  faIlha(w,s);
  // marcadores
- door(w,'arcadia',[CAP[0],32,CAP[1]],{cam:[0,40,60]});
+ door(w,'arcadia',[CAP[0],32,CAP[1]],{cam:[0,40,60],pri:.55});
  door(w,'vila',[VILA[0],34,VILA[1]]);
- door(w,'santuario',w.tplA,{name:'Templo do Ciclo',near:150});
+ door(w,'santuario',w.tplA,{name:'Templo do Ciclo',near:95});
  door(w,'ilhotas',[0,18,-92],{name:'As Três Ilhotas'});
  door(w,'talassa',[TAL[0],30,TAL[1]]);
- door(w,'elevador',anchor(pc,0,26,0),{name:'Poço Central',verb:'Descer pelo'});
+ door(w,'elevador',anchor(pc,0,26,0),{name:'Poço Central',verb:'Descer pelo',near:95});
  hot(w,{id:'muralha',name:'Muralha das Marés',at:[WALL[150][0],10,WALL[150][1]],cam:[-40,40,40],lore:'muralha'});
  hot(w,{id:'montes',name:'Montes do Vigia',at:[MONT[0],46,MONT[1]],cam:[60,40,70],lore:'montes'});
  hot(w,{id:'vilas',name:'Vilas do Anel Médio',at:[VIL[0][0],islandH(...VIL[0])+9,VIL[0][1]],cam:[18,22,26],lore:'vilas-campo'});
  hot(w,{id:'solar',name:'Campos Solares',at:w.solarA,cam:[40,30,50],lore:'solarpunk'});
  hot(w,{id:'mortos',name:'Poço dos Mortos',at:[PM[0],w.pmY+8,PM[1]],cam:[-14,16,22],lore:'poco-mortos'});
- hot(w,{id:'pocos',name:'Poço Norte',at:anchor(pN,0,18,0),cam:[20,22,30],lore:'pocos',near:175});
- hot(w,{id:'praias',name:'Praias da Lua',at:[-20,4,-48],cam:[-30,30,50],lore:'lua-azul',near:175,f:()=>{if(!EL.lua)setLua(true)}});
- hot(w,{id:'defesas',name:'Defesas contra a Liga',at:[WALL[40][0],12,WALL[40][1]],cam:[40,40,30],lore:'defesas',near:175});
+ hot(w,{id:'pocos',name:'Poço Norte',at:anchor(pN,0,18,0),cam:[20,22,30],lore:'pocos'});
+ hot(w,{id:'praias',name:'Praias da Lua',at:[-20,4,-48],cam:[-30,30,50],lore:'lua-azul',f:()=>{if(!EL.lua)setLua(true)}});
+ hot(w,{id:'defesas',name:'Defesas contra a Liga',at:[WALL[40][0],12,WALL[40][1]],cam:[40,40,30],lore:'defesas'});
  w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Sobrevoar a ilha',icon:'play',f:()=>{flyPath([{p:[-150,70,40],t:[-30,0,0],d:3},{p:[-60,60,-170],t:[0,0,-70],d:3},{p:[140,60,-60],t:[40,0,0],d:3},{p:[200,50,180],t:[100,0,100],d:3},{p:[10,200,265],t:[0,0,-8],d:3}])}},{l:'Mapa do Pacífico',icon:'up',f:()=>go('regiao')}];
  w.enter=()=>{};
  w.update=(dt,now)=>{const nt=rig.night||0,L=EL.luaK;

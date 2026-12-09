@@ -229,7 +229,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   wp.project(camera);if(wp.z>1||Math.abs(wp.x)>1.08||Math.abs(wp.y)>1.08){if(el.style.display!=='none')el.style.display='none';continue}
   if(el.style.display!=='flex'){el.classList.remove('mini');el.style.display='flex';el._w=0;el._y=null;el._x=null}el.classList.toggle('hov',hoverId===h.id);el.classList.toggle('act',selId===h.id);if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}
   const x=(wp.x*.5+.5)*W,y=(-wp.y*.5+.5)*H;
-  if(h.kind==='exit')LB.push({el,x,y,w:el._w,h:el._h,id:h.id,k:dd*(el._full?.8:1)});else PB.push({el,h,x,y})}
+  if(h.kind==='exit')LB.push({el,x,y,w:el._w,h:el._h,id:h.id,k:dd*(el._full?.8:1)*(h.pri||1)});else PB.push({el,h,x,y})}
  // placas de entrada: a mais perto da câmera fica inteira; as que encostariam nela viram só o ícone (o nome volta ao passar o mouse)
  LB.sort((a,b)=>a.k-b.k);const placed=[],hit=(P,x,y,w,h)=>Math.abs(P.x-x)<(P.w+w)/2+6&&y<P.y+P.h+4&&y+h+4>P.y;
  for(const L of LB){const el=L.el,big=hoverId===L.id||selId===L.id,mini=!big&&placed.some(P=>hit(P,L.x,L.y-14-L.h,L.w,L.h)),w=mini?36:L.w,hh=mini?36:L.h;
