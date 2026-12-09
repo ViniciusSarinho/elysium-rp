@@ -635,7 +635,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',170,660);w.min=12;w.max=2
   w.flagsM.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.4);w.vflags.forEach((b,k)=>b.rotation.y=Math.sin(now*1.2+k)*.18)};
 }});
 /* ================= VILA DA RAIZ ================= */
-EL.def('vila',{title:'Vila da Raiz',parent:'ilha',kana:'ねっこの村',sub:'Casas dentro das árvores antigas',desc:'Uma vila na floresta: as famílias mais antigas moram em casas-tronco ligadas por pontes de corda, e outras em casas grandes de madeira, pedra e vidro, como a dos Fuujin. No centro, o pátio murado do Templo do Ciclo, aos pés da Árvore-Avó; entra-se pelo Portal da Espiral, onde começa a estrada para a capital.',lore:'vila-raiz',seed:51,
+EL.def('vila',{title:'Vila da Raiz',parent:'ilha',kana:'ねっこの村',sub:'Casas dentro das árvores antigas',desc:'Uma vila na floresta, a oeste da capital. No centro fica o pátio do Templo do Ciclo, aos pés da Árvore-Avó, cercado pelas casas-tronco. Em volta: a praça da feira, a Encosta das Lanternas, o rio com o moinho e as palafitas, os campos e as casas na árvore. A estrada para a capital começa no Portal da Espiral.',lore:'vila-raiz',seed:51,
 build(w){const s=w.scene;s.fog=new THREE.Fog('#bcd8c8',180,1250);w.min=14;w.max=420;w.home={p:[-112,64,176],t:[-22,4,50]};w.polar=[.12,PI*.47];w.bound=[-30,50,140];w.water=[];w.bloom=.6;
  skyRig(w,{R:2200,shadow:140,D:320,ground:'#2f4a2a'});
  // o mesmo mapa do Templo do Ciclo: mesmas casas, mesma estrada, mesmo rio, mesmo pátio
@@ -875,6 +875,7 @@ function stEnv(w,s,o={}){setSeed(4242);
  // bairros novos, ofícios e casas em vários estilos (js/vila.js)
  w._smkExtra=[];const BXR=vlBairros(w,s,o,homes);w._smkExtra.forEach(p=>smk.push(p));
  w.smk=vlSmoke(s,smk);
+ faVila(w,s);
  // floresta em volta (folhosas perto, coníferas longe), sem cobrir a estrada nem a vila
  const CLR=[[...VX.praca,11],[...VX.fuujin,17],[...VX.moinho,13],[...VX.t3,12],[...VX.devol,9],...BXR.clr];BXR.lp.forEach(L=>{const cv=new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)));cv.getSpacedPoints(Math.ceil(cv.getLength()/2)).forEach(q=>LP.push(q))});
  const near=(x,z,r)=>{for(const h of homes){if(Math.hypot(x-h.g.position.x,z-h.g.position.z)<r)return true}for(const[a,b,c]of CLR){if(Math.hypot(x-a,z-b)<c+r)return true}for(const q of LP){if(Math.hypot(x-q.x,z-q.z)<r+1.5)return true}if(rivD(x,z)<r+10)return true;const u=w.road;for(let k=0;k<=40;k++){const q=u.getPointAt(k/40);if(Math.hypot(x-q.x,z-q.z)<r+3)return true}return false};

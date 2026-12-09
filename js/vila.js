@@ -154,6 +154,9 @@ function vlBairros(w,s,o,homes){const K=vkKit(),CLR=[],LN=[],BX={};const ok=(x,z
   [[0,1],[0,2],[2,3],[1,3]].forEach(([a,b])=>{if(!R[a]||!R[b])return;const A=R[a].plat,B2=R[b].plat,d=B2.clone().sub(A).setY(0).normalize();vlBridge(s,A.clone().addScaledVector(d,4.3),B2.clone().addScaledVector(d,-4.3),{lights:true})})}
  // --- caminhos que ligam tudo ---
  vlLigar(w,K,homes,BX,LN);
+ // cercado das ovelhas atrás do celeiro, com o portão virado para ele e um cocho
+ {const c=[-178,62],R=11.5,F=[];for(let k=0;k<=20;k++){const a=.25+k/20*TAU*.93;F.push([c[0]+Math.cos(a)*R,c[1]+Math.sin(a)*R])}vkFence(K,F);CLR.push([...c,14]);
+  K.at(c[0]+4,stH(c[0]+4,c[1]-3),c[1]-3,.4);K.box(2.4,.5,.8,'#7a5a3e',[0,.35,0]);K.box(2.2,.1,.6,'#5aa0c0',[0,.58,0])}
  // ruelas novas
  LN.forEach((L,i)=>vlPath(s,L,1.8,stH));
  K.smk.forEach(p=>w._smkExtra.push(p));K.flush(w,s);

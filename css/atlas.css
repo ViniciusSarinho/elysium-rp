@@ -185,6 +185,8 @@ body.names .pin span{opacity:1;transform:none}
 .door .dk svg{width:17px;height:17px;color:#f6dea4}
 .door small{display:block;font:700 9.5px Figtree;letter-spacing:.14em;text-transform:uppercase;opacity:.7;line-height:1;margin-bottom:1px}
 .door span{line-height:1.15}
+.door.mini{--dsh:var(--oct);width:36px;height:36px;padding:0;gap:0;justify-content:center}.door.mini span{display:none}.door.mini .dk{margin:0}
+.pin{transition:opacity .25s}.pin.cov{opacity:0;pointer-events:none}
 .door:hover,.door.hov{filter:drop-shadow(0 0 12px rgba(255,220,150,.8)) brightness(1.06)}
 .door.hov::after{background:var(--grain),linear-gradient(180deg,#fff3d4,#e8c27c)}
 #tip{position:fixed;z-index:22;pointer-events:none;background:var(--grain),rgba(6,10,30,.95);border:1px solid var(--line);border-radius:3px;padding:7px 11px;font-size:13.5px;max-width:300px;display:none}

@@ -51,7 +51,7 @@ function ilMist(R,col,op,sc){return new THREE.ShaderMaterial({transparent:true,d
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform float uT,uO,uS;uniform vec3 uC;varying vec2 vU;'+IL_NOISE+'void main(){vec2 p=vU-.5;float r=length(p)*2.;float n=ilf(vU*uS+vec2(uT*.012,uT*.008))*.65+ilf(vU*uS*2.3-vec2(uT*.02,0.))*.35;float a=smoothstep(.42,.78,n)*(1.-smoothstep(.55,1.,r))*uO;if(a<.004)discard;gl_FragColor=vec4(uC,a);}'})}
 
-EL.def('ilhotas',{title:'As Três Ilhotas',parent:'ilha',kana:'みっつのゆび',sub:'Os dedos da pata',desc:'Ao norte da ilha principal, três ilhas grandes onde a adaptação quase não reage. Hotaru-jima tem bambuzais, socalcos, o lago das carpas e o retiro dos Ouvintes. Shiro-jima é uma montanha de árvores brancas e névoa, com a laguna do Portal do Véu. Kaze-jima é um planalto de penhascos, com o campo dos sinos, o farol e o ninho das raias.',lore:'ilhotas',seed:81,
+EL.def('ilhotas',{title:'As Três Ilhotas',parent:'ilha',kana:'みっつのゆび',sub:'Os dedos da pata',desc:'Ao norte da ilha principal, três ilhas menores onde a adaptação quase não reage. Hotaru-jima tem bambuzais, socalcos, o lago das carpas e o retiro dos Ouvintes. Shiro-jima é uma montanha de árvores brancas e névoa, com a laguna do Portal do Véu. Kaze-jima é um planalto de penhascos, com o campo dos sinos, o farol e o ninho das raias.',lore:'ilhotas',seed:81,
 build(w){const s=w.scene;s.fog=new THREE.Fog('#d6e8f2',520,1900);w.min=14;w.max=900;w.home={p:[0,340,470],t:[0,10,-40]};w.polar=[.15,PI*.46];w.bound=[0,-50,440];w.water=[];w.bloom=.55;
  const rig=skyRig(w,{R:2600,shadow:330,D:700});const[HI,SI,KI]=IL.I;w.win.push(ilShoji());
  // lugares que pedem chão plano

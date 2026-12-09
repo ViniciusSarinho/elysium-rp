@@ -222,19 +222,22 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  if(cur.bound){const b=cur.bound,t=controls.target;const d=Math.hypot(t.x-b[0],t.z-b[1]);if(d>b[2]){const k=b[2]/d;const nx=b[0]+(t.x-b[0])*k,nz=b[1]+(t.z-b[1])*k;camera.position.x+=nx-t.x;camera.position.z+=nz-t.z;t.x=nx;t.z=nz}}
  if(EL.auto&&!EL.lua){EL.hour=(EL.hour+dt*.25)%24;clockUI()}
  EL.luaK+=((EL.lua?1:0)-EL.luaK)*Math.min(1,dt*1.6);
- if(cur.rig)cur.rig.update();cur.update(dt,now);
- const W=innerWidth,H=innerHeight;const LB=[];
- for(let i=0;i<cur.hots.length;i++){const h=cur.hots[i],el=lblEls[i];h.anc.getWorldPosition(wp);const dd=camera.position.distanceTo(wp);
-  if((h.near&&dd>h.near&&selId!==h.id)||(h.far&&dd<h.far)||(h.show&&!h.show())){if(el.style.display!=='none')el.style.display='none';continue}
+ if(cur.rig)cur.rig.update();cur.update(dt,now);if(cur.fa)for(const a of cur.fa)if(a.up)a.up(dt,now);
+ const W=innerWidth,H=innerHeight;const LB=[],PB=[];
+ for(let i=0;i<cur.hots.length;i++){const h=cur.hots[i],el=lblEls[i];h.anc.getWorldPosition(wp);const dd=camera.position.distanceTo(wp),nr=h.near||(h.kind!=='exit'?cur.pinNear:0);
+  if((nr&&dd>nr&&selId!==h.id)||(h.far&&dd<h.far)||(h.show&&!h.show())){if(el.style.display!=='none')el.style.display='none';continue}
   wp.project(camera);if(wp.z>1||Math.abs(wp.x)>1.08||Math.abs(wp.y)>1.08){if(el.style.display!=='none')el.style.display='none';continue}
-  if(el.style.display!=='flex'){el.style.display='flex';el._w=0;el._y=null}el.classList.toggle('hov',hoverId===h.id);el.classList.toggle('act',selId===h.id);if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}
+  if(el.style.display!=='flex'){el.classList.remove('mini');el.style.display='flex';el._w=0;el._y=null}el.classList.toggle('hov',hoverId===h.id);el.classList.toggle('act',selId===h.id);if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}
   const x=(wp.x*.5+.5)*W,y=(-wp.y*.5+.5)*H;
-  if(h.kind==='exit')LB.push({el,x,y,w:el._w,h:el._h});else{el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.zIndex=hoverId===h.id||selId===h.id?3:1}}
- // só as portas disputam espaço; a ordem é fixa (não muda com o mouse) e a altura desliza suave, sem saltos
- const placed=[];
- for(const L of LB){let y=L.y-14-L.h,tries=0;const near=(P,yy)=>Math.abs(P.x-L.x)<(P.w+L.w)/2+6&&yy<P.y+P.h+4&&yy+L.h+4>P.y;
-  while(tries<4){const P=placed.filter(P=>near(P,y));if(!P.length)break;y=Math.min(...P.map(P=>P.y))-L.h-6;tries++}
-  placed.push({x:L.x,y,w:L.w,h:L.h});const el=L.el;el._y=el._y==null?y:el._y+(y-el._y)*.22;
-  el.style.transform=`translate(${L.x.toFixed(1)}px,${el._y.toFixed(1)}px) translate(-50%,0)`;el.style.setProperty('--stem',Math.max(10,L.y-el._y-L.h).toFixed(0)+'px')}
+  if(h.kind==='exit')LB.push({el,x,y,w:el._w,h:el._h,id:h.id,k:dd*(el._full?.8:1)});else PB.push({el,h,x,y})}
+ // placas de entrada: a mais perto da câmera fica inteira; as que encostariam nela viram só o ícone (o nome volta ao passar o mouse)
+ LB.sort((a,b)=>a.k-b.k);const placed=[],hit=(P,x,y,w,h)=>Math.abs(P.x-x)<(P.w+w)/2+6&&y<P.y+P.h+4&&y+h+4>P.y;
+ for(const L of LB){const el=L.el,big=hoverId===L.id||selId===L.id,mini=!big&&placed.some(P=>hit(P,L.x,L.y-14-L.h,L.w,L.h)),w=mini?36:L.w,hh=mini?36:L.h;
+  let y=L.y-14-hh,tries=0;while(tries<3){const P=placed.filter(P=>hit(P,L.x,y,w,hh));if(!P.length)break;y=Math.min(...P.map(P=>P.y))-hh-6;tries++}
+  el.classList.toggle('mini',mini);el._full=!mini;placed.push({x:L.x,y,w,h:hh});el._y=el._y==null?y:el._y+(y-el._y)*.22;
+  el.style.transform=`translate(${L.x.toFixed(1)}px,${el._y.toFixed(1)}px) translate(-50%,0)`;el.style.zIndex=big?4:mini?1:2}
+ // losangos: somem quando ficam debaixo de uma placa ou em cima de outro losango
+ const pp=[];for(const P of PB){const el=P.el,act=hoverId===P.h.id||selId===P.h.id,cov=!act&&(placed.some(Q=>Math.abs(Q.x-P.x)<Q.w/2+10&&P.y>Q.y-10&&P.y<Q.y+Q.h+24)||pp.some(Q=>Math.hypot(Q[0]-P.x,Q[1]-P.y)<28));
+  el.classList.toggle('cov',cov);if(!cov)pp.push([P.x,P.y]);el.style.transform=`translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px)`;el.style.zIndex=act?3:1}
  if(EL.grain)EL.grain.uniforms.t.value=now%10;
  try{if(composer)composer.render();else renderer.render(cur.scene,camera)}catch(err){console.error(err);if(++fails>3)composer=null}}

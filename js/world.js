@@ -84,9 +84,9 @@ build(w){const s=w.scene;s.background=C('#05091a');s.fog=new THREE.Fog('#05091a'
 }});
 
 /* ================= 2. A ILHA ================= */
-EL.def('ilha',{title:'Elysium',parent:'regiao',kana:'エリジウム',sub:'A ilha viva',desc:'Uma pata de gato no meio do Pacífico: a almofada principal com a capital, as vilas e as montanhas, e três ilhotas ao norte. A Muralha das Marés fica longe das praias, deixando o mar livre. Clique nas placas douradas para entrar em cada lugar.',lore:'pata',seed:11,
+EL.def('ilha',{title:'Elysium',parent:'regiao',kana:'エリジウム',sub:'A ilha viva',desc:'Uma pata de gato no meio do Pacífico: a almofada principal com a capital, as vilas e as montanhas, e três ilhotas ao norte. Estradas de terra ligam a capital às vilas, aos poços e ao porto. Entre a praia e a Muralha das Marés o mar é livre: golfinhos, tartarugas e gaivotas; fora dela ficam as baleias e as criaturas grandes. Clique nas placas douradas para entrar.',lore:'pata',seed:11,
 build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.min=30;w.max=560;w.pan=true;w.bound=[0,0,200];w.polar=[.1,PI*.43];
- w.home={p:[0,265,185],t:[0,0,-6]};w.water=[];
+ w.home={p:[0,265,185],t:[0,0,-6]};w.water=[];w.pinNear=240;
  const rig=skyRig(w,{R:1800,shadow:190,D:420,ground:'#3d5a2c'});
  // terreno
  const tg=new THREE.PlaneGeometry(400,400,250,250);tg.rotateX(-PI/2);const P=tg.attributes.position,cols=new Float32Array(P.count*3),cc=new THREE.Color();
@@ -215,6 +215,11 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  const shrine=(x,z,ry)=>{const h=islandH(x,z),g=group(s,[x,h,z],ry);const st=std('#d9d4c7');g.add(mesh(new THREE.CylinderGeometry(.3,.35,4,8),st,[-1.6,2,0]),mesh(new THREE.CylinderGeometry(.3,.35,4,8),st,[1.6,2,0]),mesh(new THREE.BoxGeometry(4.4,.4,.6),st,[0,4.1,0]));const sp=mesh(new THREE.TorusGeometry(.55,.12,6,20),glowM('#7fd8ff',1.6),[0,3.2,0],false);g.add(sp);return g};
  [[-20,-20,.3],[18,40,1],[-52,40,-.4],[-74,-52,.6],[60,-50,-.5],[44,62,.2]].forEach(a=>shrine(...a));
  const tpl=shrine(VILA[0]+6,VILA[1]+9,.6);tpl.scale.setScalar(1.6);pick(w,tpl,'go-santuario');
+ // farol: base de pedra, torre listrada, lanterna que acende à noite e um facho que gira
+ w.farois=[];const farol=(L,y0=0)=>{const lh=group(s,[L[0],y0,L[1]]),wh=std('#f4f1ea',{roughness:.6}),rd=std('#a8323e',{roughness:.6});lh.add(mesh(new THREE.CylinderGeometry(2.6,3.2,3,10),std('#8d877e',{flatShading:true}),[0,.4,0]));
+  [0,1,2,3].forEach(k=>lh.add(mesh(new THREE.CylinderGeometry(1.13-k*.12,1.25-k*.12,2,14),k%2?rd:wh,[0,2.9+k*2,0])));lh.add(mesh(new THREE.CylinderGeometry(1.3,1.3,.25,14),std('#3a3a44'),[0,9.95,0]));
+  const lamp=mesh(new THREE.CylinderGeometry(.7,.7,1.2,12),winMat('#fff6d8','#ffd27f',2.2),[0,10.7,0],false);w.win.push(lamp.material);lh.add(lamp);lh.add(mesh(new THREE.ConeGeometry(1,.9,12),rd,[0,11.75,0]));
+  const bm=new THREE.Mesh(new THREE.ConeGeometry(2.2,26,16,1,true).rotateZ(-PI/2).translate(13,0,0),addM('#ffe7a8',0,{side:THREE.DoubleSide}));bm.position.y=10.7;lh.add(bm);w.farois.push(bm);return lh};
  // porto e Ponte-Selo
  {const port=[58,70],ph=islandH(...port);const pg=group(s,[port[0],0,port[1]]);
   pg.add(inst(new THREE.BoxGeometry(1,1,1),std('#c9c3b5'),6,(o,i)=>{o.position.set(-2+i*3.2,.6,4+i*.8);o.rotation.y=-.8;o.scale.set(1.4,1.2,9)}));
@@ -222,10 +227,14 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   const pyl=[];for(let k=1;k<10;k++)pyl.push(a.clone().lerp(b,k/10));s.add(inst(new THREE.CylinderGeometry(.5,.6,1,8),std('#d9dbe0'),pyl.length,(o,i)=>{o.position.set(pyl[i].x,1,pyl[i].z);o.scale.set(1,5,1)}));
   const lights=pts(40,i=>{const p=a.clone().lerp(b,i/40);return[p.x,4.4,p.z,'#ffe7a8']},1.6,{opacity:.9});s.add(lights);w.bridge={a,b};pick(w,br,'go-talassa');
   {let L=null,bv=1e9;for(let k=0;k<48;k++){const an=k/48*TAU,x=port[0]+Math.cos(an)*12,z=port[1]+Math.sin(an)*12,v=Math.abs(landSdf(x,z)-1.5)+(Math.hypot(x-a.x,z-a.z)<8?9:0);if(v<bv){bv=v;L=[x,z]}}
-   const lh=group(s,[L[0],0,L[1]]),wh=std('#f4f1ea',{roughness:.6}),rd=std('#a8323e',{roughness:.6});lh.add(mesh(new THREE.CylinderGeometry(2.6,3.2,3,10),std('#8d877e',{flatShading:true}),[0,.4,0]));
-   [0,1,2,3].forEach(k=>lh.add(mesh(new THREE.CylinderGeometry(1.25-k*.12-.12,1.25-k*.12,2,14),k%2?rd:wh,[0,2.9+k*2,0])));lh.add(mesh(new THREE.CylinderGeometry(1.3,1.3,.25,14),std('#3a3a44'),[0,9.95,0]));
-   const lamp=mesh(new THREE.CylinderGeometry(.7,.7,1.2,12),winMat('#fff6d8','#ffd27f',2.2),[0,10.7,0],false);w.win.push(lamp.material);lh.add(lamp);lh.add(mesh(new THREE.ConeGeometry(1,.9,12),rd,[0,11.75,0]));
-   const bm=new THREE.Mesh(new THREE.ConeGeometry(2.2,26,16,1,true).rotateZ(-PI/2).translate(13,0,0),addM('#ffe7a8',0,{side:THREE.DoubleSide}));bm.position.y=10.7;lh.add(bm);w.farol=bm;pick(w,lh,'go-talassa')}}
+   pick(w,farol(L),'go-talassa')}}
+ // farol de Kaze-jima, na ponta norte da ilhota do vento
+ {const[kx,kz]=PAW.toes[2];let L=null,bv=1e9;for(let k=0;k<64;k++){const an=k/64*TAU,x=kx+Math.cos(an)*15,z=kz+Math.sin(an)*15,sd=landSdf(x,z);if(sd>-1.5)continue;const v=z-x*.4;if(v<bv){bv=v;L=[x,z]}}if(L)farol(L,islandH(...L))}
+ // dirigíveis solares sobre a capital
+ w.airs=[0,1].map(k=>{const g=group(s);const hull=mesh(new THREE.SphereGeometry(1,24,12),std('#eef2ee',{roughness:.5}),[0,0,0]);hull.scale.set(7,2.3,2.3);g.add(hull);
+  g.add(mesh(new THREE.CylinderGeometry(2.36,2.36,.5,24).rotateZ(PI/2),std('#5f9c4b'),[2.4,0,0],false));const pv=mesh(new THREE.BoxGeometry(6,.12,2.2),std('#24345a',{metalness:.5,roughness:.25}),[0,2.25,0]);pv.rotation.z=.04;g.add(pv);
+  g.add(mesh(new THREE.BoxGeometry(2.4,.8,.9),winMat('#e9e3d4','#ffd27f',1.3),[0,-2.5,0]));g.children[g.children.length-1].material&&w.win.push(g.children[g.children.length-1].material);
+  [-1,1].forEach(sd=>g.add(mesh(new THREE.BoxGeometry(1.4,.08,1.6),std('#cfd4d0'),[-6,0,sd*1.2],false)));g.userData={a:k*PI,r:38+k*10,h:34+k*6,sp:.045-k*.012};return g});
  // Talassa
  {const T=group(s,[TAL[0],0,TAL[1]]);const plat=std('#e8eff2',{roughness:.5}),tw=winMat('#c5e6f2','#8fe3ff',1.3,{metalness:.35,roughness:.2});w.win.push(tw);
   [[0,0,11],[18,-10,7],[16,12,7.5],[-4,19,6],[30,2,5.5],[4,-19,6],[-17,6,5]].forEach(([x,z,r],k)=>{T.add(mesh(new THREE.CylinderGeometry(r,r,1.6,40),plat,[x,.8,z]));const n=k?3:6;for(let j=0;j<n;j++){const a=j/n*TAU,d=r*.5,h=rr(4,k?10:16);T.add(mesh(new THREE.CylinderGeometry(rr(.9,1.6),rr(1.2,1.9),h,10),tw,[x+Math.cos(a)*d,1.6+h/2,z+Math.sin(a)*d]))}});
@@ -247,6 +256,8 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  // nuvens
  w.clouds=[];for(let k=0;k<9;k++){const ca=rr(0,TAU),cr=rr(175,260),cg=group(s,[Math.cos(ca)*cr,rr(60,85),Math.sin(ca)*cr]);cg.userData.a=ca;cg.userData.r=cr;for(let j=0;j<5;j++)cg.add(mesh(new THREE.SphereGeometry(rr(6,11),12,8),std('#ffffff',{roughness:1,transparent:true,opacity:.6,depthWrite:false}),[rr(-12,12),rr(-2,2),rr(-6,6)],false));cg.children.forEach(c=>c.scale.y=.45);w.clouds.push(cg)}
 
+ // bichos: baleias fora da muralha, golfinhos e tartarugas na laguna, raias em Kaze-jima, gaivotas, cervos e ovelhas (js/fauna.js)
+ faIlha(w,s);
  // marcadores
  door(w,'arcadia',[CAP[0],32,CAP[1]],{cam:[0,40,60]});
  door(w,'vila',[VILA[0],40,VILA[1]]);
@@ -259,16 +270,16 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  hot(w,{id:'vilas',name:'Vilas do Anel Médio',at:[VIL[0][0],islandH(...VIL[0])+9,VIL[0][1]],cam:[18,22,26],lore:'vilas-campo'});
  hot(w,{id:'solar',name:'Campos Solares',at:w.solarA,cam:[40,30,50],lore:'solarpunk'});
  hot(w,{id:'mortos',name:'Poço dos Mortos',at:[PM[0],w.pmY+8,PM[1]],cam:[-14,16,22],lore:'poco-mortos'});
- hot(w,{id:'pocos',name:'Poço Norte',at:anchor(pN,0,18,0),cam:[20,22,30],lore:'pocos',near:330});
- hot(w,{id:'praias',name:'Praias da Lua',at:[-20,4,-48],cam:[-30,30,50],lore:'lua-azul',near:330,f:()=>{if(!EL.lua)setLua(true)}});
- hot(w,{id:'defesas',name:'Defesas contra a Liga',at:[WALL[40][0],12,WALL[40][1]],cam:[40,40,30],lore:'defesas',near:330});
+ hot(w,{id:'pocos',name:'Poço Norte',at:anchor(pN,0,18,0),cam:[20,22,30],lore:'pocos',near:250});
+ hot(w,{id:'praias',name:'Praias da Lua',at:[-20,4,-48],cam:[-30,30,50],lore:'lua-azul',near:250,f:()=>{if(!EL.lua)setLua(true)}});
+ hot(w,{id:'defesas',name:'Defesas contra a Liga',at:[WALL[40][0],12,WALL[40][1]],cam:[40,40,30],lore:'defesas',near:250});
  w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Sobrevoar a ilha',icon:'play',f:()=>{flyPath([{p:[-150,70,40],t:[-30,0,0],d:3},{p:[-60,60,-170],t:[0,0,-70],d:3},{p:[140,60,-60],t:[40,0,0],d:3},{p:[200,50,180],t:[100,0,100],d:3},{p:[10,200,265],t:[0,0,-8],d:3}])}},{l:'Mapa do Pacífico',icon:'up',f:()=>go('regiao')}];
  w.enter=()=>{};
  w.update=(dt,now)=>{const nt=rig.night||0,L=EL.luaK;
   if(w.train){const a=now*.35;w.train.position.set(Math.cos(a)*15,3.8,Math.sin(a)*15);w.train.rotation.y=-a}
   w.mills.forEach((m,k)=>m.rotation.z=now*(1.2+k*.1));w.vpeople.forEach(v=>v.update(now));{const p=w.pmMist.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*.5;if(y>8)y=0;p.setY(i,y)}p.needsUpdate=true}w.turb.forEach((t,k)=>t.rotation.z=now*(1.6+k*.07));
   if(w.beams)w.beams.forEach(m=>m.opacity=.02+nt*.12+L*.1);w.cabs.forEach(([c,H2],k)=>{c.position.y=2+(Math.sin(now*.3+k*2)*.5+.5)*(H2-4)});
-  w.tcry.rotation.y+=dt*.6;if(w.farol){w.farol.rotation.y=now*.9;w.farol.material.opacity=nt*.22}
+  w.tcry.rotation.y+=dt*.6;w.farois.forEach((b,k)=>{b.rotation.y=now*.9+k*2;b.material.opacity=nt*.22});w.airs.forEach(g=>{const u=g.userData,a=u.a+now*u.sp;g.position.set(CAP[0]+Math.cos(a)*u.r,u.h+Math.sin(now*.4+u.r)*.8,CAP[1]+Math.sin(a)*u.r);g.rotation.y=-a-PI/2*(u.sp>0?1:-1)})
   w.boats.forEach(b=>{const u=b.userData;u.a+=dt*u.sp;b.position.set(u.c[0]+Math.cos(u.a)*u.r,.15+Math.sin(now*2+u.r)*.08,u.c[1]+Math.sin(u.a)*u.r);b.rotation.y=-u.a+(u.sp>0?-PI/2:PI/2)});
   w.cargo.forEach(b=>{const u=b.userData;u.t=(u.t+dt*.008)%1;const a=u.t*TAU;b.position.set(TAL[0]+Math.cos(a)*u.r,.2,TAL[1]+Math.sin(a)*u.r*.7);b.rotation.y=-a-PI/2});
   const W=w.wyv;const a=now*.15;W.wv.position.set(MONT[0]+Math.cos(a)*60,70+Math.sin(now*.5)*6,MONT[1]+Math.sin(a)*45);W.wv.rotation.y=-a;const f=Math.sin(now*4)*.5;W.l.rotation.z=f;W.r.rotation.z=-f;
