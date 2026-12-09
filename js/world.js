@@ -102,7 +102,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   cols.set([cc.r,cc.g,cc.b],i*3)}
  tg.setAttribute('color',new THREE.BufferAttribute(cols,3));tg.computeVertexNormals();
  const terrain=mesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}),null,false);terrain.receiveShadow=true;s.add(terrain);
- const wm=waterMat('#2a86b0',{opacity:.72});w.water.push(wm);const water=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),wm);water.rotation.x=-PI/2;water.position.y=.05;s.add(water);
+ const wm=waterMat('#2a86b0',{opacity:.72});w.water.push(wm);const water=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),wm);water.rotation.x=-PI/2;water.position.y=.05;s.add(water);s.add(mesh(new THREE.PlaneGeometry(4000,4000).rotateX(-PI/2),std('#1a4a72',{roughness:1}),[0,-18.05,0],false));
  // muralha das marés, afastada da costa
  const wallM=std('#b9c0cc',{roughness:.7}),coralM=std('#6f9e86',{roughness:.9});const N=WALL.length,gates=[0,55,110,165].map(k=>k+12);const isGate=k=>gates.some(g=>Math.abs(k-g)<3);
  const segs=[];for(let k=0;k<N;k++)if(!isGate(k))segs.push(k);
@@ -117,7 +117,15 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  const flatSpot=(x0,z0,R,S=10,avoid=[])=>{let best=[x0,z0],bv=1e9;for(let dx=-S;dx<=S;dx+=2)for(let dz=-S;dz<=S;dz+=2){const x=x0+dx,z=z0+dz;if(landSdf(x,z)>-R-4||avoid.some(([a,b,r])=>Math.hypot(x-a,z-b)<r))continue;const[lo,hi]=ringH(x,z,R);const v=hi-lo+Math.hypot(dx,dz)*.04;if(v<bv){bv=v;best=[x,z]}}return best};
  const VIL=[[-28,54],[4,74],[32,50],[-62,34]].map(v=>flatSpot(v[0],v[1],6,6,[[...VILA,24],[...CAP,30]]));const vAvoid=VIL.map(v=>[...v,18]);
  const PN=flatSpot(14,-36,7,10),PS=flatSpot(-12,84,6,8,vAvoid),PM=flatSpot(-62,56,5,8,vAvoid);
- const keep=[[CAP[0]-12,CAP[1]+8,8],[...PN,13],[...PS,10],[...PM,10],...VIL.map(v=>[...v,15])];const clearOf=(x,z)=>!keep.some(([a,b,r])=>Math.hypot(x-a,z-b)<r);
+ // estradas de terra entre a capital, as vilas, a Vila da Raiz, os poços e o porto; a principal, de pedra, vai da capital ao porto
+ const RDS=[],RG=new Set(),rk=(x,z)=>Math.round(x/2)+','+Math.round(z/2),onRd=(x,z)=>RG.has(rk(x,z));
+ const road=(a,b,ra,rb,wd=1.4,main)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),A=[a[0]+dx/L*ra,a[1]+dz/L*ra],B=[b[0]-dx/L*rb,b[1]-dz/L*rb];
+  for(const bf of[(fbm(A[0]*.1+3,B[1]*.1,2)-.5)*.5,0]){const l=L-ra-rb,M=[(A[0]+B[0])/2-dz/L*bf*l*.5,(A[1]+B[1])/2+dx/L*bf*l*.5],P=[A,M,B],cv=new THREE.CatmullRomCurve3(P.map(([x,z])=>V(x,0,z))),S=cv.getSpacedPoints(Math.ceil(cv.getLength()));
+   if(S.some(q=>landSdf(q.x,q.z)>-1.6))continue;RDS.push({P,wd,main});const R=wd/2+2.2;S.forEach(q=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=Math.round(q.x/2)*2+i*2,z=Math.round(q.z/2)*2+j*2;if(Math.hypot(x-q.x,z-q.z)<R)RG.add(rk(x,z))}});return}};
+ road(CAP,[56,66],16,0,2.2,1);VIL.forEach(v=>road(CAP,v,16,5.3));road(CAP,VILA,16,8);road(CAP,PN,16,10);road(CAP,PM,16,9);road(CAP,[42,24],16,4);
+ road(VIL[0],VIL[1],5.3,5.3);road(VIL[1],VIL[2],5.3,5.3);road(VIL[0],VIL[3],5.3,5.3);road(VIL[3],VILA,5.3,8);road(VIL[0],PS,5.3,10);road(VIL[3],PM,5.3,9);
+ const keep=[[CAP[0]-12,CAP[1]+8,8],[...VILA,17],[...PN,13],[...PS,10],[...PM,10],...VIL.map(v=>[...v,15])];const clearOf=(x,z)=>!keep.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)&&!onRd(x,z);
+ RDS.forEach(r=>vlPath(s,r.P,r.wd,(x,z)=>islandH(x,z)+.2,r.main?{c0:'#d9d3c4',c1:'#bdb6a6'}:{c0:'#c4ad80',c1:'#a38c64'}));
  // praias da Lua Azul e flores
  const coast=[];for(let x=-200;x<200;x+=1.6)for(let z=-200;z<200;z+=1.6){const d=landSdf(x,z);if(d>-1.4&&d<.4)coast.push([x+rr(-.6,.6),z+rr(-.6,.6)])}
  const beach=pts(coast.length,i=>[coast[i][0],.7,coast[i][1],rnd()<.7?'#5fe6ff':'#c9f6ff'],2.4,{opacity:0});s.add(beach);
@@ -127,10 +135,12 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
  w.onSky=(day,nt,L)=>{beach.material.opacity=L*.95;flowers.material.opacity=L*.9;ff.material.opacity=Math.max(L,nt*.25)*.9;ff.rotation.y+=.0004};
  // floresta
  const tl=[];for(let i=0;i<16000&&tl.length<2600;i++){const x=rr(-110,110),z=rr(-120,90);const fm=forestMask(x,z);if(fm<.53||landSdf(x,z)>-4.5)continue;const h=islandH(x,z);if(h>27)continue;if(Math.hypot(x-CAP[0],z-CAP[1])<20||Math.hypot(x-VILA[0],z-VILA[1])<9||!clearOf(x,z))continue;tl.push([x,h,z])}
- const treeM=std('#ffffff',{flatShading:true,roughness:.9});
- const tr=inst(new THREE.ConeGeometry(1,1,7),treeM,tl.length,(o,i)=>{const[x,h,z]=tl[i],sz=rr(1.1,2);o.position.set(x,h+sz*1.7,z);o.scale.set(sz,sz*3.4,sz);return any(['#2e6b3f','#25593a','#3c7d45','#2f6d4a','#477f3e'])});s.add(tr);
+ const TM=flMat({flat:true}),bark='#5a4232',lit=C('#8fc46a');
+ const conG=col=>flMerge([[new THREE.CylinderGeometry(.13,.18,1.2,5).translate(0,.6,0),bark],...[[1,1.7,1.7],[.74,1.4,2.6],[.46,1.1,3.35]].map(([r,h,y])=>[new THREE.ConeGeometry(r,h,7).translate(0,y,0),(c,x,yy)=>c.set(col).lerp(lit,clamp((yy-1)/3,0,1)*.3)])]);
+ ['#2e6b3f','#25593a','#3c7d45','#2f6d4a'].forEach((col,k)=>{const Q=tl.filter((_,i)=>i%4===k);s.add(flInst(conG(col),TM,Q.length,(o,i)=>{const[x,h,z]=Q[i],sz=rr(1.1,2);o.position.set(x,h-.2,z);o.rotation.y=rnd()*TAU;o.scale.set(sz,sz*rr(.85,1.1),sz)},true))});
  const rt=[];for(let i=0;i<1800&&rt.length<500;i++){const x=rr(-110,110),z=rr(-120,90);if(landSdf(x,z)>-5||forestMask(x,z)>.45||Math.hypot(x-CAP[0],z-CAP[1])<22||!clearOf(x,z))continue;const h=islandH(x,z);if(h>22)continue;rt.push([x,h,z])}
- s.add(inst(new THREE.IcosahedronGeometry(1,0),treeM,rt.length,(o,i)=>{const[x,h,z]=rt[i],sz=rr(1.2,2.2);o.position.set(x,h+sz*1.3,z);o.scale.set(sz,sz*1.2,sz);return any(['#5f9c4b','#6faa52','#4f8f45','#e7a6c2'])}));
+ const blG=col=>{const f=(c,x,y)=>c.set(col).multiplyScalar(.82+clamp((y-1.3)/1.6,0,1)*.3);return flMerge([[new THREE.CylinderGeometry(.13,.2,1.4,5).translate(0,.7,0),bark],[flBlob(1,1,.22,.85).translate(0,1.9,0),f],[flBlob(.72,1,.22,.85).translate(.55,2.35,.2),f],[flBlob(.6,0,.2,.85).translate(-.5,2.25,-.3),f]])};
+ ['#5f9c4b','#6faa52','#4f8f45','#e7a6c2'].forEach((col,k)=>{const Q=rt.filter((_,i)=>i%4===k);s.add(flInst(blG(col),TM,Q.length,(o,i)=>{const[x,h,z]=Q[i],sz=rr(1.2,2.2);o.position.set(x,h-.1,z);o.rotation.y=rnd()*TAU;o.scale.set(sz,sz*rr(.9,1.1),sz)},true))});
  // capital em miniatura
  {const cg=group(s,[CAP[0],9.5,CAP[1]]);const glass=winMat('#d3edf2','#8fe3ff',1.2,{metalness:.35,roughness:.15});w.win.push(glass);
   cg.add(mesh(new THREE.SphereGeometry(5.5,40,20,0,TAU,0,PI/2),std('#3c4659',{metalness:.55,roughness:.35})));
@@ -147,7 +157,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   [[0,28,0,10],[6,25,3,7],[-6,25.5,-2,7.5],[2,32,-3,6.5],[-4,23,6,6],[5,29,-6,6]].forEach(([a,b,c,r])=>vg.add(mesh(new THREE.IcosahedronGeometry(r,1),std('#3f7f4f',{flatShading:true}),[a,b,c])));
   const lantern=pts(80,()=>{const a=rnd()*TAU,d=rr(4,11);return[Math.cos(a)*d,rr(14,24),Math.sin(a)*d,'#ffd27f']},1.6,{opacity:.9});vg.add(lantern);
   const hm=winMat('#7a5a3e','#ffb75e',1.5,{roughness:.9});w.win.push(hm);
-  for(let k=0;k<12;k++){const a=k/12*TAU+.2,d=rr(10,14),x=Math.cos(a)*d,z=Math.sin(a)*d;const hg=group(vg,[x,islandH(VILA[0]+x,VILA[1]+z)-vh,z]);const r=rr(1.3,1.9);hg.add(mesh(new THREE.CylinderGeometry(r,r*1.15,r*1.8,10),hm,[0,r*.9,0]));hg.add(mesh(new THREE.ConeGeometry(r*1.5,r*1.3,10),std('#3d6b3a',{flatShading:true}),[0,r*2.3,0]))}
+  for(let k=0;k<12;k++){const a=k/12*TAU+.2,d=rr(10,14),x=Math.cos(a)*d,z=Math.sin(a)*d;if(onRd(VILA[0]+x,VILA[1]+z))continue;const hg=group(vg,[x,islandH(VILA[0]+x,VILA[1]+z)-vh,z]);const r=rr(1.3,1.9);hg.add(mesh(new THREE.CylinderGeometry(r,r*1.15,r*1.8,10),hm,[0,r*.9,0]));hg.add(mesh(new THREE.ConeGeometry(r*1.5,r*1.3,10),std('#3d6b3a',{flatShading:true}),[0,r*2.3,0]))}
   pick(w,vg,'go-vila')}
  // vilas do anel médio: praça, casas em roda, moinho, campos e pomares
  w.mills=[];w.vpeople=[];{const VH=[],CROP=[],ORCH=[],HAY=[];const stoneP=std('#d9d3c4',{roughness:.9});
@@ -157,10 +167,10 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
    {const g=group(pl,[3.2,0,-2.4],.5);const st=std('#d9d4c7');g.add(mesh(new THREE.CylinderGeometry(.12,.14,1.9,6),st,[-.75,.95,0]),mesh(new THREE.CylinderGeometry(.12,.14,1.9,6),st,[.75,.95,0]),mesh(new THREE.BoxGeometry(2.1,.18,.3),st,[0,1.95,0]));g.add(mesh(new THREE.TorusGeometry(.3,.06,6,16),glowM('#7fd8ff',1.6),[0,1.45,0],false))}
    {const g=group(pl,[-3,0,2.4]);g.add(mesh(new THREE.BoxGeometry(3.4,.5,.9),std('#7a5a3e'),[0,.6,0]));g.add(mesh(new THREE.CylinderGeometry(.5,.55,.8,12),std('#9a948a'),[1.6,.4,-1.4]))}
    pick(w,pl,'vilas');
-   const n=13+vi%2*2;for(let j=0;j<n;j++){const a=j/n*TAU+rr(-.08,.08),d=rr(7.5,10.5);const x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(landSdf(x,z)>-3)continue;const[l2,h2]=ringH(x,z,1.5);
+   const n=13+vi%2*2;for(let j=0;j<n;j++){const a=j/n*TAU+rr(-.08,.08),d=rr(7.5,10.5);const x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(landSdf(x,z)>-3||onRd(x,z))continue;const[l2,h2]=ringH(x,z,1.5);
     VH.push({x,z,ry:-a-PI/2,y:l2-.3,base:h2-l2+.3,w:rr(2.2,3),d:rr(1.7,2.3),h:rr(1.4,1.9),c:any(['#efe4cf','#e9d8b8','#d9c4a0','#c9a878','#b07a48']),rc:any(['#b89a5a','#a8864f','#8a4a3a','#6a3a2a','#9a7a4a'])})}
    for(let f=0;f<7;f++){const a=f/7*TAU+vi+rr(-.2,.2),d=rr(15,21),fx=cx+Math.cos(a)*d,fz=cz+Math.sin(a)*d,ang=a+rr(-.3,.3);const kind=f%3,col=any(['#c7b65e','#8db352','#a8c25a','#6f9e3a','#d9c27a']);
-    for(let i=0;i<6;i++)for(let j=0;j<5;j++){const lx=(i-2.5)*1.1,lz=(j-2)*1.3;const x=fx+lx*Math.cos(ang)-lz*Math.sin(ang),z=fz+lx*Math.sin(ang)+lz*Math.cos(ang);if(landSdf(x,z)>-3||!clearOf(x,z)&&Math.hypot(x-cx,z-cz)<15)continue;const h=islandH(x,z);
+    for(let i=0;i<6;i++)for(let j=0;j<5;j++){const lx=(i-2.5)*1.1,lz=(j-2)*1.3;const x=fx+lx*Math.cos(ang)-lz*Math.sin(ang),z=fz+lx*Math.sin(ang)+lz*Math.cos(ang);if(landSdf(x,z)>-3||onRd(x,z)||!clearOf(x,z)&&Math.hypot(x-cx,z-cz)<15)continue;const h=islandH(x,z);
      if(kind===2&&(i+j)%2===0)ORCH.push([x,h,z]);else if(kind!==2)CROP.push([x,h,z,col,kind])}
     if(f%2)HAY.push([fx+rr(-3,3),fz+rr(-3,3)])}
    const mx=cx+Math.cos(vi*1.7+.5)*13,mz=cz+Math.sin(vi*1.7+.5)*13,[ml,mh]=ringH(mx,mz,1.4);const mg=group(s,[mx,ml,mz]);mg.add(mesh(new THREE.CylinderGeometry(1,1.5,6+mh-ml,8),std('#e9e0cf'),[0,(6+mh-ml)/2,0]));mg.add(mesh(new THREE.ConeGeometry(1.4,1.6,8),std('#8a4a3a'),[0,6.8+mh-ml,0]));
@@ -210,7 +220,12 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   pg.add(inst(new THREE.BoxGeometry(1,1,1),std('#c9c3b5'),6,(o,i)=>{o.position.set(-2+i*3.2,.6,4+i*.8);o.rotation.y=-.8;o.scale.set(1.4,1.2,9)}));
   const a=V(port[0]+4,2,port[1]+6),b=V(TAL[0]-14,2,TAL[1]-12);const L=a.distanceTo(b);const br=mesh(new THREE.BoxGeometry(L,1,3.4),std('#e7e9ee',{roughness:.5}),null);br.position.copy(a).lerp(b,.5);br.position.y=3.2;br.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x);s.add(br);
   const pyl=[];for(let k=1;k<10;k++)pyl.push(a.clone().lerp(b,k/10));s.add(inst(new THREE.CylinderGeometry(.5,.6,1,8),std('#d9dbe0'),pyl.length,(o,i)=>{o.position.set(pyl[i].x,1,pyl[i].z);o.scale.set(1,5,1)}));
-  const lights=pts(40,i=>{const p=a.clone().lerp(b,i/40);return[p.x,4.4,p.z,'#ffe7a8']},1.6,{opacity:.9});s.add(lights);w.bridge={a,b};pick(w,br,'go-talassa')}
+  const lights=pts(40,i=>{const p=a.clone().lerp(b,i/40);return[p.x,4.4,p.z,'#ffe7a8']},1.6,{opacity:.9});s.add(lights);w.bridge={a,b};pick(w,br,'go-talassa');
+  {let L=null,bv=1e9;for(let k=0;k<48;k++){const an=k/48*TAU,x=port[0]+Math.cos(an)*12,z=port[1]+Math.sin(an)*12,v=Math.abs(landSdf(x,z)-1.5)+(Math.hypot(x-a.x,z-a.z)<8?9:0);if(v<bv){bv=v;L=[x,z]}}
+   const lh=group(s,[L[0],0,L[1]]),wh=std('#f4f1ea',{roughness:.6}),rd=std('#a8323e',{roughness:.6});lh.add(mesh(new THREE.CylinderGeometry(2.6,3.2,3,10),std('#8d877e',{flatShading:true}),[0,.4,0]));
+   [0,1,2,3].forEach(k=>lh.add(mesh(new THREE.CylinderGeometry(1.25-k*.12-.12,1.25-k*.12,2,14),k%2?rd:wh,[0,2.9+k*2,0])));lh.add(mesh(new THREE.CylinderGeometry(1.3,1.3,.25,14),std('#3a3a44'),[0,9.95,0]));
+   const lamp=mesh(new THREE.CylinderGeometry(.7,.7,1.2,12),winMat('#fff6d8','#ffd27f',2.2),[0,10.7,0],false);w.win.push(lamp.material);lh.add(lamp);lh.add(mesh(new THREE.ConeGeometry(1,.9,12),rd,[0,11.75,0]));
+   const bm=new THREE.Mesh(new THREE.ConeGeometry(2.2,26,16,1,true).rotateZ(-PI/2).translate(13,0,0),addM('#ffe7a8',0,{side:THREE.DoubleSide}));bm.position.y=10.7;lh.add(bm);w.farol=bm;pick(w,lh,'go-talassa')}}
  // Talassa
  {const T=group(s,[TAL[0],0,TAL[1]]);const plat=std('#e8eff2',{roughness:.5}),tw=winMat('#c5e6f2','#8fe3ff',1.3,{metalness:.35,roughness:.2});w.win.push(tw);
   [[0,0,11],[18,-10,7],[16,12,7.5],[-4,19,6],[30,2,5.5],[4,-19,6],[-17,6,5]].forEach(([x,z,r],k)=>{T.add(mesh(new THREE.CylinderGeometry(r,r,1.6,40),plat,[x,.8,z]));const n=k?3:6;for(let j=0;j<n;j++){const a=j/n*TAU,d=r*.5,h=rr(4,k?10:16);T.add(mesh(new THREE.CylinderGeometry(rr(.9,1.6),rr(1.2,1.9),h,10),tw,[x+Math.cos(a)*d,1.6+h/2,z+Math.sin(a)*d]))}});
@@ -253,7 +268,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   if(w.train){const a=now*.35;w.train.position.set(Math.cos(a)*15,3.8,Math.sin(a)*15);w.train.rotation.y=-a}
   w.mills.forEach((m,k)=>m.rotation.z=now*(1.2+k*.1));w.vpeople.forEach(v=>v.update(now));{const p=w.pmMist.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*.5;if(y>8)y=0;p.setY(i,y)}p.needsUpdate=true}w.turb.forEach((t,k)=>t.rotation.z=now*(1.6+k*.07));
   if(w.beams)w.beams.forEach(m=>m.opacity=.02+nt*.12+L*.1);w.cabs.forEach(([c,H2],k)=>{c.position.y=2+(Math.sin(now*.3+k*2)*.5+.5)*(H2-4)});
-  w.tcry.rotation.y+=dt*.6;
+  w.tcry.rotation.y+=dt*.6;if(w.farol){w.farol.rotation.y=now*.9;w.farol.material.opacity=nt*.22}
   w.boats.forEach(b=>{const u=b.userData;u.a+=dt*u.sp;b.position.set(u.c[0]+Math.cos(u.a)*u.r,.15+Math.sin(now*2+u.r)*.08,u.c[1]+Math.sin(u.a)*u.r);b.rotation.y=-u.a+(u.sp>0?-PI/2:PI/2)});
   w.cargo.forEach(b=>{const u=b.userData;u.t=(u.t+dt*.008)%1;const a=u.t*TAU;b.position.set(TAL[0]+Math.cos(a)*u.r,.2,TAL[1]+Math.sin(a)*u.r*.7);b.rotation.y=-a-PI/2});
   const W=w.wyv;const a=now*.15;W.wv.position.set(MONT[0]+Math.cos(a)*60,70+Math.sin(now*.5)*6,MONT[1]+Math.sin(a)*45);W.wv.rotation.y=-a;const f=Math.sin(now*4)*.5;W.l.rotation.z=f;W.r.rotation.z=-f;

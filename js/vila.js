@@ -57,7 +57,7 @@ function vkStilt(K,x,z,ry,o={}){const W=rr(4.6,6),D=rr(4,5),Hw=rr(2.4,2.8),PY=2.
  K.p(new THREE.SphereGeometry(1,12,8),jit('#7a5a3e'),[W/2+1.1,-.28,D/2+5.4],[0,.1,0],[.55,.32,2.2]);K.box(.9,.06,.25,'#5a3a28',[W/2+1.1,-.02,D/2+5.4],[0,.1,0]);
  // rede de pesca secando
  K.box(.1,2.2,.1,rl,[-W/2-.2,PY+1.1,D/2+2]);K.box(.1,2.2,.1,rl,[-W/2-.2,PY+1.1,D/2]);K.box(.04,1.6,2,jit('#3e4a3a',.04),[-W/2-.25,PY+1.2,D/2+1]);
- K.smk.push(K.w(0,PY+Hw+2,0));return{front:K.w(W/2-1,0,D/2+6.8),deck:K.w(W/2-1,PY-1.1,D/2+7.4)}}
+ K.smk.push(K.w(0,PY+Hw+2,0));return{front:K.w(W/2-1,0,D/2+6.8),deck:K.w(W/2-1,PY-1.1,D/2+7.4),land:K.w(W/2+1.4,0,-D/2+.6)}}
 // celeiro comprido de tábuas, com portão grande e fardos de feno
 function vkBarn(K,x,z,ry){const W=8,D=13,Hw=4.2,y=vkY(x,z,W,D,ry),wd=jit('#8a3a2a');K.at(x,y,z,ry);
  K.box(W+.4,2.4,D+.4,jit(VKC.stone[1]),[0,-1,0]);K.box(W,Hw,D,wd,[0,.2+Hw/2,0]);for(let k=0;k<9;k++)K.box(.12,Hw,.06,jit(wd,.12),[-W/2+.5+k*(W-1)/8,.2+Hw/2,D/2+.03]);
@@ -142,16 +142,18 @@ function vlBairros(w,s,o,homes){const K=vkKit(),CLR=[],LN=[],BX={};const ok=(x,z
   BX.encMid=cv.getPointAt(.5)}
  // --- Palafitas do Rio: casas em estacas nas duas margens, a oeste do moinho ---
  {const RP=RIV.P;BX.pal=[];let side=1;for(let i=0;i<RP.length;i+=7){const q=RP[i];if(q.x>-122||q.x<-232)continue;const t=RP[Math.min(i+1,RP.length-1)].clone().sub(RP[Math.max(i-1,0)]).setY(0).normalize(),n=V(-t.z,0,t.x).multiplyScalar(side);
-   const x=q.x+n.x*13.5,z=q.z+n.z*13.5;if(stH(x,z)>1.6){side=-side;continue}const r=vkStilt(K,x,z,Math.atan2(-n.x,-n.z));BX.pal.push(r);CLR.push([x,z,8]);side=-side}
-  LN.push([[-92,102],[-122,104],[-150,108],[-178,100],[-205,92]])}
+   const x=q.x+n.x*13.5,z=q.z+n.z*13.5;if(stH(x,z)>1.6){side=-side;continue}const r=vkStilt(K,x,z,Math.atan2(-n.x,-n.z));r.c=[x,z];r.side=side;BX.pal.push(r);CLR.push([x,z,8]);side=-side}
+  BX.palLane=[[-92,102],[-120,101],[-148,104],[-178,96],[-205,88]];LN.push(BX.palLane)}
  // --- Campos: hortas cercadas, celeiro, casas de lavoura e poço, a oeste do Jardim da Devolução ---
  {vkField(K,-102,50,.3,17,10,'couve');vkField(K,-128,44,.15,15,9,'trigo');vkField(K,-128,80,-.15,15,9,'abobora');vkField(K,-150,46,.1,12,9,'milho');
   const bn=[-156,66];vkBarn(K,...bn,vkFace(...bn,-120,64));CLR.push([...bn,10],[-102,50,11],[-128,44,10],[-128,80,10],[-150,46,8]);
-  [[-100,80],[-142,98]].forEach(([x,z],k)=>{const ry=vkFace(x,z,-112,66);k?vkRound(K,x,z,ry,{twin:true}):vkCottage(K,x,z,ry,{roof:VKC.thatch[0]});CLR.push([x,z,8])});
+  [[-100,80],[-146,89]].forEach(([x,z],k)=>{const ry=vkFace(x,z,-112,66);k?vkRound(K,x,z,ry,{twin:true}):vkCottage(K,x,z,ry,{roof:VKC.thatch[0]});CLR.push([x,z,8])});
   vkWell(K,-112,73);LN.push([[-58,50],[-78,62],[-96,68],[-118,65],[-142,64]]);BX.campo=[[-102,50,.3,17,10],[-128,44,.15,15,9],[-128,80,-.15,15,9]]}
  // --- Bosque das casas na árvore, atrás da Árvore-Avó, ligadas por pontes de corda ---
  {const G=[[-52,-138],[-70,-152],[-42,-158],[-60,-170]].filter(([x,z])=>stH(x,z)<5),R=G.map(([x,z],k)=>{CLR.push([x,z,9]);return vkTree(K,x,z,k*1.7)});BX.arv=R;
   [[0,1],[0,2],[2,3],[1,3]].forEach(([a,b])=>{if(!R[a]||!R[b])return;const A=R[a].plat,B2=R[b].plat,d=B2.clone().sub(A).setY(0).normalize();vlBridge(s,A.clone().addScaledVector(d,4.3),B2.clone().addScaledVector(d,-4.3),{lights:true})})}
+ // --- caminhos que ligam tudo ---
+ vlLigar(w,K,homes,BX,LN);
  // ruelas novas
  LN.forEach((L,i)=>vlPath(s,L,1.8,stH));
  K.smk.forEach(p=>w._smkExtra.push(p));K.flush(w,s);
@@ -167,6 +169,88 @@ function vlBairros(w,s,o,homes){const K=vkKit(),CLR=[],LN=[],BX={};const ok=(x,z
   if(BX.arv.length)I('casas-arvore','Casas na árvore',[-56,22,-154],[26,16,34],'Casas na árvore','O bosque atrás da Árvore-Avó','<p>Cabanas sobre plataformas no tronco de árvores grandes, com escadas de madeira e pontes de corda entre uma árvore e outra. As lanternas ficam acesas a noite inteira.</p>')}
  w.bx=BX;return{clr:CLR,lp:LN}}
 
+/* ---------- o moinho d'água ----------
+ casa de pedra e enxaimel na margem norte, a parede dos fundos dentro do rio; a roda de pás fica presa num eixo que sai dessa parede,
+ com a outra ponta apoiada num muro de pedra que forma o canal; a roda mergulha na correnteza (roda de baixo) */
+function vlMoinho(w,s){const P=RIV.P;let k=1;P.forEach((q,i)=>{if(i&&i<P.length-1&&Math.hypot(q.x+100,q.z-108)<Math.hypot(P[k].x+100,P[k].z-108))k=i});
+ const q=P[k],t=P[k+1].clone().sub(P[k-1]).setY(0).normalize();let n=V(-t.z,0,t.x);if(n.z>0)n.negate();
+ const W=9,D=7,c=q.clone().addScaledVector(n,10+D/2-.8),ry=Math.atan2(n.x,n.z),y=vkY(c.x,c.z,W,D,ry);
+ const g=group(s,[c.x,y,c.z],ry);g.updateMatrixWorld(true);const gy=(lx,lz)=>{const p=g.localToWorld(V(lx,0,lz));return stH(p.x,p.z)-y};
+ const K=vkKit();K.at(0,0,0,0);const st=jit(VKC.stone[0]),st2=jit(VKC.stone[2]),wall=jit('#e8e0cc'),bm=jit(VKC.dark,.05),wd=jit(VKC.wood[1]);
+ const fh=y+3;K.box(W+.6,fh,D+.6,st,[0,.3-fh/2,0]);K.box(W,3.2,D,st2,[0,1.9,0]);K.box(W+.5,.24,D+.5,bm,[0,3.5,0]);
+ K.box(W+.3,2.7,D+.3,wall,[0,4.85,0]);[[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1]].forEach(([a,b])=>K.box(.26,2.7,.26,bm,[a*(W/2+.05),4.85,b*(D/2+.05)]));
+ [D/2+.17,-D/2-.17].forEach(z=>K.box(W+.4,.2,.12,bm,[0,6.1,z]));[-1,1].forEach(sd=>K.box(.18,3.1,.18,bm,[sd*W/4,4.85,D/2+.2],[0,0,sd*.62]));
+ K.roof(W+.3,D+.3,3.4,6.2,jit(VKC.tile[1]),{ov:.65,wall});
+ // porta grande, janelas, porta de cima com o guincho dos sacos
+ K.box(1.8,2.5,.14,jit(VKC.wood[0]),[-2,1.55,D/2+.06]);K.box(2.2,.22,.2,bm,[-2,2.9,D/2+.1]);K.box(2.4,.2,1.4,st,[-2,.2,D/2+.7]);
+ K.win(.9,.9,[1.4,2,D/2+.04]);K.win(.9,.9,[3.2,2,D/2+.04]);K.win(.8,.8,[1.6,4.9,D/2+.2]);K.win(.8,.8,[3.3,4.9,D/2+.2]);
+ [-1,1].forEach(sd=>{K.win(.8,.8,[sd*(W/2+.2),4.9,0],[0,PI/2,0]);K.win(.8,.8,[sd*(W/2+.04),2,1],[0,PI/2,0])});
+ K.box(1.2,1.6,.14,VKC.dark,[-2,4.7,D/2+.22]);K.box(.3,.3,2,bm,[-2,6.55,D/2+1]);K.cyl(.03,.03,2.6,4,'#c8b89a',[-2,5.2,D/2+1.8]);K.cyl(.38,.42,.8,8,'#e8dcc0',[-2,3.55,D/2+1.8]);
+ // roda: eixo saindo da parede do rio até o muro do canal
+ const wx=1.2,WY=2.6-y,WZ=-D/2-1.7;K.cyl(.28,.28,3.3,10,bm,[wx,WY,-D/2-1.75],[PI/2,0,0]);
+ const bot=-2.6-y,top=.45-y;K.box(13,top-bot,.9,st,[wx-1,(top+bot)/2,-D/2-3.4]);K.box(.8,WY-top+.4,.8,bm,[wx,(WY+top)/2,-D/2-3.4]);K.box(.9,.5,.9,st,[wx,WY+.2,-D/2-3.4]);
+ K.box(.9,top-bot,2.6,st,[wx+5.5,(top+bot)/2,-D/2-2.2]);
+ for(let i=0;i<7;i++)K.p(new THREE.SphereGeometry(.6,8,5),'#e8f4f6',[wx+rr(-2.6,2.6),-.27-y,WZ+rr(-.6,.6)],[0,0,0],[rr(1.2,2),.2,rr(.8,1.2)]);
+ // sacos de farinha, mó encostada, carroça, lanterna
+ for(let i=0;i<5;i++)K.cyl(.36,.42,.8,8,jit('#e8dcc0',.04),[-3.9+(i%3)*.75,gy(-3.9,D/2+1)+.4+(i>2?.75:0),D/2+1.1+(i>2?-.2:0)]);
+ K.cyl(1.1,1.1,.36,16,st2,[1.8,gy(1.8,D/2+.6)+1.1,D/2+.5],[PI/2-.2,0,0]);
+ {const cx=-W/2-2.4,cz=.5,cy=gy(cx,cz);K.box(1.8,.16,3,wd,[cx,cy+.95,cz]);[-1,1].forEach(sd=>{K.box(.12,.4,3,wd,[cx+sd*.9,cy+1.2,cz]);K.cyl(.65,.65,.12,12,bm,[cx+sd*1.02,cy+.65,cz-.4],[0,0,PI/2])});K.box(.12,.12,2.4,bm,[cx,cy+.8,cz+2.4]);for(let i=0;i<3;i++)K.cyl(.32,.36,.7,8,'#e8dcc0',[cx-.4+i*.4,cy+1.4,cz+rr(-.6,.6)])}
+ K.box(.12,.12,.7,bm,[-3.4,2.7,D/2+.4]);K.glow(new THREE.BoxGeometry(.32,.42,.32),'#ffc46b',[-3.4,2.35,D/2+.75]);
+ // pátio do lenhador: cepo e pilha de lenha com telhadinho
+ {const bx=9,bz=12.2;K.cyl(.5,.55,.7,10,'#7a5a3e',[bx,gy(bx,bz)+.3,bz]);const px=11.6,pz=10,py=gy(px,pz);for(let r=0;r<3;r++)for(let i=0;i<5-r;i++)K.cyl(.26,.26,2.2,7,jit('#8a6040',.08),[px-1+i*.52+r*.26,py+.28+r*.46,pz],[PI/2,0,0]);
+  [-1,1].forEach(sd=>K.box(.14,2,.14,bm,[px+sd*1.6,py+1,pz-1.3]));K.box(3.6,.12,2.4,jit(VKC.wood[2]),[px,py+2,pz],[.25,0,0])}
+ K.flush(w,g);
+ // a roda que gira
+ const wg=group(g,[wx,WY,WZ]),wr=group(wg),M1=std('#7a5a3e',{roughness:.9}),M2=std('#4a3426',{roughness:.9}),R=3.6;
+ [-.6,.6].forEach(z=>{wr.add(mesh(new THREE.TorusGeometry(R-.15,.13,6,40),M2,[0,0,z]));wr.add(mesh(new THREE.TorusGeometry(R*.55,.1,6,28),M2,[0,0,z]))});
+ for(let k=0;k<8;k++){const p=group(wr);p.rotation.z=k*TAU/8;[-.6,.6].forEach(z=>p.add(mesh(new THREE.BoxGeometry(.16,R,.16),M2,[0,R/2,z])))}
+ for(let k=0;k<16;k++){const p=group(wr);p.rotation.z=k*TAU/16;p.add(mesh(new THREE.BoxGeometry(.14,1,1.5),M1,[0,R-.3,0]))}
+ wr.add(mesh(new THREE.CylinderGeometry(.6,.6,1.7,12).rotateX(PI/2),M2));w.wheel=wr;
+ w.mill={door:g.localToWorld(V(-2,0,D/2+2.2)),cart:g.localToWorld(V(-W/2-2.4,0,2.6)),ry};return g}
+
+/* ---------- caminhos ---------- */
+const vkNear=(P,x,z)=>{let b=P[0],m=1e9;for(const q of P){const d=Math.hypot(q.x-x,q.z-z);if(d<m){m=d;b=q}}return b};
+const vkPts=L=>{const cv=new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)));return cv.getSpacedPoints(Math.max(8,Math.round(cv.getLength()/1.5)))};
+// degraus de pedra chata de A até perto de B
+function vkSteps(K,A,B,stop=1){const dx=B[0]-A[0],dz=B[1]-A[1],T=Math.hypot(dx,dz),L=T-stop;if(L<.8)return;const n=Math.max(1,Math.round(L/1.2));
+ for(let k=0;k<=n;k++){const u=k/n*L/T,x=A[0]+dx*u+rr(-.2,.2),z=A[1]+dz*u+rr(-.2,.2);K.at(x,stH(x,z),z,rr(0,TAU));K.cyl(rr(.42,.55),.6,.3,7,jit(any(VKC.stone),.05),[0,0,0])}}
+// passarela de tábuas sobre estacas, de margem a margem
+function vkFoot(K,A,B){const dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),hy=Math.max(stH(...A),stH(...B),0)+.9;K.at((A[0]+B[0])/2,0,(A[1]+B[1])/2,Math.atan2(dx,dz));
+ const dk='#5a4232';K.box(2.4,.18,L+1,jit('#8a6a48'),[0,hy,0]);for(let k=0;k<L/1.1;k++)K.box(2.5,.05,.14,jit('#6a4a30',.1),[0,hy+.1,-L/2+k*1.1]);
+ const n=Math.max(2,Math.round(L/3.4));for(let k=0;k<=n;k++){const z=-L/2+k*L/n;[-1,1].forEach(sd=>K.cyl(.13,.15,hy+3.6,6,dk,[sd*1.15,(hy+1.1-2.5)/2,z]))}
+ [-1,1].forEach(sd=>{K.box(.1,.1,L,'#6a4a30',[sd*1.15,hy+1,0]);K.box(.08,.08,L,'#6a4a30',[sd*1.15,hy+.55,0])});
+ [-1,1].forEach(e=>{K.glow(new THREE.BoxGeometry(.26,.34,.26),'#ffc46b',[1.15,hy+1.35,e*L/2])})}
+// a nascente: o rio sai de uma pedra grande e cai num poço redondo
+function vkSpring(K){const P=RIV.P,q=P[0],t=P[1].clone().sub(q).setY(0).normalize(),n=V(-t.z,0,t.x),rk=c=>jit(any(['#7d776f','#8d877e','#6e6a62']),.04);
+ K.at(0,0,0,0);for(let k=0;k<16;k++){const b=-1.5+k/15*3,d=t.clone().multiplyScalar(-Math.cos(b)).addScaledVector(n,Math.sin(b)),r=rr(10.6,12.4),x=q.x+d.x*r,z=q.z+d.z*r,sz=rr(1,2.4);
+  K.p(new THREE.DodecahedronGeometry(1,0),rk(),[x,stH(x,z)+sz*.25,z],[rr(0,3),rr(0,3),0],[sz*rr(1,1.5),sz*.8,sz])}
+ const cx=q.x-t.x*12.5,cz=q.z-t.z*12.5;K.at(cx,stH(cx,cz),cz,Math.atan2(t.x,t.z));
+ [[0,1.6,0,6,4.2,4.6],[-2.6,1.2,1,3.6,3,3.4],[2.8,1.3,.6,3.8,3.2,3.6],[-.4,4.6,-.6,5,3.4,3.8],[.5,7.2,-1.4,3.4,2.6,3]].forEach(([x,y,z,a,b,c])=>K.p(new THREE.DodecahedronGeometry(1,0),rk(),[x,y,z],[rr(0,1),rr(0,3),rr(0,1)],[a,b,c]));
+ K.box(2,6.4,.3,'#cfeaf2',[.3,3.4,4.6],[.18,0,0]);K.box(1.2,3,.2,'#e8f6fa',[.3,4.4,4.3],[.18,0,0]);
+ for(let i=0;i<8;i++)K.p(new THREE.SphereGeometry(.7,8,5),'#eef8fa',[rr(-1.6,2),-.15,rr(5,6.6)],[0,0,0],[rr(1,1.8),.3,rr(.8,1.3)])}
+
+/* liga cada lugar a um caminho: degraus das casas-tronco até a volta do recinto, trilha das casas na árvore,
+ ruela da margem sul a partir da ponte em arco, passarela do oeste e degraus até cada porta dos bairros */
+function vlLigar(w,K,homes,BX,LN){const RP=RIV.P,nk=(x,z)=>{let k=1;RP.forEach((q,i)=>{if(i&&i<RP.length-1&&Math.hypot(q.x-x,q.z-z)<Math.hypot(RP[k].x-x,RP[k].z-z))k=i});return k},
+  nrm=k=>{const t=RP[k+1].clone().sub(RP[k-1]).setY(0).normalize();return V(-t.z,0,t.x)};
+ if(w._ring){const RG=vkPts(w._ring);homes.forEach(H=>{const p=H.g.position,d=V(-p.x,0,-6-p.z).normalize(),r=(H.deckR||4)+.8,a=[p.x+d.x*r,p.z+d.z*r],q=vkNear(RG,...a);vkSteps(K,a,[q.x,q.z])});
+  if(BX.arv&&BX.arv.length){const A=homes.map(H=>Math.atan2(H.g.position.z+26,H.g.position.x)),C0=BX.arv.reduce((a,r)=>[a[0]+r.plat.x/BX.arv.length,a[1]+r.plat.z/BX.arv.length],[0,0]),tg=Math.atan2(C0[1]+26,C0[0]);let mid=tg;
+   for(let i=0;i<A.length-1;i++)if(A[i]>=tg&&tg>=A[i+1]){mid=(A[i]+A[i+1])/2;break}
+   const pt=r=>[Math.cos(mid)*r,-26+Math.sin(mid)*r],q=vkNear(RG,...pt(64));LN.push([[q.x,q.z],pt(80),pt(96),pt(112),[C0[0]*.7+pt(112)[0]*.3,C0[1]*.7+pt(112)[1]*.3]])}}
+ // margem sul: começa no pé da ponte em arco e segue o rio para oeste
+ const kb=nk(-40,148),nb=nrm(kb),SL=[[RP[kb].x-nb.x*14,RP[kb].z-nb.z*14]];for(let k=kb+4;k<RP.length-1;k+=6){const q=RP[k];if(q.x<-226)break;const n=nrm(k);SL.push([q.x-n.x*21.5,q.z-n.z*21.5])}
+ LN.push(SL);const SP=vkPts(SL),NP=vkPts(BX.palLane||[[-92,102],[-205,88]]);
+ (BX.pal||[]).forEach(r=>{const P=r.side>0?NP:SP,q=vkNear(P,r.land.x,r.land.z);vkSteps(K,[r.land.x,r.land.z],[q.x,q.z])});
+ // passarela do oeste, longe das palafitas
+ {let best=null,bv=-1;RP.forEach((q,k)=>{if(q.x>-160||q.x<-205||k<1||k>=RP.length-1)return;const m=Math.min(...(BX.pal||[]).map(r=>Math.hypot(r.c[0]-q.x,r.c[1]-q.z)),99);if(m>bv){bv=m;best=k}});
+  if(best){const q=RP[best],n=nrm(best),A=[q.x+n.x*12.6,q.z+n.z*12.6],B=[q.x-n.x*12.6,q.z-n.z*12.6];vkFoot(K,A,B);const a=[A[0]+n.x*1.2,A[1]+n.z*1.2],b=[B[0]-n.x*1.2,B[1]-n.z*1.2],qa=vkNear(NP,...a),qb=vkNear(SP,...b);vkSteps(K,a,[qa.x,qa.z]);vkSteps(K,b,[qb.x,qb.z])}}
+ // a nascente do rio
+ vkSpring(K);
+ // degraus até as portas
+ if(BX.encLane){const EP=BX.encLane.getSpacedPoints(120);(BX.enc||[]).forEach(([x,z])=>{const q=vkNear(EP,x,z);vkSteps(K,[x,z],[q.x,q.z])})}
+ {const B=[-8,98],P=w.vx.praca,d=V(P[0]-B[0],0,P[1]-B[1]).normalize(),f=[B[0]+d.x*4.6,B[1]+d.z*4.6],q=vkNear(vkPts([[-28,84],[-22,98],[-17.6,108.6]]),...f);vkSteps(K,f,[q.x,q.z])}
+ {const FL=vkPts([[-58,50],[-78,62],[-96,68],[-118,65],[-142,64]]);[[-100,80,4.4],[-146,89,5],[-156,66,9]].forEach(([x,z,r],k)=>{const d=V(-112-x,0,66-z).normalize();if(k==2)d.set(1,0,0);const f=[x+d.x*r,z+d.z*r],q1=vkNear(FL,...f),q2=vkNear(NP,...f),q=Math.hypot(q1.x-f[0],q1.z-f[1])<Math.hypot(q2.x-f[0],q2.z-f[1])?q1:q2;vkSteps(K,f,[q.x,q.z])})}}
+
 /* gente dos bairros novos */
 function vlCrew2(w){const X=w.bx,D=[];if(!X)return D;
  X.vend.forEach((p,k)=>D.push({c:any(CLOTH),apron:k%2?'#efe8d8':null,at:[p.x,p.z],plan:()=>[{w:rr(6,12),face:vkFace(p.x,p.z,...w.vx.praca),arm:rnd()<.5?.4:0,osc:rnd()<.5?1.5:0,amp:.15}]}));
@@ -176,5 +260,6 @@ function vlCrew2(w){const X=w.bx,D=[];if(!X)return D;
  if(X.encLane){const cv=X.encLane;[0,1,2].forEach(j=>D.push({sc:rr(.92,1.04),hat:rnd()<.3?'palha':null,at:[cv.getPointAt(.1+j*.3).x,cv.getPointAt(.1+j*.3).z],plan:()=>{const a=rr(0,1),b=rr(0,1),L=[];for(let k=0;k<=8;k++){const q=cv.getPointAt(lerp(a,b,k/8));L.push({p:[q.x+rr(-.6,.6),q.z+rr(-.6,.6)]})}if(X.enc.length&&rnd()<.5){const h=any(X.enc);L.push({p:h},{w:rr(3,6)})}return L}}));
   const wl=X.encWell;[0,1].forEach(j=>D.push({sc:.62,at:[wl[0]+3,wl[1]+j],sp:3,plan:()=>[...Array(5)].map(()=>{const a=rnd()*TAU;return{p:[wl[0]+Math.cos(a)*4.2,wl[1]+Math.sin(a)*4.2],sp:rr(2.6,3.2)}}).concat([{w:rr(1,2),k:.15}])}))}
  (X.campo||[]).slice(0,2).forEach(([cx,cz,ry,W,Dd])=>{const ca=Math.cos(ry),sa=Math.sin(ry),wp=(u,v)=>[cx+u*ca+v*sa,cz-u*sa+v*ca];D.push({c:'#4f6f3f',hat:'palha',prop:'cesto',at:wp(-W/2+1,0),sp:.8,plan:()=>{const v=rr(-Dd/2+1,Dd/2-1);return[{p:wp(-W/2+1,v)},{w:rr(4,7),k:.9,arm:.45,osc:2,amp:.1},{p:wp(0,v)},{w:rr(4,7),k:.9,arm:.45,osc:2,amp:.1},{p:wp(W/2-1,v)},{w:rr(4,7),k:.9,arm:.45,osc:2,amp:.1}]}})});
+ if(w.mill){const m=w.mill;D.push({c:'#efe8d8',apron:'#c8a670',hat:'palha',prop:'cesto',at:[m.door.x,m.door.z],sp:.8,plan:()=>[{p:[m.cart.x+.8,m.cart.z+.8]},{w:rr(2,4),arm:.5,osc:2,amp:.2},{p:[m.door.x,m.door.z]},{w:rr(4,8),face:m.ry}]})}
  (X.pal||[]).slice(0,3).forEach((r,k)=>{const p=r.front;D.push({c:any(['#2f5f9a','#3f7a4a','#7a5a3e']),hat:k?'palha':null,at:[p.x,p.z],plan:()=>[{w:rr(8,14),face:vkFace(p.x,p.z,r.deck.x,r.deck.z),arm:.5,osc:.8,amp:.2},{w:4}]})});
  return D}
