@@ -114,6 +114,139 @@ def part(name, elems, res, col=None, piv=(0, 0, 0), parent=None, ppiv=(0, 0, 0),
     return finish(me, name, col, piv, parent, ppiv, dec)
 
 
+
+# ---------------- corpo contínuo (uma malha só, com pesos de pele nas juntas) ----------------
+TA, TL = .42, .12   # pose de ligação: braços e pernas um pouco abertos (o site fecha ao posar)
+JOINTS = ['tronco', 'coxaE', 'canelaE', 'coxaD', 'canelaD', 'bracoE', 'antebracoE', 'bracoD', 'antebracoD', 'cabeca']
+
+
+def rotp(p, rp):
+    if not rp:
+        return tuple(p)
+    c, a = rp
+    x, y = p[0] - c[0], p[1] - c[1]
+    ca, sa = math.cos(a), math.sin(a)
+    return (c[0] + x * ca - y * sa, c[1] + x * sa + y * ca, p[2])
+
+
+def emp(name, piv, parent, ppiv):
+    o = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = B(piv) - (B(ppiv) if parent is not None and ppiv is not None else Vector((0, 0, 0)))
+    o.parent = parent
+    return o
+
+
+def sstep(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+BODY_TARGET = {'familia': 15000, 'contos': 10000}
+TARGET = [15000]
+
+
+def body(cid, R, REC, JN, skirtish, target=None):
+    target = target or TARGET[0]
+    import numpy as np
+    mb = bpy.data.metaballs.new('mb_corpo_' + cid)
+    mb.resolution = mb.render_resolution = .0105
+    mb.threshold = .6
+    ob = bpy.data.objects.new('mb_corpo_' + cid, mb)
+    bpy.context.scene.collection.objects.link(ob)
+    EK, EC, ES = [], [], []
+    for key, elems, colf, rp in REC:
+        for e in elems:
+            o = e[2] if len(e) > 2 else {}
+            co = rotp(e[0], rp)
+            el = mb.elements.new(type='ELLIPSOID')
+            el.co = B(co)
+            k = o.get('k', 1.3)
+            sx, sy, sz = e[1]
+            el.radius = 1.0
+            el.size_x, el.size_y, el.size_z = sx * k, sz * k, sy * k
+            el.stiffness = o.get('st', 2.0)
+            el.use_negative = o.get('neg', False)
+            if 'r' in o:
+                el.rotation = (M @ Euler(o['r'], 'XYZ').to_matrix() @ M.inverted()).to_quaternion()
+            if not o.get('neg'):
+                EK.append(key)
+                EC.append(co)
+                ES.append((sx * k, sy * k, sz * k))
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    bpy.data.objects.remove(ob)
+    bpy.data.metaballs.remove(mb)
+    obj = bpy.data.objects.new(cid + '_corpo', me)
+    bpy.context.scene.collection.objects.link(obj)
+    if len(me.polygons) > target:
+        md = obj.modifiers.new('dec', 'DECIMATE')
+        md.ratio = target / len(me.polygons)
+        dg = bpy.context.evaluated_depsgraph_get()
+        me2 = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
+        obj.modifiers.remove(md)
+        obj.data = me2
+        bpy.data.meshes.remove(me)
+        me = me2
+    me.name = cid + '_corpo'
+    for f in me.polygons:
+        f.use_smooth = True
+    n = len(me.vertices)
+    P = np.array([(v.co.x, v.co.z, -v.co.y) for v in me.vertices])
+    C_ = np.array(EC)
+    S_ = np.array(ES)
+    own = np.empty(n, dtype=int)
+    for a in range(0, n, 2000):
+        d = np.linalg.norm((P[a:a + 2000, None, :] - C_[None]) / S_[None], axis=2)
+        own[a:a + 2000] = d.argmin(axis=1)
+    info = {r[0]: (r[2], r[3]) for r in REC}
+    J = []
+    for A_, B_, j0, j1, b, rr_ in JN:
+        rp = info.get(B_, (None, None))[1] if B_ != 'cabeca' else None
+        q0, q1 = Vector(rotp(j0, rp)), Vector(rotp(j1, rp))
+        J.append((A_, B_, q0, (q1 - q0).normalized(), b, rr_))
+    at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+    aj = me.attributes.new('_skj', 'FLOAT_VECTOR', 'POINT')
+    aw = me.attributes.new('_skw', 'FLOAT_VECTOR', 'POINT')
+    for i in range(n):
+        p = Vector(P[i])
+        key = EK[own[i]]
+        colf, rp = info[key]
+        q = rotp(p, (rp[0], -rp[1])) if rp else tuple(p)
+        c = colf(*q) if colf else (1, 1, 1)
+        at.data[i].color = (c[0], c[1], c[2], 1)
+        W = {key: 1.0}
+        best = None
+        for A_, B_, q0, dr, b, rr_ in J:
+            if key not in (A_, B_):
+                continue
+            u = (p - q0).dot(dr)
+            if abs(u) >= b:
+                continue
+            lat = (p - q0 - dr * u).length
+            if key == A_ and lat > rr_ * 1.3:
+                continue
+            if best is None or abs(u) < best[0]:
+                best = (abs(u), A_, B_, sstep(-b, b, u))
+        if best:
+            W = {best[1]: 1 - best[3]}
+            W[best[2]] = W.get(best[2], 0) + best[3]
+        elif key == 'tronco' and p.y < .9:
+            f = max(0.0, min(.85, (.92 - p.y) / .4)) * (1 if skirtish else .45)
+            se = sstep(-.07, .07, p.x)
+            W = {'tronco': 1 - f, 'coxaE': f * se, 'coxaD': f * (1 - se)}
+        top = sorted(W.items(), key=lambda kv: -kv[1])[:3]
+        tot = sum(w for _, w in top) or 1
+        top += [('tronco', 0.0)] * (3 - len(top))
+        aj.data[i].vector = tuple(float(JOINTS.index(k)) for k, _ in top)
+        aw.data[i].vector = tuple(w / tot for _, w in top)
+    me.color_attributes.active_color = at
+    me.materials.append(material())
+    obj.parent = R
+    print('  %-22s %6d verts (corpo contínuo)' % (cid + '_corpo', n))
+    return obj
+
+
 VK = 1 / .87  # metaball: o tamanho visível é ~0,87 do tamanho do elemento
 
 
@@ -264,7 +397,10 @@ def hair_style(style, hc, R, rnd):
         sides(3, 1.3, 1.9, .05, o=.08, w=.03)
         L.append(([S(.25, .75), S(.3, .55, .28), S(.35, .2, .26), S(.42, -.1, .2)], .018, .008))
         L.append(([S(-.1, .8), S(-.12, .55, .28), S(-.1, .2, .25), S(-.16, -.02, .2)], .015, .007))
-    elif style == 'bob':  # chanel reto, franja reta
+    elif style in ('bob', 'bobtr'):  # chanel reto, franja reta (bobtr: duas tranças longas nas costas)
+        if style == 'bobtr':
+            for sg in (1, -1):
+                L.append(([S(sg * 2.55, -.25, .05), S(sg * 2.7, -.8, .12), Vector((sg * .055, 1.3, -.135)), Vector((sg * .05, 1.04, -.125))], .021, .019))
         bangs(11, .8, .12, o=.17, w=.03, blunt=True)
         sides(7, .95, math.pi, -.62, o=.22, w=.04, curl=.04)
         L.append(([S(1.05, .9), S(1.05, .4, .2), S(1.0, -.3, .2), S(.95, -.85, .14)], .022, .009))
@@ -335,7 +471,7 @@ def person(cid, sp):
     fem = sp.get('fem', False)
     mus = sp.get('mus', 1.0)
     hs = sp.get('hs', 1.0) * 1.1  # cabeça maior para crianças
-    SW = (.15 if fem else .175) * mus
+    SW = (.158 if fem else .19) * mus
     HW = (.125 if fem else .115) * (1.05 if mus > 1 else 1)
     HIP, NECK = (0, .92, 0), (0, 1.455, 0)
     skin = hexc(sp['skin'])
@@ -412,9 +548,9 @@ def person(cid, sp):
         return pants
 
     # tronco
-    w_ = .088 if fem else .1
+    w_ = .094 if fem else .114
     T = loft([(.8, HW * .8, .07, 0), (.88, HW, .088, -.004), (.96, HW * .96, .084, 0), (1.06, w_, .072, 0), (1.17, w_ * 1.22, .083, .008),
-              (1.28, SW * .86, .084, 0), (1.35, SW * .9, .068, -.005), (1.405, .075, .05, 0), (1.43, .042, .04, 0), (1.49, .037, .037, .004)])
+              (1.28, SW * .86, .084, 0), (1.35, SW * .9, .068, -.005), (1.405, .08, .056, 0), (1.43, .05, .046, 0), (1.49, .044, .042, .004)])
     if fem:
         T += [((sx * .047, 1.215, .05), (.05 * VK, .048 * VK, .048 * VK)) for sx in (1, -1)]
     if mus > 1.05:
@@ -426,16 +562,19 @@ def person(cid, sp):
             T += [((0, y, -.04 - .02 * t), (HW * VK * (1.1 + .3 * t), .035 * VK, .075 * VK)), ((HW * (.85 + .2 * t), y, .0), (.06 * VK, .035 * VK, .085 * VK)), ((-HW * (.85 + .2 * t), y, .0), (.06 * VK, .035 * VK, .085 * VK))]
             if opn <= 0 and not sp.get('split'):
                 T.append(((0, y, .035), (HW * .95 * VK * (1 + .2 * t), .035 * VK, .05 * VK)))
-            y -= .03
+            y -= .016
     if skirt:
         y = .9
         while y > skirt_hem:
             t = (.92 - y) / max(.01, .92 - skirt_hem)
             T.append(((0, y, 0), (HW * VK * (1.04 + .4 * t), .035 * VK, .095 * VK * (1 + .25 * t))))
-            y -= .02
+            y -= .011
     if sp.get('collar'):
         T.append(((0, 1.455, -.005), (.055 * VK, .03 * VK, .05 * VK)))
-    tr = part(cid + '_tronco', T, .012, torso_col, HIP, R, (0, 0, 0), .35)
+    REC, JN = [], []
+    tr = emp(cid + '_tronco', HIP, R, None)
+    REC.append(('tronco', T, torso_col, None))
+    JN.append(('tronco', 'cabeca', NECK, (0, 1.6, 0), .035, .06))
     # cabeça (rosto liso, o desenho dos olhos vem do site)
     hcl = hexc(sp.get('hair', '#222222'))
     hc = V3(0, 1.6, -.004)
@@ -472,28 +611,36 @@ def person(cid, sp):
         sh = (sx * s0, 1.355, -.005)
         el = (sx * (s0 + .025), 1.1, -.012)
         wr = (sx * (s0 + .04), .865, .01)
-        ra = (.046 if not fem else .04) * mus
+        ra = (.064 if not fem else .055) * mus
         A = chain(sh, el, ra, ra * .82)
         if sp.get('puff'):
             A.append(((sx * s0, 1.345, -.005), (ra * 1.15, ra * 1.1, ra * 1.1)))
-        ba = part(cid + '_braco' + nm, A, .01, arm_col, sh, tr, HIP, .35)
+        ba = emp(cid + '_braco' + nm, sh, tr, HIP)
+        REC.append(('braco' + nm, A, arm_col, (sh, sx * TA)))
+        JN.append(('tronco', 'braco' + nm, sh, el, .055, ra))
+        JN.append(('braco' + nm, 'antebraco' + nm, el, wr, .045, ra * .85))
         F = chain(el, wr, ra * .8, ra * .62)
         hx = sx * (s0 + .045)
-        F += [((hx, .8, .012), (.026, .048, .017)), ((hx - sx * .006, .835, .03), (.012, .028, .012), {'r': (.5, 0, 0)})]
+        F += [((hx, .815, .012), (.03, .04, .02)), ((hx + sx * .002, .765, .014), (.026, .035, .015)), ((hx - sx * .008, .83, .036), (.013, .03, .013), {'r': (.5, 0, 0)})]
         if sp.get('cuff'):
             F.append(((wr[0], .875, wr[2]), (ra * .78, .018, ra * .78)))
-        part(cid + '_antebraco' + nm, F, .009, arm_col, el, ba, sh, .35)
+        emp(cid + '_antebraco' + nm, el, ba, sh)
+        REC.append(('antebraco' + nm, F, arm_col, (sh, sx * TA)))
     # pernas
     for sx, nm in ((1, 'E'), (-1, 'D')):
-        hp = (sx * HW * .6, .9, 0)
-        kn = (sx * HW * .62, .49, .008)
-        an = (sx * HW * .64, .085, -.005)
-        rl = (.07 if fem else .075) * (1.1 if mus > 1 else 1)
-        cx = part(cid + '_coxa' + nm, chain(hp, kn, rl, rl * .72), .012, leg_col, hp, R, (0, 0, 0), .35)
-        Lg = chain(kn, an, rl * .7, rl * .48) + [((an[0], .04, .04), (.04 * VK, .032 * VK, .1 * VK)), ((an[0], .07, -.005), (.038 * VK, .04 * VK, .045 * VK))]
+        hp = (sx * HW * .72, .9, 0)
+        kn = (sx * HW * .76, .49, .008)
+        an = (sx * HW * .8, .085, -.005)
+        rl = (.092 if fem else .1) * (1.1 if mus > 1 else 1)
+        cx = emp(cid + '_coxa' + nm, hp, R, None)
+        REC.append(('coxa' + nm, chain(hp, kn, rl * .84, rl * .68), leg_col, (hp, sx * TL)))
+        JN.append(('tronco', 'coxa' + nm, hp, kn, .07, rl))
+        JN.append(('coxa' + nm, 'canela' + nm, kn, an, .06, rl * .75))
+        Lg = chain(kn, an, rl * .68, rl * .45) + [((an[0], .36, -.012), (rl * .62, .09, rl * .66)), ((an[0], .042, .045), (.046 * VK, .036 * VK, .112 * VK)), ((an[0], .072, -.008), (.042 * VK, .044 * VK, .05 * VK))]
         if shoe_top > .2:
             Lg += chain((an[0], .1, 0), (an[0], shoe_top, .004), rl * .56, rl * .6)
-        part(cid + '_canela' + nm, Lg, .011, leg_col, kn, cx, hp, .35)
+        emp(cid + '_canela' + nm, kn, cx, hp)
+        REC.append(('canela' + nm, Lg, leg_col, (hp, sx * TL)))
     if sp.get('cape'):
         cc = hexc(sp['cape'])
         cl = hexc(sp.get('cape_in', sp['cape']))
@@ -502,9 +649,10 @@ def person(cid, sp):
         while y > sp.get('cape_hem', .45):
             t = (1.38 - y) / (1.38 - sp.get('cape_hem', .45))
             E.append(((0, y, -.11 - .05 * t), (SW * (1.05 + .5 * t), .07, .03)))
-            y -= .05
+            y -= .028
         E += [((sx * SW * 1.05, 1.36, -.02), (.06, .04, .07)) for sx in (1, -1)]
         part(cid + '_capa', E, .014, lambda x, y, z: cl if z > -.12 - .05 * (1.38 - y) / .9 + .01 else cc, HIP, tr, HIP, .35)
+    body(cid, R, REC, JN, bool(skirt) or (coat is not None and hem < .75))
     print('ok', cid)
     return R
 
@@ -519,13 +667,20 @@ VEIL = [((0, 1.63, -.015), (.12, .12, .12)), ((0, 1.5, -.07), (.12, .13, .07)), 
 HAT = [((0, 1.725, -.004), (.2, .014, .2)), ((0, 1.765, -.004), (.11, .05, .11))]
 BUN = [((0, 1.7, -.075), (.05, .045, .045))]
 
+TRANCA = [((sx * .05, 1.025, -.125), (.024, .045, .024)) for sx in (1, -1)] + [((sx * .05, 1.075, -.125), (.027, .009, .027)) for sx in (1, -1)]
+
+
+def tranca_col(x, y, z):
+    return hexc('#c9a24a') if y > 1.065 else hexc('#f2f0ea')
+
+
 FAMILIA = {
-    'yuno': dict(h=1.73, skin='#eec4a2', hair='#1c1a22', hair_hi='#6a6070', style='yuno', coat='#f2f0ea', inner='#1f4a36', open=.05, trim='#d4a842', belt='#d4a842', belt_w=.022,
-                 pants='#22252e', shoes='#2a2420', shoe_top=.36, collar=True, collar_c='#f2f0ea', hem=.7, split=True, cuff=True, cuff_c='#d4a842', eyes='#e8b23a'),
-    'hyoga': dict(h=1.82, skin='#f0cfb4', hair='#c9ccd4', hair_hi='#ffffff', style='hyoga', coat='#f6f6f4', inner='#1c1d24', open=.07, trim='#c9a24a', hem=.62, split=True, beltY=1.0, belt='#2f5f46', belt_w=.012,
+    'yuno': dict(h=1.73, skin='#eec4a2', hair='#1c1a22', hair_hi='#6a6070', style='yuno', coat='#e6e2d8', inner='#1f4a36', open=.05, trim='#d4a842', belt='#d4a842', belt_w=.022,
+                 pants='#22252e', shoes='#2a2420', shoe_top=.36, collar=True, collar_c='#e6e2d8', hem=.7, split=True, cuff=True, cuff_c='#d4a842', eyes='#e8b23a'),
+    'hyoga': dict(h=1.82, skin='#f0cfb4', hair='#c9ccd4', hair_hi='#ffffff', style='hyoga', coat='#e8e6e0', inner='#1c1d24', open=.07, trim='#c9a24a', hem=.62, split=True, beltY=1.0, belt='#2f5f46', belt_w=.012,
                   pants='#3a3c46', apron='#2f5f46', shoes='#1a1a20', eyes='#e8c23a', mus=1.03),
-    'setsuko': dict(h=1.56, fem=True, skin='#f3d8c6', hair='#15141c', hair_hi='#5a5870', style='bob', coat='#ebe8e0', inner='#3f6a5a', collar=True, collar_c='#3f6a5a', open=.06, hem=.62, split=True,
-                    skirt='#4a4a5a', skirt_hem=.3, tights='#3a3438', shoes='#3a2a22', eyes='#7a7c8a', ear=False),
+    'setsuko': dict(h=1.56, fem=True, skin='#f3d8c6', hair='#15141c', hair_hi='#5a5870', style='bobtr', coat='#dedad0', inner='#3f6a5a', collar=True, collar_c='#3f6a5a', open=.06, hem=.62, split=True,
+                    skirt='#4a4a5a', skirt_hem=.3, tights='#3a3438', shoes='#3a2a22', eyes='#7a7c8a', ear=False, extra=(TRANCA, tranca_col)),
     'satsuki': dict(h=1.69, fem=True, skin='#f3d6c4', hair='#1e1a26', hair_hi='#6a6080', style='longo', coat='#2f5fb4', inner='#1a1c24', tie='#f4f2ee', open=.045, hem=.84,
                     split=True, buttons=.07, skirt='#22243a', skirt_hem=.55, tights='#1e1e26', shoes='#111116', eyes='#8a78d8', ear=False),
 }
@@ -592,7 +747,7 @@ def lineup(objs, path):
 
 def export(path):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=True,
-                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT')
+                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT', export_attributes=True)
     print('OK', path, os.path.getsize(path))
 
 
@@ -601,6 +756,7 @@ os.makedirs(os.path.join(ROOT, 'tools', 'blender', 'out'), exist_ok=True)
 for grp, roster in (('familia', FAMILIA), ('contos', CONTOS)):
     if GROUP not in (grp, 'tudo'):
         continue
+    TARGET[0] = BODY_TARGET[grp]
     objs = build(roster)
     if RENDER:
         lineup(objs, os.path.join(ROOT, 'tools', 'blender', 'out', 'lineup_%s.png' % grp))

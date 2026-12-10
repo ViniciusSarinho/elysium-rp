@@ -724,7 +724,7 @@ blockquote.paper{margin:4px 0 12px;padding:14px 16px;border-radius:6px;backgroun
 .pn .fala.d{right:auto;left:12px}.pn .fala.d::after{left:auto;right:22%}
 /* Contos da Ilha: legenda e controles do player */
 /* Contos da Ilha: história contada pela rolagem */
-#conto{position:fixed;inset:0;z-index:30;color:#141214}
+#conto{position:fixed;inset:0;z-index:30;color:#1b1612}
 #conto[hidden]{display:none}
 body.ct-on #top,body.ct-on #scard,body.ct-on #acts,body.ct-on #clock,body.ct-on #hint,body.ct-on #labels,body.ct-on #tip,body.ct-on #panel{display:none!important}
 .ct-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;outline:none;-webkit-overflow-scrolling:touch}
@@ -733,12 +733,12 @@ body.ct-on #top,body.ct-on #scard,body.ct-on #acts,body.ct-on #clock,body.ct-on 
 /* abertura: o quadro inteiro e uma faixa de nanquim com o título */
 .ct-hero{position:relative;height:112vh}
 .ct-pan.hero{position:absolute;left:0;top:0;width:100%;height:100vh;margin:0}
-.ct-ht{position:absolute;left:0;right:0;top:calc(50vh - 150px);padding:46px 6vw 52px;background:#141214;color:#efe9dc;text-align:center;clip-path:polygon(0 9%,100% 0,100% 91%,0 100%);transform:translateY(calc(var(--p,0) * -90px))}
+.ct-ht{position:absolute;left:0;right:0;top:calc(50vh - 150px);padding:46px 6vw 52px;background:#1b1612;color:#efe9dc;text-align:center;clip-path:polygon(0 9%,100% 0,100% 91%,0 100%);transform:translateY(calc(var(--p,0) * -90px))}
 .ct-kana{display:block;font:800 clamp(13px,1.4vw,17px) 'Shippori Mincho B1',serif;letter-spacing:.5em;color:#c9a24a;margin-bottom:10px}
 .ct-ht h2{margin:0;font:500 clamp(44px,8.4vw,124px)/.92 'Bodoni Moda',serif;text-transform:uppercase;letter-spacing:-.01em}
 .ct-ano{margin:16px 0 0;font:700 11px Figtree,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#cfc6b4}
-.ct-go{position:absolute;left:0;right:0;bottom:14vh;margin:0;text-align:center;font:800 11px Figtree,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#141214}
-.ct-go i{display:block;width:2px;height:38px;margin:10px auto 0;background:#141214;animation:ctGo 1.8s ease-in-out infinite;transform-origin:top}
+.ct-go{position:absolute;left:0;right:0;bottom:14vh;margin:0;text-align:center;font:800 11px Figtree,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#1b1612}
+.ct-go i{display:block;width:2px;height:38px;margin:10px auto 0;background:#1b1612;animation:ctGo 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes ctGo{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
 /* quadros: o desenho e a moldura vêm do nanquim; aqui só ficam o lugar, a legenda e o nome */
 .ct-pan{position:relative;height:74vh;margin-top:-7vh}
@@ -748,13 +748,13 @@ body.ct-on #top,body.ct-on #scard,body.ct-on #acts,body.ct-on #clock,body.ct-on 
 .ct-pan.c{width:84vw;margin-left:8vw;height:78vh}
 .ct-hero+.ct-prose,.ct-hero+.ct-pan{margin-top:4vh}
 .ct-pan.after-prose{margin-top:-5vh}
-.ct-cap{position:absolute;z-index:2;margin:0;max-width:min(390px,72%);background:#fff;border:1.5px solid #141214;padding:11px 15px;font:800 12.5px/1.55 Figtree,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#141214;opacity:0;will-change:transform,opacity}
+.ct-cap{position:absolute;z-index:2;margin:0;max-width:min(390px,72%);background:#fff;border:1.5px solid #1b1612;padding:11px 15px;font:800 12.5px/1.55 Figtree,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#1b1612;opacity:0;will-change:transform,opacity}
 .ct-pan.l .ct-cap{right:-4vw;bottom:10%}
 .ct-pan.r .ct-cap{left:-4vw;bottom:10%}
 .ct-pan.c .ct-cap{left:5%;bottom:-4vh;max-width:min(520px,80%)}
-.ct-tag{position:absolute;z-index:2;left:3.5%;top:9%;padding:5px 12px;background:#f6f1e6;border:2px solid #141214;box-shadow:3px 3px 0 #141214;font:700 15px 'Bodoni Moda',serif;opacity:0}
+.ct-tag{position:absolute;z-index:2;left:3.5%;top:9%;padding:5px 12px;background:#f6f1e6;border:2px solid #1b1612;box-shadow:3px 3px 0 #1b1612;font:700 15px 'Bodoni Moda',serif;opacity:0}
 /* prosa do primeiro trecho, como no mangá da Via Marcial */
-.ct-prose{position:relative;z-index:3;width:min(560px,84vw);margin:0 0 0 8vw;padding:18px 24px 20px;background:#f8f4ea;border:2px solid #141214;box-shadow:6px 6px 0 #141214}
+.ct-prose{position:relative;z-index:3;width:min(560px,84vw);margin:0 0 0 8vw;padding:18px 24px 20px;background:#f8f4ea;border:2px solid #1b1612;box-shadow:6px 6px 0 #1b1612}
 .ct-prose p{margin:0;font:400 clamp(16px,1.5vw,19px)/1.6 'Bodoni Moda',serif}
 .ct-prose .ct-cap1{font:800 10.5px Figtree,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#7a2a2a;margin-bottom:10px}
 .ct-prose .dc{float:left;font:600 3.6em/.82 'Bodoni Moda',serif;margin:.06em .1em 0 0;color:#7a2a2a}
@@ -767,16 +767,16 @@ body.ct-on #top,body.ct-on #scard,body.ct-on #acts,body.ct-on #clock,body.ct-on 
 .ct-end{position:relative;z-index:3;margin:12vh auto 0;text-align:center}
 .ct-fim{margin:0 0 22px;font:italic 500 clamp(48px,7vw,96px)/1 'Bodoni Moda',serif;text-transform:uppercase}
 .ct-endb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px}
-.ct-endb button{font:800 12px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#141214;background:#fff;border:1.5px solid #141214;padding:12px 18px;cursor:pointer}
-.ct-endb button:hover,.ct-endb button:focus-visible{background:#141214;color:#efe9dc}
+.ct-endb button{font:800 12px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1b1612;background:#fff;border:1.5px solid #1b1612;padding:12px 18px;cursor:pointer}
+.ct-endb button:hover,.ct-endb button:focus-visible{background:#1b1612;color:#efe9dc}
 /* interface: discreta, em caixas brancas de borda preta */
-.ct-back{position:absolute;left:16px;top:14px;z-index:5;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 9px;border:1.5px solid #141214;background:#fff;color:#141214;font:800 11px Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
-.ct-back:hover,.ct-back:focus-visible{background:#141214;color:#fff}
+.ct-back{position:absolute;left:16px;top:14px;z-index:5;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 9px;border:1.5px solid #1b1612;background:#fff;color:#1b1612;font:800 11px Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.ct-back:hover,.ct-back:focus-visible{background:#1b1612;color:#fff}
 .ct-back svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ct-som{position:absolute;right:18px;bottom:18px;z-index:5;width:40px;height:40px;display:flex;align-items:center;justify-content:center;gap:3px;border:0;background:none;cursor:pointer}
-.ct-som i{display:block;width:2px;height:8px;background:#141214;transition:height .3s}
+.ct-som i{display:block;width:2px;height:8px;background:#1b1612;transition:height .3s}
 .ct-som.on i{animation:ctBar 1s ease-in-out infinite}.ct-som.on i:nth-child(2){animation-delay:-.3s}.ct-som.on i:nth-child(3){animation-delay:-.6s}.ct-som.on i:nth-child(4){animation-delay:-.15s}
 @keyframes ctBar{0%,100%{height:6px}50%{height:22px}}
 .ct-rail{position:absolute;right:22px;top:18vh;bottom:18vh;width:2px;background:rgba(20,18,20,.15);pointer-events:none;z-index:4}
-.ct-rail b{position:absolute;left:0;top:0;width:2px;background:#141214}
+.ct-rail b{position:absolute;left:0;top:0;width:2px;background:#1b1612}
 @media (max-width:760px){.ct-pan.l,.ct-pan.r,.ct-pan.c{width:92vw;margin-left:4vw;height:62vh}.ct-pan.full{height:66vh}.ct-pan.l .ct-cap,.ct-pan.r .ct-cap{left:4%;right:auto;bottom:-5vh;max-width:88%}.ct-tag{font-size:13px}.ct-rail{right:8px}.ct-ht{top:calc(50vh - 120px)}}
