@@ -705,8 +705,8 @@ const PAPEIS=[
 function gableGeo(W,H,D){const sh=new THREE.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(0,H);sh.closePath();const g=new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false});g.translate(0,0,-D/2);return g}
 function plankTex(base,n=14,dark=.35){return canvasTex(512,512,(g,W,H)=>{g.fillStyle=base;g.fillRect(0,0,W,H);const h=H/n;for(let i=0;i<n;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.12})`;g.fillRect(0,i*h,W,h);g.fillStyle=`rgba(30,15,5,${dark})`;g.fillRect(0,i*h,W,2);for(let k=0;k<6;k++){g.strokeStyle=`rgba(60,30,10,${.15+Math.random()*.15})`;g.lineWidth=1;g.beginPath();const y=i*h+Math.random()*h;g.moveTo(0,y);for(let x=0;x<=W;x+=40)g.lineTo(x,y+Math.sin(x*.02+k)*2);g.stroke()}const x0=Math.random()*W;g.fillStyle=`rgba(30,15,5,${dark})`;g.fillRect(x0,i*h,2,h)}})}
 function stoneTex(){return canvasTex(512,512,(g,W,H)=>{g.fillStyle='#5f5a54';g.fillRect(0,0,W,H);let y=0;while(y<H){const h=rr(34,60);let x=-rr(0,40);while(x<W){const w=rr(50,110);g.fillStyle=any(['#9a948a','#8a847b','#a8a296','#7d776f','#b3ab9e']);g.beginPath();g.roundRect?g.roundRect(x+3,y+3,w-6,h-6,10):g.rect(x+3,y+3,w-6,h-6);g.fill();x+=w}y+=h}})}
-EL.def('casa',{title:'Casa da família Fuujin',short:'Casa Fuujin',parent:'vila',kana:'ふうじんけ',sub:'Por dentro de um lar elisiano de madeira',desc:'A casa grande dos Fuujin, na Vila da Raiz: pé-direito duplo com vigas de cedro, lareira de pedra, parede de vidro para a floresta e um mezanino. Clique na mesa para ouvir as conversas do jantar, no nicho para ler as Pedras de Promessa, na parede das caçadas e no canto das crianças.',lore:'casa-tronco',seed:61,
-build(w){const s=w.scene;s.background=C('#1b2540');s.fog=new THREE.Fog('#1b2540',60,160);w.min=6;w.max=46;w.home={p:[5,11,31],t:[0,4.6,-1]};w.polar=[.25,PI*.5];w.bloom=.75;w.bound=[0,0,9];
+EL.def('casa',{title:'Casa da família Fuujin',short:'Casa Fuujin',parent:'vila',kana:'ふうじんけ',sub:'Hyoga, Setsuko, Yuno e a tia Satsuki',desc:'A casa dos Fuujin, na Vila da Raiz: a cozinha do Hyoga, a poltrona da Setsuko perto do vidro, a escrivaninha do Yuno e as raposas de muitas caudas. Clique em cada pessoa para conhecê-la e na mesa para ouvir o jantar.',lore:'casa-tronco',seed:61,
+build(w){const s=w.scene;s.background=C('#1b2540');s.fog=new THREE.Fog('#1b2540',60,160);w.min=6;w.max=46;w.home={p:[5,11,31],t:[0,4.6,-1]};w.polar=[.25,PI*.5];w.bloom=.5;w.bound=[1,0,15];
  s.add(new THREE.HemisphereLight(0xffe2c0,0x3a2818,.55));const moon=new THREE.DirectionalLight(0xaecbff,.5);moon.position.set(40,30,10);s.add(moon);
  const fire=new THREE.PointLight(0xff9a4a,2.4,34,1.6);fire.position.set(0,1.8,-9);fire.castShadow=true;s.add(fire);w.fire=fire;
  const chand=new THREE.PointLight(0xffd8a0,1.6,30,1.4);chand.position.set(0,7,2);chand.castShadow=true;chand.shadow.mapSize.set(1024,1024);s.add(chand);
@@ -732,8 +732,7 @@ build(w){const s=w.scene;s.background=C('#1b2540');s.fog=new THREE.Fog('#1b2540'
  // parede de vidro para a floresta
  {const glass=new THREE.MeshStandardMaterial({color:'#bfe4ff',transparent:true,opacity:.12,roughness:.05,metalness:.3,depthWrite:false});const g=new THREE.PlaneGeometry(D,HW);g.rotateY(-PI/2);const gm=mesh(g,glass,[W/2,HW/2,0],false);s.add(gm);
   for(let k=0;k<=6;k++)s.add(mesh(new THREE.BoxGeometry(.3,HW,.3),beamM,[W/2,HW/2,-D/2+k*D/6]));s.add(mesh(new THREE.BoxGeometry(.3,.3,D),beamM,[W/2,5.2,0]));
-  pick(w,gm,'vidro');
-  hot(w,{id:'vidro',name:'A casa',at:[W/2-.4,8,-4],cam:[-14,-1,12],lore:'casas'})}
+}
  // lareira de pedra até a cumeeira
  {const stM=new THREE.MeshStandardMaterial({map:stoneTex(),roughness:.95});const g=group(s,[0,0,-D/2+.9]);g.add(mesh(new THREE.BoxGeometry(9,4.2,1.8),stM,[0,2.1,0]),mesh(new THREE.BoxGeometry(6.4,HR-4.2,1.4),stM,[0,4.2+(HR-4.2)/2,-.2]),mesh(new THREE.BoxGeometry(10,.5,2.4),std('#4a2e1c'),[0,4.45,.2]));
   g.add(mesh(new THREE.BoxGeometry(4.4,2.8,1),std('#120a06'),[0,1.4,.45],false));g.add(mesh(new THREE.BoxGeometry(10,.35,4),std('#6f6a62',{roughness:.9}),[0,.17,1.6]));
@@ -794,41 +793,188 @@ build(w){const s=w.scene;s.background=C('#1b2540');s.fog=new THREE.Fog('#1b2540'
   hot(w,{id:'marcas',name:'Parede das caçadas',at:[-W/2+.4,9.6,4.5],cam:[14,-2,1],lore:'marcas',acts:[{l:'Como se faz uma marca',f:()=>selectHot('pigmentos')}]});
   hot(w,{id:'pigmentos',name:'Mesa dos pigmentos',at:[-13.2,2.6,4.5],cam:[6,2.4,4],info:{t:'Mesa dos pigmentos',sub:'Como uma Marca de Caça é feita',cat:'Religião',body:'<ol><li><b>O pigmento.</b> Depois da caçada, quem abateu a criatura guarda um pouco dela: sangue seco, casca, tinta de concha ou pó de chifre. Mói tudo numa tigela de osso.</li><li><b>A noite do Banquete.</b> A marca só é feita na noite do Banquete da Caça, diante da família ou da matilha.</li><li><b>Quem marca.</b> Um parente mais velho ou um Ouvinte, com agulha de osso. Quem é marcado não pode gritar; pode cantar.</li><li><b>O lugar.</b> Antebraço para caçada sozinho, ombro para caçada em matilha, costas para quem salvou alguém.</li><li><b>Os traços.</b> Embaixo do desenho, um traço para cada camada de Érebo onde foi a caçada.</li></ol><p class="mute">O pai da casa tem três ondas no ombro e dois traços: uma caçada em matilha na Camada II.</p>',rel:['marcas','travessia','matilhas']}})}
  // mesa longa e a família
- {const g=group(s,[0,0,2.6]);const tM=std('#7a4e2e',{roughness:.6});g.add(mesh(new THREE.BoxGeometry(12,.3,3.2),tM,[0,1.05,0]));[[-5.4,-1.2],[5.4,-1.2],[-5.4,1.2],[5.4,1.2]].forEach(([x,z])=>g.add(mesh(new THREE.BoxGeometry(.4,1,.4),std('#4a2e1c'),[x,.5,z])));
-  [-2.4,2.4].forEach(z=>g.add(mesh(new THREE.BoxGeometry(10.5,.18,.9),std('#6a4428'),[0,.6,z])));
-  g.add(inst(new THREE.CylinderGeometry(.42,.32,.12,16),std('#e9e4d8'),8,(o,i)=>{o.position.set(-4.2+(i%4)*2.8,1.27,i<4?-.9:.9);return '#e9e4d8'}));
-  g.add(inst(new THREE.SphereGeometry(.4,12,8,0,TAU,0,PI/2),std('#ffffff'),4,(o,i)=>{o.position.set(-3+i*2,1.2,0);o.rotation.x=PI;o.scale.y=.6;return any(['#c9a06a','#5a8a4a','#a8323e','#e2c07a'])}));
-  g.add(mesh(new THREE.SphereGeometry(.35,12,10),std('#3a5a6a',{roughness:.3}),[.6,1.5,0]),mesh(new THREE.CylinderGeometry(.06,.06,.5,6),std('#3a5a6a'),[1,1.6,0]));g.children[g.children.length-1].rotation.z=-.9;
-  for(let k=0;k<3;k++)g.add(mesh(new THREE.CylinderGeometry(.08,.1,.7,8),std('#efe4c8',{emissive:'#ffd27f',emissiveIntensity:.3}),[-1.5+k*1.5,1.55,0]));const cf=pts(3,i=>[-1.5+i*1.5,2,0,'#ffd27f'],.6,{opacity:1});g.add(cf);
+ {const g=group(s,[0,0,2.6]);const tM=std('#7a4e2e',{roughness:.6});g.add(mesh(new THREE.BoxGeometry(12,.26,3.2),tM,[0,.82,0]));[[-5.4,-1.2],[5.4,-1.2],[-5.4,1.2],[5.4,1.2]].forEach(([x,z])=>g.add(mesh(new THREE.BoxGeometry(.4,.8,.4),std('#4a2e1c'),[x,.4,z])));
+  [-2.4,2.4].forEach(z=>g.add(mesh(new THREE.BoxGeometry(10.5,.16,.9),std('#6a4428'),[0,.48,z])));
+  g.add(inst(new THREE.CylinderGeometry(.42,.32,.12,16),std('#e9e4d8'),8,(o,i)=>{o.position.set(-4.2+(i%4)*2.8,1.01,i<4?-.9:.9);return '#e9e4d8'}));
+  g.add(inst(new THREE.SphereGeometry(.4,12,8,0,TAU,0,PI/2),std('#ffffff'),4,(o,i)=>{o.position.set(-3+i*2,.95,0);o.rotation.x=PI;o.scale.y=.6;return any(['#c9a06a','#5a8a4a','#a8323e','#e2c07a'])}));
+  g.add(mesh(new THREE.SphereGeometry(.35,12,10),std('#3a5a6a',{roughness:.3}),[.6,1.25,0]),mesh(new THREE.CylinderGeometry(.06,.06,.5,6),std('#3a5a6a'),[1,1.35,0]));g.children[g.children.length-1].rotation.z=-.9;
+  for(let k=0;k<3;k++)g.add(mesh(new THREE.CylinderGeometry(.08,.1,.7,8),std('#efe4c8',{emissive:'#ffd27f',emissiveIntensity:.3}),[-1.5+k*1.5,1.3,0]));const cf=pts(3,i=>[-1.5+i*1.5,1.75,0,'#ffd27f'],.6,{opacity:1});g.add(cf);
   // lustre de galhos
   const ch=group(s,[0,8.2,2.6]);ch.add(mesh(new THREE.TorusGeometry(3,.12,8,40).rotateX(PI/2),beamM));for(let k=0;k<14;k++){const a=k/14*TAU;ch.add(mesh(new THREE.SphereGeometry(.16,8,6),glowM('#ffd9a0',2.4),[Math.cos(a)*3,-.25,Math.sin(a)*3],false))}[0,1,2,3].forEach(k=>{const a=k/4*TAU;ch.add(tube([[Math.cos(a)*3,0,Math.sin(a)*3],[0,HW-8.2+.3,0]],.04,std('#2a1a10'),2))});
-  const fam=[['Avó',{c:'#6a4aa8',hc:'#d9d4cc'},[-6.6,0],PI/2],['Pai',{c:'#2f5f9a'},[-2.8,-2.4],0],['Mãe',{c:'#a8323e'},[0,-2.4],0],['Tio',{c:'#4f6f3f'},[2.8,-2.4],0],['Irmão',{c:'#3a3a48'},[2.8,2.4],PI],['Filha',{c:'#d0567e'},[0,2.4],PI],['Caçula',{c:'#e2c07a',sc:.7},[-2.8,2.4],PI]];
-  w.fam={};fam.forEach(([n,o,[x,z],f])=>{const p=pessoa(o);p.position.set(x,0,z+2.6);p.rotation.y=f;Object.assign(p.userData,{face:f,face0:f,kT:.75,k:.75});s.add(p);w.fam[n]=p});
-  {const arm=w.fam['Tio'].userData.arms[1];arm.children.forEach(m=>m.material=std('#9aa4b4',{metalness:.85,roughness:.25,emissive:'#3a7aa8',emissiveIntensity:.25}))}
-  pick(w,g,'fala');const talk=(c)=>{w.talk={c,i:-1,t0:0};flyTo(V(innerWidth>760?7:0,7.5,16),V(innerWidth>760?3.5:0,1.6,2.6),1.6);showInfo({t:c.t,sub:c.sub,cat:'Conversas à mesa',body:EL.dlgHTML(c),rel:['conversas','preconceitos','elisiano','ditados'],acts:EL.CONVERSAS.filter(o=>o!==c).map(o=>({l:o.t,f:()=>talk(o)}))})};w.talkTo=talk;
-  hot(w,{id:'fala',name:'Conversas à mesa',at:anchor(g,0,4.4,0),cam:[5,4,10],f:()=>{showInfo({t:'Conversas à mesa',sub:'O jantar dos Fuujin',cat:'Língua',body:'<p>Na casa Fuujin, todo mundo janta junto: a avó na cabeceira, os pais, o tio do braço de enxerto, os três filhos. É à mesa que se fala da ilha, dos preconceitos, de quem chega de fora e de quem desce para Érebo, sempre misturando português, japonês e francês, como só se fala aqui.</p><p>Escolha uma conversa. As falas aparecem em ordem e a família reage.</p>',rel:['conversas','elisiano','preconceitos'],acts:EL.CONVERSAS.map(o=>({l:o.t,f:()=>talk(o)}))})}})}
- // canto das crianças: tapete, bacia e piões
- {const g=group(s,[10.5,0,4.8]);g.add(mesh(new THREE.CircleGeometry(4.4,40).rotateX(-PI/2),std('#8a3a2a',{roughness:1}),[0,.04,0],false),mesh(new THREE.RingGeometry(3.6,4,40).rotateX(-PI/2),std('#e2c07a'),[0,.05,0],false));
-  const bowl=new THREE.Mesh(new THREE.SphereGeometry(4.32,40,6,0,TAU,PI-.417,.417),std('#a87850',{side:THREE.DoubleSide,roughness:.6}));bowl.position.y=4.37;g.add(bowl);g.add(mesh(new THREE.TorusGeometry(1.75,.1,8,40).rotateX(PI/2),std('#6a4428'),[0,.42,0]));
-  w.kids=[['#2f5f9a',0],['#d0567e',2.1],['#4f6f3f',4.2]].map(([c,a])=>{const p=pessoa({c,sc:.58});p.position.set(Math.cos(a)*2.7,0,Math.sin(a)*2.7);p.rotation.y=Math.atan2(-p.position.x,-p.position.z);Object.assign(p.userData,{face:p.rotation.y,kT:.9,k:.9});g.add(p);return p});
-  w.tops=w.kids.map((k,i)=>{const t=group(g);const c=std(['#2f5f9a','#d0567e','#4f6f3f'][i],{roughness:.4});t.add(mesh(new THREE.ConeGeometry(.28,.42,14).rotateX(PI),c,[0,.32,0]),mesh(new THREE.CylinderGeometry(.3,.3,.1,14),std('#e2c07a'),[0,.53,0]),mesh(new THREE.CylinderGeometry(.04,.04,.25,6),std('#3a2416'),[0,.68,0]));return{t,ph:i*2.1,life:rr(4,9),age:rr(0,3),kid:k}});
-  const shelf=group(s,[W/2-.6,0,9.4]);shelf.rotation.y=-PI/2;shelf.add(mesh(new THREE.BoxGeometry(3,.12,.5),std('#6a4428'),[0,2.4,0]));for(let k=0;k<5;k++){const b=mesh(new THREE.ConeGeometry(.2,.3,12).rotateX(PI),std(any(CLOTH)),[-1.1+k*.55,2.62,0]);shelf.add(b)}
-  pick(w,g,'giros-criancas');hot(w,{id:'giros-criancas',name:'As crianças e os piões',at:anchor(g,0,3.4,0),cam:[-7,3,5],lore:'giros-criancas',acts:[{l:'Ir à Arena dos Giros',f:()=>go('giros')}]})}
- w.acts=[{l:'Vista geral',icon:'map',f:()=>{w.talk=null;goHome()}},{l:'Ouvir uma conversa',icon:'book',f:()=>selectHot('fala')},{l:'Ler um papel de promessa',icon:'scroll',f:()=>selectHot('pedras')},{l:'Sair para a vila',icon:'up',cls:'gold',f:()=>go('vila')}];
+  // cadeira da cabeceira, com almofada (o lugar de Setsuko no jantar)
+  {const c2=group(s,[-6.95,0,2.6],PI/2);c2.add(mesh(new THREE.BoxGeometry(1.1,.14,1),std('#6a4428'),[0,.52,0]),mesh(new THREE.BoxGeometry(1.1,1.6,.14),std('#4a2e1c'),[0,1.3,-.46]),mesh(new THREE.BoxGeometry(.92,.12,.82),std('#5f7f6a',{roughness:1}),[0,.65,0]));[[-.45,-.4],[.45,-.4],[-.45,.4],[.45,.4]].forEach(([x,z])=>c2.add(mesh(new THREE.BoxGeometry(.12,.5,.12),std('#4a2e1c'),[x,.25,z])))}
+  // coisas da Satsuki: notebook, pasta de trabalho e um presente para o Yuno
+  {const lp=group(s,[-1.3,.96,1.0]);lp.add(mesh(new THREE.BoxGeometry(.52,.025,.36),std('#c9ccd2',{metalness:.2,roughness:.4}),[0,0,0]));const lid=group(lp,[0,.012,.18]);lid.add(mesh(new THREE.BoxGeometry(.52,.34,.016),std('#c9ccd2',{metalness:.2,roughness:.4}),[0,.17,0]),mesh(new THREE.PlaneGeometry(.46,.28).rotateY(PI),glowM('#9ec8ff',.9),[0,.17,-.01],false));lid.rotation.x=.25;w.lid=lid;
+   const bag=group(s,[-.3,0,-.55]);bag.add(mesh(new THREE.BoxGeometry(.95,.66,.26),std('#2a2026',{roughness:.5}),[0,.33,0]),mesh(new THREE.TorusGeometry(.13,.025,6,14,PI),std('#1a1418'),[0,.66,0]),mesh(new THREE.BoxGeometry(.97,.04,.28),std('#c9a24a',{metalness:.7}),[0,.5,0]));bag.rotation.y=.2;
+   const gift=group(s,[-2.4,.96,1.5]);gift.add(mesh(new THREE.BoxGeometry(.34,.4,.22),std('#2f7a52',{roughness:.6}),[0,.2,0]),mesh(new THREE.BoxGeometry(.35,.05,.23),std('#e2c07a'),[0,.3,0]),mesh(new THREE.TorusGeometry(.06,.018,6,12),std('#e2c07a'),[-.04,.44,0]),mesh(new THREE.TorusGeometry(.06,.018,6,12),std('#e2c07a'),[.04,.44,0]));
+   w.satsuki=[lp,bag,gift]}
+  w.talkTo=c=>{w.setLay('mesa');w.talk={c,i:-1,t0:0};flyTo(V(innerWidth>760?2.4:-1,6.4,12.5),V(-3.4,1.7,2.6),1.6);showInfo({t:c.t,sub:c.sub,cat:'Jantar em família',body:EL.dlgHTML(c),rel:['fuujin-yuno','fuujin-setsuko','fuujin-hyoga','fuujin-satsuki'],acts:EL.CONVERSAS.filter(o=>o!==c).map(o=>({l:o.t,f:()=>w.talkTo(o)}))})};
+  pick(w,g,'fala');hot(w,{id:'fala',name:'Jantar em família',at:anchor(g,0,4.4,0),cam:[5,4,10],f:()=>{w.setLay('mesa');showInfo({t:'Jantar em família',sub:'Os Fuujin à mesa',cat:'Conversas',body:'<p>Por mais cheia que esteja a semana, os Fuujin jantam juntos: Setsuko na cabeceira, Yuno ao lado dela, Hyoga em frente, e Satsuki sempre que consegue vir de fora. É à mesa que aparecem os assuntos que pesam: a saúde da mãe, a promessa do filho, a palavra "monstro".</p><p>Escolha uma conversa. As falas aparecem em ordem e a família olha para quem fala.</p>',rel:['conversas','fuujin-setsuko','fuujin-yuno'],acts:EL.CONVERSAS.map(o=>({l:o.t,f:()=>w.talkTo(o)}))})}})}
+ // ===== a cozinha do Hyoga =====
+ const DISH=[];
+ {const stone=std('#d8d2c6',{roughness:.45}),wood=std('#5a3a24',{roughness:.8});
+  s.add(mesh(new THREE.BoxGeometry(5.6,1.02,1.1),wood,[12.9,.51,-10.4]),mesh(new THREE.BoxGeometry(5.8,.1,1.25),stone,[12.9,1.07,-10.35]));
+  for(let k=0;k<4;k++)s.add(mesh(new THREE.BoxGeometry(1.3,.85,.03),std('#6a4428'),[10.7+k*1.42,.5,-9.84]),mesh(new THREE.BoxGeometry(.3,.04,.04),std('#c9a24a',{metalness:.8}),[10.7+k*1.42,.85,-9.8]));
+  // fogão, panelas e coifa
+  s.add(mesh(new THREE.BoxGeometry(1.5,.05,.95),std('#1e1e22',{roughness:.3}),[14.2,1.15,-10.3]));[[13.85,-10.3],[14.55,-10.3]].forEach(([x,z])=>s.add(mesh(new THREE.TorusGeometry(.22,.03,6,20).rotateX(PI/2),glowM('#ff7a3a',1.6),[x,1.19,z],false)));
+  s.add(mesh(new THREE.CylinderGeometry(.3,.28,.5,20),std('#a8aeb6',{metalness:.85,roughness:.25}),[13.85,1.44,-10.3]),mesh(new THREE.CylinderGeometry(.33,.33,.05,20),std('#a8aeb6',{metalness:.85,roughness:.25}),[13.85,1.7,-10.3]));
+  {const pan=group(s,[14.6,1.22,-10.3]);pan.add(mesh(new THREE.CylinderGeometry(.32,.26,.08,20),std('#26262a',{metalness:.5,roughness:.4}),[0,0,0]),mesh(new THREE.CylinderGeometry(.03,.03,.6,6).rotateZ(PI/2),std('#3a2416'),[.58,.02,.1]))}
+  s.add(mesh(new THREE.BoxGeometry(2,.9,1.1),std('#4a2e1c'),[14.2,3.7,-10.35]),mesh(new THREE.BoxGeometry(.9,4.6,.8),std('#4a2e1c'),[14.2,6.4,-10.6]));
+  // prateleiras com potes e tigelas
+  [2.55,3.35].forEach((y,j)=>{s.add(mesh(new THREE.BoxGeometry(2.8,.08,.5),std('#6a4428'),[11.5,y,-10.7]));for(let k=0;k<6;k++){const c=['#7a9a6a','#c9a06a','#a8323e','#e9e4d8','#3a5a6a','#e2c07a'][(k+j*2)%6];
+   if((k+j)%2)s.add(mesh(new THREE.CylinderGeometry(.13,.13,.34,12),new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.75,roughness:.2}),[10.4+k*.44,y+.21,-10.7]));else s.add(mesh(new THREE.SphereGeometry(.17,12,8,0,TAU,0,PI/2).rotateX(PI),std(c,{roughness:.5}),[10.4+k*.44,y+.2,-10.7]))}});
+  {const rack=group(s,[11.2,2.1,-10.86]);rack.add(mesh(new THREE.BoxGeometry(1.4,.05,.05),std('#2a2a2e',{metalness:.8}),[0,0,0]));[[-.5,'#c9ccd2'],[-.2,'#c9ccd2'],[.15,'#3a2416'],[.5,'#c9a24a']].forEach(([x,c])=>{rack.add(mesh(new THREE.BoxGeometry(.06,.5,.02),std(c,{metalness:.7,roughness:.3}),[x,-.28,.04]))})}
+  // a ilha da cozinha, com luminárias pendentes
+  s.add(mesh(new THREE.BoxGeometry(5,.95,1.6),wood,[12.7,.475,-5.6]),mesh(new THREE.BoxGeometry(5.3,.12,1.9),stone,[12.7,1.01,-5.6]));
+  [11,12.7,14.4].forEach(x=>{s.add(mesh(new THREE.CylinderGeometry(.012,.012,3.4,4),std('#1a1410'),[x,5.3,-5.6]),mesh(new THREE.ConeGeometry(.32,.34,14,1,true),std('#2f5f46',{side:THREE.DoubleSide}),[x,3.55,-5.6]),mesh(new THREE.SphereGeometry(.1,8,6),glowM('#ffd9a0',2.2),[x,3.42,-5.6],false))});
+  const kl=new THREE.PointLight(0xffd8a0,.55,10,1.6);kl.position.set(12.7,3.2,-5.6);s.add(kl);
+  s.add(mesh(new THREE.BoxGeometry(.9,.05,.55),std('#a8774a',{roughness:.7}),[12.7,1.095,-6.25]));
+  for(let k=0;k<5;k++)s.add(mesh(new THREE.CylinderGeometry(.05,.05,.03,10),std(k<3?'#f08a3a':'#7aa84a'),[12.45+k*.12,1.135,-6.3+(k%2)*.08]));
+  [[10.25,-5.1],[10.25,-5.5],[15.15,-5.2]].forEach(([x,z],k)=>{s.add(mesh(new THREE.CylinderGeometry(.13,.1,.22,10),std('#c97a4a'),[x,1.18,z]));for(let j=0;j<5;j++)s.add(mesh(new THREE.SphereGeometry(.07,6,5),std(k?'#5a9a4a':'#3f7a3a'),[x+rr(-.08,.08),1.35+rr(0,.08),z+rr(-.08,.08)]))});
+  const Y=1.07;
+  // 1. Ushio-nabe: donabe de barro preto, caldo dourado, peixe, kombu, shiitake e algas-lume
+  {const d=group(s,[11,Y,-5.25]);d.add(mesh(new THREE.CylinderGeometry(.5,.5,.05,24),std('#6a4428'),[0,.025,0]));
+   const pr=[[0,0],[.3,0],[.4,.05],[.45,.16],[.45,.28],[.48,.31],[.48,.34],[.43,.34],[.41,.3],[.4,.14],[.3,.08],[0,.08]].map(([x,y])=>new THREE.Vector2(x,y));d.add(mesh(new THREE.LatheGeometry(pr,32),std('#2a2220',{roughness:.35}),[0,.05,0]));
+   d.add(mesh(new THREE.TorusGeometry(.465,.022,8,32).rotateX(PI/2),std('#8a5a3a',{roughness:.3}),[0,.39,0]));
+   d.add(mesh(new THREE.CircleGeometry(.4,28).rotateX(-PI/2),std('#c98a3a',{roughness:.15,metalness:.1}),[0,.32,0],false));
+   for(let k=0;k<5;k++){const a=k/5*TAU+.3,f=mesh(new THREE.BoxGeometry(.17,.035,.09),std('#f3e6da'),[Math.cos(a)*.2,.335,Math.sin(a)*.2]);f.rotation.y=-a;d.add(f);d.add(mesh(new THREE.BoxGeometry(.17,.012,.02),std('#9aa6b0'),[Math.cos(a)*.2,.355,Math.sin(a)*.2]));d.children[d.children.length-1].rotation.y=-a}
+   [[-.12,.1],[.1,-.14]].forEach(([x,z])=>{const kb=mesh(new THREE.PlaneGeometry(.26,.07).rotateX(-PI/2),std('#2f4a2a',{side:THREE.DoubleSide}),[x,.33,z],false);kb.rotation.y=rr(0,PI);d.add(kb)});
+   [[.05,.05],[-.15,-.1],[.18,.12]].forEach(([x,z])=>{d.add(mesh(new THREE.SphereGeometry(.06,10,6,0,TAU,0,PI/2),std('#6a4428'),[x,.335,z]))});
+   for(let k=0;k<8;k++)d.add(mesh(new THREE.TorusGeometry(.018,.007,4,8).rotateX(PI/2),std('#7ac06a'),[rr(-.28,.28),.34,rr(-.28,.28)]));
+   for(let k=0;k<7;k++)d.add(mesh(new THREE.SphereGeometry(.016,6,4),glowM('#7affd8',1.6),[rr(-.3,.3),.34,rr(-.3,.3)],false));
+   const lid=group(d,[.5,.32,-.25]);lid.rotation.z=-1.2;lid.add(mesh(new THREE.SphereGeometry(.44,24,8,0,TAU,0,PI*.3),std('#2a2220',{roughness:.35}),[0,-.33,0]),mesh(new THREE.SphereGeometry(.05,8,6),std('#8a5a3a'),[0,.1,0]));
+   DISH.push(d)}
+  // 2. Tataki de pedra de rio: peixe selado por fora, sobre a pedra, com sal de amaranto, shiso, molho e yuzu
+  {const d=group(s,[12.7,Y,-5.2]);d.rotation.y=-.1;
+   const st=mesh(new THREE.CylinderGeometry(.5,.52,.09,10),std('#3a3a40',{roughness:.6}),[0,.045,0]);st.scale.set(1,1,.62);d.add(st);
+   const sh=mesh(new THREE.CircleGeometry(.13,10).rotateX(-PI/2),std('#3f8a3a',{side:THREE.DoubleSide}),[-.18,.1,.02],false);sh.scale.set(1.8,1,1);d.add(sh);
+   for(let k=0;k<7;k++){const sl=group(d,[-.32+k*.1,.13,0]);sl.rotation.set(0,0,-.75);sl.add(mesh(new THREE.BoxGeometry(.07,.08,.3),std('#d8404f',{roughness:.45}),[0,0,0]),mesh(new THREE.BoxGeometry(.072,.008,.302),std('#8a4a34'),[0,.042,0]),mesh(new THREE.BoxGeometry(.078,.07,.012),std('#6a3424'),[0,0,.15]),mesh(new THREE.BoxGeometry(.078,.07,.012),std('#6a3424'),[0,0,-.15]))}
+   const yz=mesh(new THREE.CylinderGeometry(.08,.08,.05,14,1,false,0,PI),std('#f2c94a',{roughness:.4}),[.34,.12,.08]);yz.rotation.set(PI/2,0,.4);d.add(yz);
+   [[.3,-.14],[.36,-.08],[.24,-.18],[.4,-.16]].forEach(([x,z])=>d.add(mesh(new THREE.CircleGeometry(.022,10).rotateX(-PI/2),std('#3a1a10',{roughness:.2}),[x,.092,z],false)));
+   for(let k=0;k<14;k++)d.add(mesh(new THREE.BoxGeometry(.012,.012,.012),std(k%3?'#f4ece0':'#b04a6a'),[rr(-.3,.3),.16,rr(-.12,.12)]));
+   const rest=mesh(new THREE.BoxGeometry(.06,.03,.05),std('#7a2a1a'),[.05,.0,.42]);d.add(rest);[-.025,.025].forEach(x=>{const hs=mesh(new THREE.CylinderGeometry(.008,.012,.5,6),std('#7a4a2a'),[.05+x,.03,.4]);hs.rotation.z=PI/2;hs.rotation.y=.12;d.add(hs)});
+   DISH.push(d)}
+  // 3. Tarte de la Racine: massa amanteigada, amaranto e cogumelos-lanterna; uma fatia já servida
+  {const d=group(s,[14.4,Y,-5.25]);d.add(mesh(new THREE.CylinderGeometry(.44,.4,.035,28),std('#efe8dc',{roughness:.4}),[0,.02,0]));
+   const T=TAU*.86;d.add(mesh(new THREE.CylinderGeometry(.33,.31,.1,28,1,false,.3,T),std('#c99556',{roughness:.7}),[0,.09,0]));
+   d.add(mesh(new THREE.CircleGeometry(.3,28,.3-PI/2,T).rotateX(-PI/2),std('#7a2f4a',{roughness:.5}),[0,.141,0],false));
+   for(let k=0;k<24;k++){const a=.3+k/23*T;d.add(mesh(new THREE.SphereGeometry(.034,6,5),std('#d9a466',{roughness:.7}),[Math.sin(a)*.315,.145,Math.cos(a)*.315]))}
+   for(let k=0;k<9;k++){const a=.5+k/9*T*.95,r=rr(.08,.22),cx=Math.sin(a)*r,cz=Math.cos(a)*r;d.add(mesh(new THREE.CylinderGeometry(.012,.016,.04,6),std('#efe4c8'),[cx,.16,cz]),mesh(new THREE.SphereGeometry(.045,10,6,0,TAU,0,PI/2),std('#ffd27f',{emissive:'#ffb347',emissiveIntensity:.8}),[cx,.175,cz]))}
+   for(let k=0;k<16;k++)d.add(mesh(new THREE.BoxGeometry(.015,.006,.015),std('#5a9a4a'),[rr(-.2,.2),.146,rr(-.2,.2)]));
+   const pl=group(d,[.58,0,.32]);pl.add(mesh(new THREE.CylinderGeometry(.2,.18,.025,20),std('#efe8dc',{roughness:.4}),[0,.015,0]),mesh(new THREE.CylinderGeometry(.24,.22,.1,6,1,false,0,TAU*.14),std('#c99556',{roughness:.7}),[-.1,.08,-.08]),mesh(new THREE.CircleGeometry(.21,6,-PI/2,TAU*.14).rotateX(-PI/2),std('#7a2f4a'),[-.1,.131,-.08],false));
+   pl.add(mesh(new THREE.SphereGeometry(.04,10,6,0,TAU,0,PI/2),std('#ffd27f',{emissive:'#ffb347',emissiveIntensity:.8}),[-.02,.14,-.02]));
+   DISH.push(d)}
+  DISH.forEach(d=>pick(w,d,'hyoga'))}
+ // ===== o canto de Setsuko: poltrona, manta, remédios e cadernos de criaturas =====
+ const CHAIR={x:12.2,z:6.0,r:-1.3};
+ {const g=group(s,[10.5,0,4.8]);g.add(mesh(new THREE.CircleGeometry(4.4,40).rotateX(-PI/2),std('#7a3a2a',{roughness:1}),[0,.04,0],false),mesh(new THREE.RingGeometry(3.6,4,40).rotateX(-PI/2),std('#e2c07a'),[0,.05,0],false));
+  const ac=group(s,[CHAIR.x,0,CHAIR.z],CHAIR.r),fab=std('#5f7f6a',{roughness:1}),fab2=std('#4f6f5a',{roughness:1});
+  ac.add(mesh(new THREE.BoxGeometry(1.5,.42,1.35),fab,[0,.4,0]),mesh(new THREE.BoxGeometry(1.32,.16,1.2),fab2,[0,.69,.04]),mesh(new THREE.BoxGeometry(1.5,1.6,.34),fab,[0,1.2,-.6]),mesh(new THREE.BoxGeometry(1.2,.7,.16),fab2,[0,1.2,-.42]));
+  [-1,1].forEach(sd=>ac.add(mesh(new THREE.BoxGeometry(.26,.62,1.35),fab,[sd*.74,.72,0]),mesh(new THREE.CylinderGeometry(.14,.14,1.35,12).rotateX(PI/2),fab,[sd*.74,1.03,0])));
+  [[-.6,-.5],[.6,-.5],[-.6,.5],[.6,.5]].forEach(([x,z])=>ac.add(mesh(new THREE.CylinderGeometry(.05,.04,.2,6),std('#3a2416'),[x,.1,z])));
+  const plaid=canvasTex(128,128,(x,W2,H2)=>{x.fillStyle='#e9dfc8';x.fillRect(0,0,W2,H2);x.fillStyle='rgba(47,95,70,.55)';for(let i=0;i<4;i++){x.fillRect(i*32+4,0,10,H2);x.fillRect(0,i*32+4,W2,10)}x.fillStyle='rgba(168,50,62,.45)';for(let i=0;i<4;i++){x.fillRect(i*32+20,0,3,H2);x.fillRect(0,i*32+20,W2,3)}});
+  const pm=new THREE.MeshStandardMaterial({map:plaid,roughness:1});w.blanket=group(ac);w.blanket.add(mesh(new THREE.BoxGeometry(.9,.05,.66),pm,[0,1.08,.32]),mesh(new THREE.BoxGeometry(.9,.78,.05),pm,[0,.72,.66]));
+  const fur=group(s,[15.2,5.4,6.2]);fur.add(mesh(new THREE.CylinderGeometry(.006,.006,.5,4),std('#3a2416'),[0,.25,0]),mesh(new THREE.SphereGeometry(.16,14,8,0,TAU,0,PI/2),new THREE.MeshStandardMaterial({color:'#bfe4ff',transparent:true,opacity:.55,roughness:.1}),[0,-.12,0]),mesh(new THREE.BoxGeometry(.09,.36,.004),std('#e9dfc8'),[0,-.5,0]));w.furin=fur;
+  // mesinha: remédios, chá, caixa de comprimidos e o caderno de campo
+  const L=V(.267,0,.964),F=V(Math.sin(CHAIR.r),0,Math.cos(CHAIR.r)),tp=V(CHAIR.x,0,CHAIR.z).addScaledVector(L,1.25).addScaledVector(F,.25);
+  const tb=group(s,[tp.x,0,tp.z],CHAIR.r);tb.add(mesh(new THREE.CylinderGeometry(.45,.45,.06,20),std('#6a4428'),[0,1.0,0]),mesh(new THREE.CylinderGeometry(.06,.08,1,8),std('#4a2e1c'),[0,.5,0]),mesh(new THREE.CylinderGeometry(.3,.3,.04,16),std('#4a2e1c'),[0,.02,0]));
+  [['#b8742a',-.22,-.14,.22],['#b8742a',-.12,-.22,.17],['#e9e4d8',-.26,.0,.14]].forEach(([c,x,z,h])=>{tb.add(mesh(new THREE.CylinderGeometry(.045,.045,h,10),new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.85,roughness:.2}),[x,1.03+h/2,z]),mesh(new THREE.CylinderGeometry(.048,.048,.04,10),std('#efe8dc'),[x,1.05+h,z]))});
+  tb.add(mesh(new THREE.BoxGeometry(.3,.04,.1),std('#efe8dc'),[.02,1.05,-.24]));for(let k=0;k<7;k++)tb.add(mesh(new THREE.BoxGeometry(.03,.006,.06),std(['#7a9ae0','#e0a87a','#e9e4d8'][k%3]),[-.11+k*.04,1.072,-.24]));
+  tb.add(mesh(new THREE.CylinderGeometry(.07,.055,.1,14),std('#e9e4d8',{roughness:.3}),[.2,1.08,.08]),mesh(new THREE.CircleGeometry(.06,14).rotateX(-PI/2),std('#a8b86a'),[.2,1.12,.08],false));
+  const sk=canvasTex(256,180,(x,W2,H2)=>{x.fillStyle='#f3ead4';x.fillRect(0,0,W2,H2);x.strokeStyle='#3a3020';x.lineWidth=2;x.beginPath();x.ellipse(70,80,38,22,.2,0,TAU);x.moveTo(104,74);x.lineTo(130,56);x.moveTo(104,82);x.lineTo(132,96);x.stroke();for(let i=0;i<3;i++){x.beginPath();x.moveTo(40+i*14,96);x.lineTo(34+i*16,126);x.stroke()}x.fillStyle='#3a3020';x.font='14px Figtree, Arial';['resp. 14/min','muda c/ maré','Camada II'].forEach((t,i)=>x.fillText(t,150,40+i*30));x.strokeStyle='rgba(47,95,70,.6)';x.beginPath();x.moveTo(128,0);x.lineTo(128,H2);x.stroke()});
+  tb.add(mesh(new THREE.PlaneGeometry(.4,.28).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:sk,roughness:1}),[.08,1.035,.24],false));
+  const jar=group(tb,[-.05,1.03,.12]);jar.add(mesh(new THREE.CylinderGeometry(.08,.08,.2,14),new THREE.MeshStandardMaterial({color:'#cfe8ff',transparent:true,opacity:.3,roughness:.05}),[0,.1,0]),mesh(new THREE.SphereGeometry(.035,8,6),glowM('#7affd8',1.4),[0,.08,0],false),mesh(new THREE.CylinderGeometry(.085,.085,.03,14),std('#6a4428'),[0,.21,0]));
+  tb.updateMatrixWorld(true);w.teaS=tb.localToWorld(V(.2,1.12,.08));
+  pick(w,ac,'setsuko');pick(w,tb,'setsuko')}
+ // ===== a escrivaninha do Yuno, de frente para a floresta =====
+ {const g=group(s,[14.7,0,9.3],-PI/2);g.add(mesh(new THREE.BoxGeometry(2.6,.1,1.1),std('#6a4428'),[0,1.2,0]));[[-1.2,-.45],[1.2,-.45],[-1.2,.45],[1.2,.45]].forEach(([x,z])=>g.add(mesh(new THREE.BoxGeometry(.1,1.2,.1),std('#4a2e1c'),[x,.6,z])));
+  const nb=canvasTex(256,180,(x,W2,H2)=>{x.fillStyle='#f6f1e4';x.fillRect(0,0,W2,H2);x.strokeStyle='rgba(47,140,90,.25)';for(let i=1;i<9;i++){x.beginPath();x.moveTo(0,i*20);x.lineTo(W2,i*20);x.stroke()}x.fillStyle='#1f4a36';x.font='600 13px Figtree, Arial';['Turma: notas','Izanami: líder. Decide rápido.','Eu: organizar. Ouvir antes.','Mãe: remédios 8h / 20h.','Promessa: me formar.'].forEach((t,i)=>x.fillText(t,10,16+i*20));x.fillStyle='rgba(47,140,90,.5)';x.fillRect(W2/2-1,0,2,H2)});
+  g.add(mesh(new THREE.PlaneGeometry(.7,.48).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:nb,roughness:1}),[0,1.255,.1],false));
+  for(let k=0;k<4;k++)g.add(mesh(new THREE.BoxGeometry(.5,.06,.68),std(['#2f7a52','#1f4a36','#3f8a5a','#2a2a30'][k],{roughness:.7}),[-.95,1.28+k*.065,-.05]));
+  g.add(mesh(new THREE.CylinderGeometry(.006,.006,.36,4),std('#c9a24a'),[.42,1.26,.12]));g.children[g.children.length-1].rotation.z=PI/2-.4;
+  g.add(mesh(new THREE.CylinderGeometry(.12,.14,.05,12),std('#1f4a36'),[.95,1.27,-.3]),mesh(new THREE.CylinderGeometry(.015,.015,.6,6),std('#1f4a36'),[.95,1.57,-.3]),mesh(new THREE.ConeGeometry(.16,.2,14,1,true),std('#2f7a52',{side:THREE.DoubleSide}),[.85,1.86,-.2]),mesh(new THREE.SphereGeometry(.05,8,6),glowM('#fff1c8',2),[.85,1.8,-.2],false));
+  g.add(mesh(new THREE.CylinderGeometry(.14,.11,.22,12),std('#c97a4a'),[.55,1.36,-.35]));for(let k=0;k<7;k++){const lf=mesh(new THREE.SphereGeometry(.09,8,6),std('#3f8a3a'),[.55+rr(-.1,.1),1.55+rr(0,.15),-.35+rr(-.1,.1)]);lf.scale.set(1,.5,1.6);lf.rotation.y=rr(0,PI);g.add(lf)}
+  const ph=canvasTex(128,100,(x,W2,H2)=>{x.fillStyle='#3a5a6a';x.fillRect(0,0,W2,H2);x.fillStyle='#e9dfc8';x.fillRect(0,H2*.65,W2,H2);[['#f2f0ea',34],['#2f5fb4',58],['#ebe8e0',80],['#c9ccd2',100]].forEach(([c,cx])=>{x.fillStyle=c;x.fillRect(cx-8,40,16,50);x.fillStyle='#eec4a2';x.beginPath();x.arc(cx,32,8,0,TAU);x.fill()})});
+  const fr=group(g,[-.2,1.25,-.38]);fr.rotation.x=-.2;fr.add(mesh(new THREE.BoxGeometry(.34,.28,.03),std('#2a2026'),[0,.15,0]),mesh(new THREE.PlaneGeometry(.29,.23),new THREE.MeshStandardMaterial({map:ph,roughness:.8}),[0,.15,.017],false));
+  const pi=group(g,[.2,1.25,-.3]);pi.add(mesh(new THREE.ConeGeometry(.07,.11,12).rotateX(PI),std('#2f7a52',{roughness:.4}),[0,.07,0]),mesh(new THREE.CylinderGeometry(.075,.075,.025,12),std('#e2c07a'),[0,.13,0]),mesh(new THREE.CylinderGeometry(.012,.012,.07,6),std('#3a2416'),[0,.17,0]));
+  const ch=group(s,[13.75,0,9.3],PI/2);ch.add(mesh(new THREE.BoxGeometry(.9,.1,.85),std('#6a4428'),[0,.74,0]),mesh(new THREE.BoxGeometry(.9,1,.1),std('#4a2e1c'),[0,1.25,-.4]));[[-.4,-.38],[.4,-.38],[-.4,.38],[.4,.38]].forEach(([x,z])=>ch.add(mesh(new THREE.BoxGeometry(.08,.74,.08),std('#4a2e1c'),[x,.37,z])));
+  pick(w,g,'yuno')}
+ // ===== raposas: pelo preto, tons laranja, de três a doze caudas =====
+ const mkFox=(x,z,r,n,mode)=>{const g=group(s,[x,0,z],r),bk=TOON.mat({color:'#0f0d10'}),org=TOON.mat({color:'#e8772e'}),crm=TOON.mat({color:'#f2d6b8'}),dk=TOON.mat({color:'#0c0a0c'});
+  const b=group(g,[0,mode==='sit'?.62:.34,0]);const sit=mode==='sit';
+  const bo=mesh(new THREE.SphereGeometry(.4,16,12),bk,[0,0,0]);bo.scale.set(.78,.72,1.3);if(sit){bo.rotation.x=-.75;bo.position.set(0,.05,-.05)}b.add(bo);
+  const ch=mesh(new THREE.SphereGeometry(.24,12,10),org,[0,sit?.22:.02,sit?.3:.36]);ch.scale.set(1,1.1,.8);b.add(ch);
+  const hd=group(b,[0,sit?.62:.26,sit?.32:.6]);w.foxH.push({hd,ph:rr(0,TAU),mode});
+  hd.add(mesh(new THREE.SphereGeometry(.24,14,10),bk,[0,0,0]));const sn=mesh(new THREE.ConeGeometry(.12,.3,12).rotateX(PI/2),bk,[0,-.05,.26]);hd.add(sn);hd.add(mesh(new THREE.SphereGeometry(.12,10,8),crm,[0,-.09,.12]),mesh(new THREE.SphereGeometry(.035,8,6),dk,[0,-.04,.41]));
+  [-1,1].forEach(sd=>{const e=mesh(new THREE.ConeGeometry(.1,.26,4),bk,[sd*.13,.22,-.02]);e.rotation.z=-sd*.25;hd.add(e);const ei=mesh(new THREE.ConeGeometry(.055,.16,4),org,[sd*.13,.2,.03]);ei.rotation.z=-sd*.25;hd.add(ei);
+   if(mode==='sleep'){const c=mesh(new THREE.BoxGeometry(.08,.012,.01),dk,[sd*.09,.03,.21]);c.rotation.z=sd*.25;hd.add(c)}else{const ey=mesh(new THREE.SphereGeometry(.04,10,8),glowM('#ffb347',1.6),[sd*.09,.04,.2],false);ey.userData.decal=1;hd.add(ey)}});
+  if(mode==='sleep'){hd.position.set(.18,-.02,.62);hd.rotation.set(.25,-.5,-.25)}
+  const legY=sit?-.62:-.34;[[-.15,.3],[.15,.3],[-.17,-.3],[.17,-.3]].forEach(([lx,lz],i)=>{if(mode==='sleep')return;const L=mesh(new THREE.CylinderGeometry(.055,.045,sit&&i<2?.6:.3,8),bk,[lx,sit&&i<2?legY+.3:legY+.15,sit&&i<2?.25:lz]);b.add(L);b.add(mesh(new THREE.SphereGeometry(.06,8,6),org,[lx,legY+.04,sit&&i<2?.28:lz+.03]))});
+  if(sit)[-1,1].forEach(sd=>{const h=mesh(new THREE.SphereGeometry(.2,10,8),bk,[sd*.2,-.48,-.15]);h.scale.set(.8,.7,1.3);b.add(h)});
+  const tails=[];for(let k=0;k<n;k++){const u=n>1?k/(n-1)-.5:0,tp=group(b,sit?[0,-.45,-.35]:[0,.02,-.45]);const spread=mode==='sleep'?2.6:Math.min(2.2,.22*n);
+   tp.userData={by:u*spread+(mode==='sleep'?.9:0),bx:mode==='sleep'?.12:sit?.55:.3,ph:k*.7};const t=group(tp,[0,0,-.42]);
+   const tm=mesh(new THREE.SphereGeometry(.15,12,8),bk,[0,0,0]);tm.scale.set(1,1,3.2);t.add(tm);const tip=mesh(new THREE.SphereGeometry(.11,10,8),org,[0,0,-.38]);tip.scale.set(1,1,1.6);t.add(tip);tails.push(tp)}
+  g.scale.setScalar(.58);TOON.ize(g,{rel:.05});w.foxes.push({g,b,tails,mode,ph:rr(0,TAU)});pick(w,g,'raposas');return g};
+ w.foxes=[];w.foxH=[];
+ mkFox(10.5,6.9,2.6,12,'sleep');mkFox(10.7,-7.6,1.45,3,'sit');mkFox(-2.6,-7.0,.7,7,'lie');
+ // ===== a família =====
+ const NM={yuno:'Yuno',hyoga:'Hyoga',setsuko:'Setsuko',satsuki:'Satsuki'},ID={Yuno:'yuno',Hyoga:'hyoga',Setsuko:'setsuko',Satsuki:'satsuki'},ids=Object.keys(NM);
+ const cF=V(Math.sin(CHAIR.r),0,Math.cos(CHAIR.r)),cR=V(-Math.cos(CHAIR.r),0,Math.sin(CHAIR.r)),cS=V(CHAIR.x,0,CHAIR.z).addScaledVector(cF,-.18),yP=V(CHAIR.x,0,CHAIR.z).addScaledVector(cR,1.15).addScaledVector(cF,.95);
+ const LAY={casa:{yuno:{p:[yP.x,yP.z],r:Math.atan2(CHAIR.x-yP.x,CHAIR.z-yP.z),st:'cha',look:'setsuko'},hyoga:{p:[12.7,-7.35],r:0,st:'coz'},setsuko:{p:[cS.x,cS.z],r:CHAIR.r,st:'pol',seat:.77,look:'yuno',m:'s'},satsuki:{p:[-1.3,.22],r:0,st:'note',seat:.56}},
+  mesa:{setsuko:{p:[-6.55,2.6],r:PI/2,st:'sit',seat:.71},yuno:{p:[-3.9,.22],r:0,st:'sit',seat:.56},satsuki:{p:[-1.3,.22],r:0,st:'sit',seat:.56},hyoga:{p:[-3.4,4.98],r:PI,st:'sit',seat:.56}}};
+ const CH={};w.CH=CH;let lay='casa';
+ const prop={yuno:A=>{const c=group(null);c.add(mesh(new THREE.CylinderGeometry(.034,.027,.065,12),TOON.mat({color:'#e9e4d8'}),[0,0,0]),mesh(new THREE.CircleGeometry(.03,12).rotateX(-PI/2),TOON.mat({color:'#a8b86a'}),[0,.031,0],false));c.position.set(0,0,0);CH.yuno.cup=TOON.hand(A,'D',c);if(CH.yuno.cup){CH.yuno.cup.position.y-=.02;CH.yuno.cup.rotation.x=1.25}},
+  hyoga:A=>{const k=group(null);k.add(mesh(new THREE.BoxGeometry(.012,.09,.022),TOON.mat({color:'#2a1a10'}),[0,0,0]),mesh(new THREE.BoxGeometry(.006,.16,.03),TOON.mat({color:'#d8dde4'}),[0,-.12,.006]));CH.hyoga.knife=TOON.hand(A,'D',k);if(CH.hyoga.knife)CH.hyoga.knife.rotation.x=1.4}};
+ ids.forEach(id=>{const c={hy:0,mf:'n'};CH[id]=c;c.A=TOON.make(s,'familia',id,{onReady:A=>{pick(w,A.m,id);if(prop[id])prop[id](A)}});c.A.g.scale.setScalar(1.2)});
+ w.setLay=n=>{lay=n;ids.forEach(id=>{const c=CH[id],o=LAY[n][id];c.L=o;c.A.g.position.set(o.p[0],0,o.p[1]);c.A.g.rotation.y=o.r});if(w.blanket)w.blanket.visible=n==='casa'};w.setLay('casa');
+ const ani=(id,y)=>anchor(CH[id].A.g,0,y,0);
+ hot(w,{id:'yuno',name:'Yuno',at:ani('yuno',2.05),cam:[-3.2,.6,5.4],lore:'fuujin-yuno'});
+ hot(w,{id:'setsuko',name:'Setsuko',at:ani('setsuko',1.75),cam:[-4.6,.8,3.6],lore:'fuujin-setsuko'});
+ const dishAct=(k)=>({l:EL.PRATOS[k].t,f:()=>{w.talk=null;w.setLay('casa');const p=DISH[k].getWorldPosition(V(0,0,0));flyTo(p.clone().add(V(.9,1.5,2.1)),p.clone().add(V(0,.2,0)),1.4);showInfo({t:EL.PRATOS[k].t,sub:EL.PRATOS[k].sub,cat:'A cozinha do Hyoga',body:EL.PRATOS[k].body,rel:['cozinha-ilha','fuujin-hyoga'],acts:[0,1,2].filter(j=>j!==k).map(dishAct)})}});
+ hot(w,{id:'hyoga',name:'Hyoga na cozinha',at:ani('hyoga',2.15),cam:[-2.4,1.4,6.4],lore:'fuujin-hyoga',f:()=>{w.talk=null;w.setLay('casa')},acts:[0,1,2].map(dishAct)});
+ hot(w,{id:'satsuki',name:'Satsuki',at:ani('satsuki',1.85),cam:[2.6,1.2,4.6],lore:'fuujin-satsuki'});
+ hot(w,{id:'raposas',name:'As raposas',at:[10.5,1.6,6.9],cam:[-2.4,2.4,3.6],lore:'raposas-fuujin'});
+ // energia dourada do Hyoga, vento verde do Yuno, vapor do caldo e do chá
+ const gold=pts(90,()=>[0,-50,0,'#ffd27f'],.07,{opacity:.95});s.add(gold);const gP=gold.geometry.attributes.position;
+ const grn=pts(30,()=>[0,-50,0,'#7dffb0'],.06,{opacity:.9});s.add(grn);const nP=grn.geometry.attributes.position;
+ const stm=pts(40,()=>[0,-50,0,'#ffffff'],.16,{opacity:.22,blending:THREE.NormalBlending});s.add(stm);const sP=stm.geometry.attributes.position;
+ const tmp=V(0,0,0),tq=V(0,0,0);
+ const br=(t,p)=>Math.sin(t*1.6+p)*.012;
+ const POSE={cha:t=>({bracoD:[-.42,0,-.14],antebracoD:[-1.3,0,.1],tronco:[.03+br(t,0),0,0],cabeca:[.16,0,0]}),
+  coz:t=>{const c=Math.max(0,Math.sin(t*7));return{tronco:[.12,0,0],cabeca:[.34,0,0],bracoD:[-.62+c*.12,0,-.14],antebracoD:[-.7-c*.28],bracoE:[-.55,0,.16],antebracoE:[-.95+Math.sin(t*1.3)*.1]}},
+  pol:t=>TOON.sit({tronco:[-.16+br(t,1),0,0],bracoE:[-.32,0,.1],antebracoE:[-.75],bracoD:[-.32,0,-.1],antebracoD:[-.75],cabeca:[.08,0,0]}),
+  note:t=>TOON.sit({tronco:[.14,0,0],bracoE:[-.6,0,.12],antebracoE:[-.8+Math.sin(t*11)*.05],bracoD:[-.6,0,-.12],antebracoD:[-.8+Math.sin(t*12+1)*.05],cabeca:[.24,0,0]}),
+  sit:t=>TOON.sit({tronco:[.05+br(t,2),0,0],bracoE:[-.45,0,.1],antebracoE:[-.85],bracoD:[-.45,0,-.1],antebracoD:[-.85]})};
+ let spk=[];
+ w.acts=[{l:'Vista geral',icon:'map',f:()=>{w.talk=null;w.setLay('casa');goHome()}},{l:'Jantar em família',icon:'book',f:()=>selectHot('fala')},{l:'Os pratos do Hyoga',icon:'scroll',f:()=>selectHot('hyoga')},{l:'Sair para a vila',icon:'up',cls:'gold',f:()=>go('vila')}];
  w.leave=()=>{w.talk=null};
- const speakers=(q)=>q==='Todos'?Object.values(w.fam):[w.fam[q]].filter(Boolean);
  w.update=(dt,now)=>{w.fire.intensity=2.2+Math.sin(now*13)*.25+Math.sin(now*7.3)*.2;w.fl.scale.set(1+Math.sin(now*11)*.1,1+Math.sin(now*9)*.2,1);w.fl2.scale.y=1+Math.sin(now*13+1)*.25;w.ffl.rotation.y=Math.sin(now*.1)*.05;
-  // conversa: cada fala acende a linha no painel e a família olha para quem fala
-  if(w.talk){const T=w.talk;if(!T.t0||(performance.now()-T.t0)/1000>3.6){T.i=(T.i+1)%T.c.lines.length;T.t0=performance.now();const q=T.c.lines[T.i][0];const sp=speakers(q);
-    Object.values(w.fam).forEach(f=>{f.userData.armT=0;if(sp.includes(f)||q==='Todos'){f.userData.face=f.userData.face0}else{const t=sp[0];if(t){const d=t.position.clone().sub(f.position);f.userData.face=Math.atan2(d.x,d.z)}}});sp.forEach(f=>f.userData.armT=q==='Todos'?.9:.35);
+  w.furin.rotation.z=Math.sin(now*1.7)*.1+Math.sin(now*.53)*.05;w.furin.rotation.x=Math.sin(now*1.1)*.06;
+  if(w.lid)w.lid.rotation.x+=((lay==='casa'?.25:-1.52)-w.lid.rotation.x)*Math.min(1,dt*4);
+  // conversa: a linha acende no painel, quem fala gesticula e os outros olham
+  if(w.talk){const T=w.talk;const cl=T.i>=0?T.c.lines[T.i][1].length:0;if(!T.t0||(performance.now()-T.t0)/1000>Math.max(3,1.6+cl*.05)){T.i=(T.i+1)%T.c.lines.length;T.t0=performance.now();const q=T.c.lines[T.i][0];spk=q==='Todos'?ids.slice():[ID[q]].filter(Boolean);
     const ps=document.querySelectorAll('#pBody .dlg p');ps.forEach((p,i)=>p.classList.toggle('on',i===T.i));const el=ps[T.i];if(el){let sc=el.parentElement;while(sc&&sc!==document.body&&!(sc.scrollHeight>sc.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;if(sc&&sc!==document.body){const r=el.getBoundingClientRect(),rs=sc.getBoundingClientRect();sc.scrollBy({top:r.top-rs.top-rs.height/2+r.height/2,behavior:'smooth'})}}}}
-  else Object.values(w.fam).forEach(f=>{f.userData.armT=0;f.userData.face=f.userData.face0});
-  Object.values(w.fam).forEach(f=>stepPessoa(f,dt));w.kids.forEach(k=>stepPessoa(k,dt));
-  // piões: giram, andam pela bacia, caem e as crianças relançam
-  w.tops.forEach((o,i)=>{o.age+=dt;const t=o.t;if(o.age<o.life){const a=now*.9+o.ph,r=.6+.5*Math.sin(now*1.3+i);t.position.set(Math.cos(a)*r,r*r*.116-.04,Math.sin(a)*r);t.rotation.set(Math.sin(now*3+i)*.06,t.rotation.y+dt*30,Math.cos(now*3+i)*.06);o.kid.userData.armT=0}
-   else if(o.age<o.life+2.2){t.rotation.z+=(1.3-t.rotation.z)*dt*3;t.rotation.y+=dt*4*(1-(o.age-o.life)/2.2)}
-   else{o.age=0;o.life=rr(5,10);t.rotation.set(0,0,0);o.kid.userData.armT=.8;setTimeout(()=>{o.kid.userData.armT=0},500)}});
- };
+  else spk=[];
+  const all=w.talk&&spk.length>1;
+  ids.forEach(id=>{const c=CH[id],A=c.A;if(!A.ready||!c.L)return;A.update(dt);const L=c.L,sp=w.talk&&spk.includes(id);const o=POSE[L.st](now);
+   if(sp){if(all){o.bracoD=[-1.35,0,-.25];o.antebracoD=[-.55]}else{o.bracoD=[-.7+Math.sin(now*2.6)*.14,0,-.32];o.antebracoD=[-1.0+Math.sin(now*3.1)*.12]}}
+   A.pose(o);A.g.position.y=L.seat!=null?L.seat+.1-.576*A.S:0;
+   let tgt=null;if(w.talk&&spk.length&&!sp&&!all)tgt=CH[spk[0]];else if(!w.talk&&L.look)tgt=CH[L.look];
+   let yaw=0;if(tgt){const d=tgt.A.g.position;yaw=Math.atan2(d.x-A.g.position.x,d.z-A.g.position.z)-A.g.rotation.y;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));yaw=clamp(yaw,-1.1,1.1)}
+   c.hy+=(yaw-c.hy)*Math.min(1,dt*4);if(A.P.cabeca)A.P.cabeca.rotation.y=c.hy;
+   const mf=sp?(all?'s':(Math.sin(now*13+id.length)>.1?'o':'n')):(lay==='casa'&&L.m)||'n';if(mf!==c.mf){c.mf=mf;A.face(mf)}});
+  if(CH.hyoga.knife)CH.hyoga.knife.visible=lay==='casa';
+  // energia dourada: gira nas mãos do Hyoga e escorre até os pratos
+  const hA=CH.hyoga.A;if(hA.ready&&lay==='casa'&&hA.P.antebracoD){hA.P.antebracoD.localToWorld(tmp.set(-.012,-.31,.03));for(let i=0;i<90;i++){const k=i%3,d=DISH[k].position;
+    if(i<36){const a=now*3+i*.7,r=.16+.05*Math.sin(i);gP.setXYZ(i,tmp.x+Math.cos(a)*r,tmp.y+Math.sin(a*1.3)*.1,tmp.z+Math.sin(a)*r)}
+    else{const u=(now*.22+i/54)%1,sw=now*2+i;gP.setXYZ(i,lerp(tmp.x,d.x,u)+Math.cos(sw)*.05,lerp(tmp.y,d.y+.35,u)+Math.sin(u*PI)*.55,lerp(tmp.z,d.z,u)+Math.sin(sw)*.05)}}gP.needsUpdate=true;gold.visible=true}else gold.visible=false;
+  // vento verde do Yuno esfriando o chá da mãe
+  const cup=CH.yuno.cup;if(cup&&lay==='casa'){cup.getWorldPosition(tq);for(let i=0;i<30;i++){const u=(now*.35+i/30)%1,a=i*2.4+now*1.5;nP.setXYZ(i,tq.x+Math.cos(a)*.12*(1+u),tq.y+.05+u*.35,tq.z+Math.sin(a)*.12*(1+u))}nP.needsUpdate=true;grn.visible=true}else grn.visible=false;
+  // vapor: caldo (24) e chá da mesinha (16)
+  for(let i=0;i<40;i++){const b=i<24?DISH[0].position:w.teaS,u=(now*(i<24?.32:.22)+i/(i<24?24:16))%1;sP.setXYZ(i,b.x+Math.sin(i*1.7)*.12*(1+u),b.y+(i<24?.42:.02)+u*(i<24?.9:.5),b.z+Math.cos(i*2.3)*.12*(1+u))}sP.needsUpdate=true;
+  // raposas: respiram, mexem as caudas e a cabeça
+  w.foxes.forEach(f=>{f.b.scale.y=1+Math.sin(now*(f.mode==='sleep'?1.4:2)+f.ph)*.025;f.tails.forEach(t=>{const u=t.userData;t.rotation.set(u.bx+Math.sin(now*1.2+u.ph)*.06,u.by+Math.sin(now*1.5+u.ph)*.1,0)})});
+  w.foxH.forEach(h=>{if(h.mode==='sleep')return;h.hd.rotation.y=Math.sin(now*.4+h.ph)*.35;h.hd.rotation.z=Math.sin(now*.7+h.ph)*.08})};
 }});
 
 /* ================= TEMPLO DO CICLO ================= */
