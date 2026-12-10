@@ -252,4 +252,4 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  PB.sort((a,b)=>a.dd-b.dd);let shown=0;const pp=[];for(const P of PB){const el=P.el,act=hoverId===P.h.id||selId===P.h.id,cov=!act&&(placed.some(Q=>Math.abs(Q.x-P.x)<Q.w/2+10&&P.y>Q.y-10&&P.y<Q.y+Q.h+24)||pp.some(Q=>Math.hypot(Q[0]-P.x,Q[1]-P.y)<28)||shown>=5);if(!cov)shown++;
   el.classList.toggle('cov',cov);if(!cov)pp.push([P.x,P.y]);el.style.transform=`translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px)`;el.style.zIndex=act?3:1}
  if(EL.grain)EL.grain.uniforms.t.value=now%10;
- try{if(composer)composer.render();else renderer.render(cur.scene,camera)}catch(err){console.error(err);if(++fails>3)composer=null}}
+ try{if(cur.render)cur.render(dt,now);else if(composer)composer.render();else renderer.render(cur.scene,camera)}catch(err){console.error(err);if(++fails>3)composer=null}}
