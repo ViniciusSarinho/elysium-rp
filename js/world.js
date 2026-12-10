@@ -267,7 +267,7 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   s.add(inst(new THREE.BoxGeometry(2.7,.06,1.6),std('#dfe3ea',{metalness:.4,roughness:.4}),pn.length,(o,i)=>{const[x,h,z]=pn[i];o.position.set(x,h+1.19,z+.03);o.rotation.x=-.45},false));
   s.add(inst(new THREE.CylinderGeometry(.06,.06,1.2,5),std('#cfd4dc'),pn.length*2,(o,i)=>{const[x,h,z]=pn[i>>1];o.position.set(x+(i%2?1.1:-1.1),h+.6,z)},false));
   s.add(inst(new THREE.BoxGeometry(2.6,.25,1.8),std('#ffffff',{roughness:1}),pn.length,(o,i)=>{const[x,h,z]=pn[i];o.position.set(x,h+.1,z);return any(['#7fb35a','#8fc46a','#6faa52','#a8c25a'])},false));
-  w.turb=[];for(let k=0;k<60&&w.turb.length<9;k++){const x=MONT[0]+rr(-22,26),z=MONT[1]+rr(8,24);const h=islandH(x,z);if(landSdf(x,z)>-5||!clearOf(x,z))continue;const tg2=group(s,[x,h,z]);tg2.scale.setScalar(.75);tg2.add(mesh(new THREE.CylinderGeometry(.18,.3,11,6),std('#f2f2f2'),[0,5.5,0]));const hub=group(tg2,[0,11,.4]);for(let b=0;b<3;b++){const p=group(hub);p.rotation.z=b*TAU/3;p.add(mesh(new THREE.BoxGeometry(.3,4.6,.08),std('#f7f7f7'),[0,2.3,0]))}w.turb.push(hub)}
+  w.turb=[];for(let k=0;k<200&&w.turb.length<9;k++){const x=MONT[0]+rr(-22,26),z=MONT[1]+rr(8,24);const h=islandH(x,z);if(landSdf(x,z)>-5||!clearOf(x,z)||h>15||Math.abs(islandH(x+2.5,z)-islandH(x-2.5,z))+Math.abs(islandH(x,z+2.5)-islandH(x,z-2.5))>2.6||w.turb.some(t=>Math.hypot(t.parent.position.x-x,t.parent.position.z-z)<7))continue;const tg2=group(s,[x,h,z]);tg2.scale.setScalar(.75);tg2.add(mesh(new THREE.CylinderGeometry(.18,.3,11,6),std('#f2f2f2'),[0,5.5,0]));const hub=group(tg2,[0,11,.4]);for(let b=0;b<3;b++){const p=group(hub);p.rotation.z=b*TAU/3;p.add(mesh(new THREE.BoxGeometry(.3,4.6,.08),std('#f7f7f7'),[0,2.3,0]))}w.turb.push(hub)}
   const sp=group(s,[44,0,24]);pick(w,sp,'solar');w.solarA=anchor(s,44,10,24)}
  // Poços (elevadores para Érebo): colar de pedra que desce até o chão mais baixo
  const stoneM=std('#9a948a',{flatShading:true,roughness:1});
@@ -385,7 +385,10 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe8f6',420,1400);w.bloom=.45;w.m
   if(w.beams)w.beams.forEach(m=>m.opacity=.02+nt*.12+L*.1);w.cabs.forEach(([c,H2],k)=>{c.position.y=2+(Math.sin(now*.3+k*2)*.5+.5)*(H2-4)});
   w.tcry.rotation.y+=dt*.6;w.farois.forEach((b,k)=>{b.rotation.y=now*.9+k*2;b.material.opacity=nt*.22});if(w.vwheel)w.vwheel.rotation.z=-now*1.4;w.balloons.forEach((b,k)=>b.position.y=26+Math.sin(now*.5+k*1.7)*.6);
   w.ferries.forEach(b=>{const u=b.userData;u.t=(u.t+dt*.012)%1;const ph=u.t<.5?u.t*2:2-u.t*2,f=sstep(.1,.9,ph);b.position.lerpVectors(u.A,u.B,f);b.position.y=.15+Math.sin(now*2+u.t*9)*.06;const dr=u.t<.5?1:-1;b.rotation.y=-Math.atan2((u.B.z-u.A.z)*dr,(u.B.x-u.A.x)*dr)});
-  w.airs.forEach(g=>{const u=g.userData,a=u.a+now*u.sp;g.position.set(CAP[0]+Math.cos(a)*u.r,u.h+Math.sin(now*.4+u.r)*.8,CAP[1]+Math.sin(a)*u.r);g.rotation.y=-a-PI/2*(u.sp>0?1:-1)})
+  w.airs.forEach(g=>{const u=g.userData,a=u.a+now*u.sp,x=CAP[0]+Math.cos(a)*u.r,z=CAP[1]+Math.sin(a)*u.r;
+   // sobe por cima do morro e da copa da Árvore-Avó em vez de atravessar
+   let fl=u.h;for(let k=-1;k<=1;k++){const ax=x+Math.cos(a+PI/2)*k*7,az=z+Math.sin(a+PI/2)*k*7;fl=Math.max(fl,islandH(ax,az)+14)}if(Math.hypot(x-VILA[0],z-VILA[1])<24)fl=Math.max(fl,islandH(...VILA)+46);u.y=u.y==null?fl:u.y+(fl-u.y)*Math.min(1,dt*.8);
+   g.position.set(x,u.y+Math.sin(now*.4+u.r)*.8,z);g.rotation.y=-a-PI/2*(u.sp>0?1:-1)})
   w.boats.forEach(b=>{const u=b.userData;u.a+=dt*u.sp;b.position.set(u.c[0]+Math.cos(u.a)*u.r,.15+Math.sin(now*2+u.r)*.08,u.c[1]+Math.sin(u.a)*u.r);b.rotation.y=-u.a+(u.sp>0?-PI/2:PI/2)});
   w.cargo.forEach(b=>{const u=b.userData;u.t=(u.t+dt*.008)%1;const a=u.t*TAU;b.position.set(TAL[0]+Math.cos(a)*u.r,.2,TAL[1]+Math.sin(a)*u.r*.7);b.rotation.y=-a-PI/2});
   const W=w.wyv;const a=now*.15;W.wv.position.set(MONT[0]+Math.cos(a)*60,70+Math.sin(now*.5)*6,MONT[1]+Math.sin(a)*45);W.wv.rotation.y=-a;const f=Math.sin(now*4)*.5;W.l.rotation.z=f;W.r.rotation.z=-f;

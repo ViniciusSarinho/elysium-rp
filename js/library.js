@@ -94,6 +94,8 @@ build(w){const s=w.scene;s.background=C('#bfe0f2');s.fog=new THREE.Fog('#d9cbb2'
  /* ---------- entrada ---------- */
  {const g=group(s,[0,0,R-.6]);g.lookAt(0,0,0);g.add(tube([[-2.4,0,0],[-2.4,4.2,0],[-1.4,5.6,0],[0,6,0],[1.4,5.6,0],[2.4,4.2,0],[2.4,0,0]],.25,white,40));g.add(mesh(new THREE.PlaneGeometry(4.4,5.6),std('#fff6df',{emissive:'#fff1c8',emissiveIntensity:.25}),[0,2.8,-.4],false));
   door(w,'academia',anchor(g,0,7,0),{name:'Academia Amaranto',verb:'Voltar à',cam:[0,3,-10]})}
+ /* ---------- porta dos Contos da Ilha, ao lado da Estante ---------- */
+ door(w,'contos',[2.6,2.4,3.2],{name:'Contos da Ilha',verb:'Assistir'});
  w.acts=[{l:'Estante das Histórias',icon:'play',cls:'gold',f:()=>selectHot('estante')},{l:'Vista geral',icon:'map',f:goHome},{l:'A Árvore-Mãe',f:()=>selectHot('arvore')},{l:'Sala Fechada',f:()=>selectHot('sala-fechada')},{l:'Voltar à Academia',icon:'up',f:()=>go('academia')}];
  const o3=new THREE.Object3D();
  w.update=(dt,now)=>{w.readers.update(now);w.walk.update(now);w.upper.update(now);

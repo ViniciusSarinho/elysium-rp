@@ -91,7 +91,9 @@ try{composer=new THREE.EffectComposer(renderer);renderPass=new THREE.RenderPass(
 EL.scenes={};let cur=null,busy=false;
 EL.def=(id,d)=>EL.scenes[id]=Object.assign({id},d);
 function makeWorld(d){const w={id:d.id,def:d,scene:new THREE.Scene(),hots:[],picks:[],acts:[],win:[],update(){},enter(){},leave(){},home:{p:[40,30,40],t:[0,0,0]},min:5,max:200,polar:[.12,PI*.46],azim:null,bloom:.6,pan:false,outdoor:false};
- setSeed(d.seed||11);d.build(w);try{texWorld(w)}catch(e){console.warn('textura',e)}return w}
+ setSeed(d.seed||11);d.build(w);try{texWorld(w)}catch(e){console.warn('textura',e)}
+ // menos coisa na tela: com muitos pontos de informação, eles só aparecem quando a câmera se aproxima
+ if(w.pinNear==null&&w.hots.filter(h=>h.kind!=='exit').length>4){const a=w.home.p,b=w.home.t;w.pinNear=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*.62}return w}
 function hot(w,o){let a=o.at;if(Array.isArray(a))a=anchor(w.scene,...a);const h=Object.assign({kind:'info'},o,{anc:a,cam:o.cam?V(...o.cam):V(12,10,16)});w.hots.push(h);return h}
 function door(w,to,at,o={}){return hot(w,Object.assign({id:'go-'+to,kind:'exit',to,at,name:o.name||EL.scenes[to]?.title||to},o))}
 function pick(w,obj,id){obj.traverse(m=>{if(m.isMesh||m.isInstancedMesh||m.isPoints){m.userData.hot=id;w.picks.push(m)}})}
@@ -174,9 +176,16 @@ function renderChrome(){const d=cur.def;
  renderActs();
  $('#clock').hidden=!cur.outdoor;document.body.classList.toggle('no-clock',!cur.outdoor)}
 let hintT=0;const seenHint=new Set();
-function hintFor(d){const el=$('#hint');if(!el)return;clearTimeout(hintT);el.classList.remove('on');if(!d.desc||seenHint.has(d.id)||document.body.classList.contains('vista'))return;seenHint.add(d.id);
- el.querySelector('p').textContent=d.desc;setTimeout(()=>{const ac=$('#acts');el.style.bottom=innerWidth>760?(ac.offsetHeight?ac.offsetHeight+26:22)+'px':'';el.classList.add('on')},900);hintT=setTimeout(()=>el.classList.remove('on'),9000)}
-function renderActs(){const ac=$('#acts');ac.innerHTML='';cur.actEls={};cur.acts.forEach(a=>{if(a.text){const s=document.createElement('span');s.className='lbl-t';s.textContent=a.text;ac.appendChild(s);return}const b=document.createElement('button');b.className='b sm'+(a.cls?' '+a.cls:'');if(a.pressed!=null)b.setAttribute('aria-pressed',a.pressed);b.innerHTML=(a.icon?`<svg><use href="#i-${a.icon}"/></svg>`:'')+'<span></span>';b.querySelector('span').textContent=a.l;b.onclick=()=>a.f(b);ac.appendChild(b);if(a.id)cur.actEls[a.id]=b})}
+function hintFor(d){const el=$('#hint');if(!el)return;clearTimeout(hintT);el.classList.remove('on');if(!d.desc||d.noHint||seenHint.has(d.id)||document.body.classList.contains('vista'))return;seenHint.add(d.id);
+ el.querySelector('p').textContent=(d.desc.match(/^.*?[.!?](\s|$)/)||[d.desc])[0].trim();setTimeout(()=>{const ac=$('#acts');el.style.bottom=innerWidth>760?(ac.offsetHeight?ac.offsetHeight+26:22)+'px':'';el.classList.add('on')},900);hintT=setTimeout(()=>el.classList.remove('on'),6500)}
+function renderActs(){const ac=$('#acts');ac.innerHTML='';cur.actEls={};const mk=a=>{const b=document.createElement('button');b.className='b sm'+(a.cls?' '+a.cls:'');if(a.pressed!=null)b.setAttribute('aria-pressed',a.pressed);b.innerHTML=(a.icon?`<svg><use href="#i-${a.icon}"/></svg>`:'')+'<span></span>';b.querySelector('span').textContent=a.l;b.onclick=()=>a.f(b);if(a.id)cur.actEls[a.id]=b;return b};
+ // muitos botões: ficam à mostra o principal, a vista geral e o voltar; o resto vai para "Mais"
+ const A=cur.acts,txt=A.some(a=>a.text);let main=A,more=[];
+ if(!txt&&A.length>4){const keep=new Set();A.forEach((a,i)=>{if(a.cls&&/gold/.test(a.cls))keep.add(i)});keep.add(A.length-1);for(let i=0;i<A.length&&keep.size<3;i++)keep.add(i);main=A.filter((a,i)=>keep.has(i));more=A.filter((a,i)=>!keep.has(i))}
+ A.forEach(a=>{if(a.text){const s=document.createElement('span');s.className='lbl-t';s.textContent=a.text;ac.appendChild(s);return}if(main.includes(a))ac.appendChild(mk(a))});
+ if(more.length){const wrap=document.createElement('div');wrap.className='acts-more';const pop=document.createElement('div');pop.className='acts-pop';pop.hidden=true;more.forEach(a=>{const b=mk(a);const f=b.onclick;b.onclick=()=>{pop.hidden=true;f()};pop.appendChild(b)});
+  const t=document.createElement('button');t.className='b sm';t.setAttribute('aria-expanded','false');t.innerHTML='<span>Mais</span><b class="mais-n">'+more.length+'</b>';t.onclick=()=>{pop.hidden=!pop.hidden;t.setAttribute('aria-expanded',String(!pop.hidden))};
+  wrap.append(pop,t);ac.insertBefore(wrap,ac.lastChild)}}
 
 const veil=$('#veil');
 function go(id,o={}){const d=EL.scenes[id];if(!d||busy)return;if(cur&&cur.id===id){if(o.then)o.then();return}
@@ -229,18 +238,18 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   wp.project(camera);if(wp.z>1||Math.abs(wp.x)>1.08||Math.abs(wp.y)>1.08){if(el.style.display!=='none')el.style.display='none';continue}
   if(el.style.display!=='flex'){el.classList.remove('mini');el.style.display='flex';el._w=0;el._y=null;el._x=null}el.classList.toggle('hov',hoverId===h.id);el.classList.toggle('act',selId===h.id);if(!el._w){el._w=el.offsetWidth;el._h=el.offsetHeight}
   const x=(wp.x*.5+.5)*W,y=(-wp.y*.5+.5)*H;
-  if(h.kind==='exit')LB.push({el,x,y,w:el._w,h:el._h,id:h.id,k:dd*(el._full?.8:1)*(h.pri||1)});else PB.push({el,h,x,y})}
+  if(h.kind==='exit')LB.push({el,x,y,w:el._w,h:el._h,id:h.id,k:dd*(el._full?.8:1)*(h.pri||1)});else PB.push({el,h,x,y,dd})}
  // placas de entrada: a mais perto da câmera fica inteira; as que encostariam nela viram só o ícone (o nome volta ao passar o mouse)
  LB.sort((a,b)=>a.k-b.k);const placed=[],hit=(P,x,y,w,h)=>Math.abs(P.x-x)<(P.w+w)/2+6&&y<P.y+P.h+4&&y+h+4>P.y;
- for(const L of LB){const el=L.el,big=hoverId===L.id||selId===L.id,mini=!big&&placed.some(P=>hit(P,L.x,L.y-14-L.h,L.w,L.h)),w=mini?36:L.w,hh=mini?36:L.h;
+ let nFull=0;for(const L of LB){const el=L.el,big=hoverId===L.id||selId===L.id,mini=!big&&(nFull>=4||placed.some(P=>hit(P,L.x,L.y-14-L.h,L.w,L.h))),w=mini?36:L.w,hh=mini?36:L.h;
   // o ícone fica ao lado de quem o cobre, na altura do próprio lugar (nada de pilha subindo pelo céu)
   let x=L.x,y=L.y-14-hh;const col=(x,y)=>placed.filter(P=>hit(P,x,y,w,hh));let Cc=col(x,y);
   if(Cc.length){const P=Cc[0],xs=[P.x-(P.w+w)/2-8,P.x+(P.w+w)/2+8].sort((a,b)=>Math.abs(a-L.x)-Math.abs(b-L.x));for(const nx of xs)if(!col(nx,y).length){x=nx;Cc=[];break}
    if(Cc.length){const ny=P.y+P.h+8;if(!col(L.x,ny).length){y=ny;x=L.x}}}
-  el.classList.toggle('mini',mini);el._full=!mini;placed.push({x,y,w,h:hh});el._y=el._y==null?y:el._y+(y-el._y)*.22;el._x=el._x==null?x:el._x+(x-el._x)*.22;
+  el.classList.toggle('mini',mini);el._full=!mini;if(!mini)nFull++;placed.push({x,y,w,h:hh});el._y=el._y==null?y:el._y+(y-el._y)*.22;el._x=el._x==null?x:el._x+(x-el._x)*.22;
   el.style.transform=`translate(${el._x.toFixed(1)}px,${el._y.toFixed(1)}px) translate(-50%,0)`;el.style.zIndex=big?4:mini?1:2}
  // losangos: somem quando ficam debaixo de uma placa ou em cima de outro losango
- const pp=[];for(const P of PB){const el=P.el,act=hoverId===P.h.id||selId===P.h.id,cov=!act&&(placed.some(Q=>Math.abs(Q.x-P.x)<Q.w/2+10&&P.y>Q.y-10&&P.y<Q.y+Q.h+24)||pp.some(Q=>Math.hypot(Q[0]-P.x,Q[1]-P.y)<28));
+ PB.sort((a,b)=>a.dd-b.dd);let shown=0;const pp=[];for(const P of PB){const el=P.el,act=hoverId===P.h.id||selId===P.h.id,cov=!act&&(placed.some(Q=>Math.abs(Q.x-P.x)<Q.w/2+10&&P.y>Q.y-10&&P.y<Q.y+Q.h+24)||pp.some(Q=>Math.hypot(Q[0]-P.x,Q[1]-P.y)<28)||shown>=5);if(!cov)shown++;
   el.classList.toggle('cov',cov);if(!cov)pp.push([P.x,P.y]);el.style.transform=`translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px)`;el.style.zIndex=act?3:1}
  if(EL.grain)EL.grain.uniforms.t.value=now%10;
  try{if(composer)composer.render();else renderer.render(cur.scene,camera)}catch(err){console.error(err);if(++fails>3)composer=null}}
