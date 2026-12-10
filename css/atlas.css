@@ -801,3 +801,16 @@ body.ct-on #top,body.ct-on #scard,body.ct-on #acts,body.ct-on #clock,body.ct-on 
 .ct-rail{position:absolute;right:22px;top:18vh;bottom:18vh;width:2px;background:rgba(20,18,20,.15);pointer-events:none;z-index:4}
 .ct-rail b{position:absolute;left:0;top:0;width:2px;background:#1b1612}
 @media (max-width:760px){.ct-pan.act{margin-top:13vh}.ct-note{width:62%;top:22%}.ct-act{font-size:10px;letter-spacing:.1em;white-space:normal;width:max-content;max-width:86%}.ct-cap{font-size:14px}.ct-pan.l,.ct-pan.r,.ct-pan.c{width:92vw;margin-left:4vw;height:62vh}.ct-pan.full{height:66vh}.ct-pan.l .ct-cap,.ct-pan.r .ct-cap{left:4%;right:auto;bottom:-5vh;max-width:88%}.ct-tag{font-size:13px}.ct-rail{right:8px}.ct-ht{top:calc(50vh - 120px)}}
+
+/* passeio guiado (Talassa) */
+.tour-bar{position:fixed;z-index:17;left:50%;top:66px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 8px 9px 14px;border-radius:999px;
+ background:var(--grain),linear-gradient(180deg,rgba(16,24,58,.95),rgba(8,12,32,.95));border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4);font:500 13px Figtree,system-ui,sans-serif;color:var(--ink)}
+.tour-bar .tb-n{margin-right:6px;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
+.tour-bar button{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:999px;min-width:32px;height:30px;padding:0 12px;font:inherit;cursor:pointer}
+.tour-bar button:hover{border-color:var(--gold);color:#fff}
+.tour-bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tour-bar .tb-x{color:var(--mute)}
+.tour-bar .tb-p{position:absolute;left:18px;right:18px;bottom:3px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+.tour-bar .tb-p b{display:block;height:100%;width:0;background:var(--gold);transition:width .1s linear}
+.tour-bar.hold .tb-p b,.tour-bar.paused .tb-p b{background:var(--mute)}
+@media (max-width:760px){.tour-bar{top:58px;font-size:12px;padding:5px 6px 8px 10px;gap:4px}.tour-bar button{height:28px;padding:0 9px}}

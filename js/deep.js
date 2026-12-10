@@ -151,8 +151,23 @@ build(w){const s=w.scene;s.fog=new THREE.Fog('#cfe3f0',320,1300);w.min=16;w.max=
  const enter=()=>{const a=w.brA,b=w.brB,d=b.clone().sub(a).normalize();const g=b.clone().sub(d.clone().multiplyScalar(24));
   flyPath([{p:[a.x-d.x*20,12,a.z-d.z*20],t:[a.x+d.x*30,7,a.z+d.z*30],d:1.4},{p:[g.x-d.x*40,8.2,g.z-d.z*40],t:[g.x,7.6,g.z],d:4,f:()=>showInfo('ponte-selo')},{p:[g.x+d.x*10,7.6,g.z+d.z*10],t:[g.x+d.x*40,6,g.z+d.z*40],d:2.6},{p:[b.x*.55,16,b.z*.55+12],t:[0,8,0],d:2.6},{p:[40,60,110],t:[0,4,0],d:3,f:()=>showInfo('talassa')}])};
 
- w.acts=[{l:'Entrar pela Ponte-Selo',icon:'play',cls:'gold',f:enter},{l:'Passeio pelos anéis',icon:'play',f:()=>{const ids=['emb',...DIST.map(D=>D.id),'trabalho','cruzeiros','carga','pesca','guarda'];let i=0;const nx=()=>{if(i>=ids.length||cur!==w)return;selectHot(ids[i++]);w.tourT=setTimeout(nx,4200)};clearTimeout(w.tourT);nx()}},{l:'Vista geral',icon:'map',f:()=>{clearTimeout(w.tourT);goHome()}},{l:'Voltar à ilha',icon:'up',f:()=>go('ilha')}];
- w.leave=()=>clearTimeout(w.tourT);
+ w.acts=[{l:'Entrar pela Ponte-Selo',icon:'play',cls:'gold',f:enter},{l:'Passeio pelos anéis',icon:'play',f:()=>w.tour()},{l:'Vista geral',icon:'map',f:()=>{w.endTour();goHome()}},{l:'Voltar à ilha',icon:'up',f:()=>go('ilha')}];
+ /* passeio guiado: cada parada fica o tempo de ler o texto (pelo número de palavras), pausa sozinho com o mouse sobre o texto
+    e tem barra com voltar, pausar, avançar e sair */
+ w.endTour=()=>{clearInterval(w.tourT);if(w.tourBar){w.tourBar.remove();w.tourBar=null}};
+ w.tour=()=>{w.endTour();const ids=['emb',...DIST.map(D=>D.id),'trabalho','cruzeiros','carga','pesca','guarda'].filter(id=>w.hots.some(h=>h.id===id));let i=0,el=0,dur=14,paused=false,last=performance.now();
+  const bar=document.createElement('div');bar.className='tour-bar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Passeio pelos anéis');
+  bar.innerHTML='<span class="tb-n"></span><button type="button" data-a="prev" aria-label="Parada anterior">‹</button><button type="button" data-a="pause" class="tb-pp">Pausar</button><button type="button" data-a="next" aria-label="Próxima parada">›</button><button type="button" data-a="stop" class="tb-x">Sair</button><i class="tb-p"><b></b></i>';
+  document.body.appendChild(bar);w.tourBar=bar;const pp=bar.querySelector('.tb-pp'),fill=bar.querySelector('.tb-p b'),nEl=bar.querySelector('.tb-n');
+  const setP=v=>{paused=v;pp.textContent=v?'Continuar':'Pausar';bar.classList.toggle('paused',v)};
+  const show=k=>{i=clamp(k,0,ids.length-1);el=0;dur=14;selectHot(ids[i]);nEl.textContent='Parada '+(i+1)+' de '+ids.length;
+   setTimeout(()=>{const p=document.getElementById('panel');const n=p&&!p.hidden?p.innerText.split(/\s+/).filter(Boolean).length:0;if(n)dur=clamp(4+n/3.2,10,34)},450)};
+  bar.addEventListener('click',e=>{const a=e.target.closest('button');if(!a)return;const t=a.dataset.a;if(t==='prev')show(i-1);else if(t==='next'){if(i<ids.length-1)show(i+1);else w.endTour()}else if(t==='pause')setP(!paused);else if(t==='stop')w.endTour()});
+  show(0);setP(false);
+  w.tourT=setInterval(()=>{if(cur!==w){w.endTour();return}const now=performance.now(),dt=(now-last)/1000;last=now;const p=document.getElementById('panel');
+   const hold=paused||!p||p.hidden||p.matches(':hover')||document.hidden;bar.classList.toggle('hold',hold&&!paused);if(!hold)el+=dt;fill.style.width=Math.min(100,el/dur*100)+'%';
+   if(el>=dur){if(i<ids.length-1)show(i+1);else w.endTour()}},100)};
+ w.leave=()=>w.endTour();
  w.update=(dt,now)=>{w.people.update(now);w.ringPeople.update(now);w.visitors.update(now,dt);w.cr.rotation.y+=dt*.6;w.cring.rotation.z+=dt*.4;w.scan.forEach((r,k)=>r.material.emissiveIntensity=1.5+Math.sin(now*4+k)*.8);
   w.flags.forEach((f,k)=>f.rotation.y=Math.sin(now*2+k)*.25);w.radar.rotation.y+=dt*1.4;w.buoy.material.opacity=.4+.5*(Math.sin(now*3)>.6?1:0);
   w.cranes.forEach(c=>{c.hk.position.y=-6+Math.sin(now*.5+c.ph)*4});
@@ -223,7 +238,8 @@ build(w){const s=w.scene;const top=C('#a9d2ec');s.background=top.clone();s.fog=n
   g.add(slab(9.3,38,d.side));[d.A,d.B].forEach((b,h)=>{const r=new THREE.Mesh(new THREE.RingGeometry(9.3,38.6,72,2,h*PI,PI),std(b[1],{roughness:.9}));r.rotation.x=-PI/2;r.position.y=.12;r.receiveShadow=true;g.add(r)});
   stalactites(g,14,34,-8,26,shade(d.side,.8));
   const tp=group(g,[0,.1,0]);const hp=side=>{const a=(rnd()+side)*PI,r=rr(13,35);return[r*Math.cos(a),-r*Math.sin(a)]};biome(i,tp,hp,.95,w);holeOut(tp,9.6);
-  const pl=new THREE.PointLight(C(d.sky[1]),1.1,70,1.6);pl.position.y=14;g.add(pl);
+  /* a luz fica fora do grupo: se ela some junto com a ilha, o número de luzes muda e o navegador recompila tudo (a travada da descida) */
+  const pl=new THREE.PointLight(C(d.sky[1]),1.1,70,1.6);pl.position.set(0,st.y+14,0);s.add(pl);pl.userData.k=k;(w.pls=w.pls||[]).push(pl);
   // criaturas da camada vivendo na ilha
   d.cr.forEach((c,j)=>{const cr=fauna(c[0],c[4]);const sc2=(CLS[c[1]]||1)*.75;cr.g.scale.setScalar(sc2);g.add(cr.g);
    const F={cr,g:cr.g,stop:k,ph:rnd()*TAU,r:cr.air?rr(24,34):rr(15,30),sp:(cr.air?.12:.07)*(j%2?1:-1),y:cr.air?rr(12,22):.15,side:j%2};
@@ -244,7 +260,10 @@ build(w){const s=w.scene;const top=C('#a9d2ec');s.background=top.clone();s.fog=n
   // a cor do ar muda com a profundidade
   const f=clamp((-w.cy-6)/54,0,5.99);if(-w.cy<6)tgt.copy(top);else{const i=Math.floor(f),u=f-i;tgt.set(mixc(EL.LAYERS[i].sky[0],EL.LAYERS[i].sky[1],.32));if(i<5)tgt.lerp(tmp.set(mixc(EL.LAYERS[i+1].sky[0],EL.LAYERS[i+1].sky[1],.32)),sstep(.55,1,u));if(f<1)tgt.lerp(top,1-sstep(0,.5,f))}
   s.background.lerp(tgt,.08);s.fog.color.copy(s.background);hemi.color.lerp(tmp.copy(tgt).lerp(C('#ffffff'),.55),.05);
-  w.isl.forEach((g,k)=>g.visible=Math.abs(w.cy-w.stops[k].y)<95);
+  if(!w.warm){w.warm=1;/* prepara tudo de uma vez na chegada: shaders e malhas de todas as camadas, para a descida não engasgar */
+   const off=[];s.traverse(o=>{if(o.isMesh||o.isPoints||o.isInstancedMesh){if(o.frustumCulled){o.frustumCulled=false;off.push(o)}}});w.isl.forEach(g=>g.visible=true);
+   try{renderer.compile(s,camera);const rt=new THREE.WebGLRenderTarget(32,32);renderer.setRenderTarget(rt);renderer.render(s,camera);renderer.setRenderTarget(null);rt.dispose()}catch(e){}off.forEach(o=>o.frustumCulled=true)}
+  w.isl.forEach((g,k)=>g.visible=Math.abs(w.cy-w.stops[k].y)<95);if(w.pls)w.pls.forEach(l=>l.intensity=w.isl[l.userData.k].visible?1.1:0);
   w.fauna.forEach(F=>{if(!w.isl[F.stop].visible)return;const walk=!!F.r;F.cr.anim(now+F.ph,walk||F.cr.air);if(F.r){const a=now*F.sp+F.ph;F.g.position.set(Math.cos(a)*F.r,F.y+(F.cr.air?Math.sin(now+F.ph)*1.5:0),Math.sin(a)*F.r);F.g.rotation.y=-a+(F.sp>0?-PI/2:PI/2)}else{F.g.position.set(F.fix[0],0,F.fix[1]);F.g.rotation.y=PI/2}});
   if(w.fx)for(const f of w.fx)f(dt,now);w.fallT.offset.y-=dt*1.2;w.dust.rotation.y+=dt*.01;if(w.flames)w.flames.forEach((f2,k)=>f2.scale.set(1+.15*Math.sin(now*9+k),1+.35*Math.sin(now*13+k*2),1));if(w.float)w.float.forEach((r,k)=>r.position.y+=Math.sin(now*.8+k)*.01)};
 }});
