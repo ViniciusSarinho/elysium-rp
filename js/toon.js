@@ -29,6 +29,7 @@ TOON.eyeTex=(iris,kind)=>{const key='e'+iris+kind;if(TOON.cache[key])return TOON
   if(f){c.lineWidth=6;c.beginPath();c.moveTo(104,cy-ry*.6);c.lineTo(120,cy-ry*.95);c.stroke()}
   c.lineWidth=3;c.beginPath();c.moveTo(70,cy+ry*.95);c.quadraticCurveTo(96,cy+ry*.8,106,cy+ry*.3);c.stroke()});
  TOON.cache[key]=t;return t};
+TOON.dotTex=col=>{const key='d'+col;if(TOON.cache[key])return TOON.cache[key];const t=canvasTex(32,32,(c,W)=>{c.clearRect(0,0,W,W);c.fillStyle=col;c.beginPath();c.arc(16,16,12,0,TAU);c.fill()});TOON.cache[key]=t;return t};
 TOON.browTex=(col)=>{const key='b'+col;if(TOON.cache[key])return TOON.cache[key];const t=canvasTex(128,32,(c,W,H)=>{c.clearRect(0,0,W,H);c.fillStyle=col;c.beginPath();c.moveTo(8,22);c.quadraticCurveTo(64,4,122,12);c.quadraticCurveTo(64,14,8,26);c.closePath();c.fill()});TOON.cache[key]=t;return t};
 TOON.mouthTex=(v)=>{const key='m'+v;if(TOON.cache[key])return TOON.cache[key];const t=canvasTex(64,32,(c,W,H)=>{c.clearRect(0,0,W,H);c.strokeStyle='#5a2a2a';c.fillStyle='#5a1e24';c.lineCap='round';c.lineWidth=4;
   if(v==='o'){c.beginPath();c.ellipse(32,16,9,10,0,0,TAU);c.fill()}else if(v==='s'){c.beginPath();c.moveTo(14,12);c.quadraticCurveTo(32,26,50,12);c.stroke()}else if(v==='g'){c.beginPath();c.moveTo(12,18);c.quadraticCurveTo(32,10,52,18);c.stroke()}else{c.beginPath();c.moveTo(18,16);c.lineTo(46,16);c.stroke()}});TOON.cache[key]=t;return t};
@@ -40,11 +41,13 @@ TOON.decal=(head,tex,x,y,w,h,flip,off=.0025)=>{const hit=TOON.hit(head.geometry,
 /* ---------- personagens ---------- */
 TOON.SPEC={yuno:{eyes:'#e8b23a',k:'m',brow:'#1c1a22'},hyoga:{eyes:'#f0c43a',k:'m',brow:'#9a9ca4'},setsuko:{eyes:'#6a6c7a',k:'f',brow:'#15141c'},satsuki:{eyes:'#8a78d8',k:'f',brow:'#1e1a26'},
  etienne:{eyes:'#5a8ab0',k:'m',brow:'#5a4c40',glasses:1},aldeao:{eyes:'#3a2a20',k:'m',brow:'#1a1410'},aldea:{eyes:'#3a2a20',k:'f',brow:'#1a1410'},crianca:{eyes:'#3a2a20',k:'kid',brow:'#1e1812',hs:1.25},
- amargo:{eyes:'#c08aff',k:'m',brow:'#c8c6d0'},mare:{eyes:'#3f8fd0',k:'f',brow:'#1a2030'},raiz:{eyes:'#5aa04a',k:'m',brow:'#1a1418'},veu:{eyes:'#9a8ad0',k:'f',brow:'#8a7a5a'},ladrao:{eyes:'#4a3a2a',k:'m',brow:'#3a2a1a'}};
+ amargo:{eyes:'#c08aff',k:'m',brow:'#c8c6d0'},mare:{eyes:'#3f8fd0',k:'f',brow:'#1a2030'},raiz:{eyes:'#5aa04a',k:'m',brow:'#1a1418'},veu:{eyes:'#9a8ad0',k:'f',brow:'#8a7a5a'},ladrao:{eyes:'#4a3a2a',k:'m',brow:'#3a2a1a'},
+ gilgamesh:{eyes:'#c8302a',k:'m',brow:'#806b31'},hideki:{eyes:'#3a9ae0',k:'m',brow:'#7d8287'},hera:{eyes:'#e8a83a',k:'f',brow:'#28311f'},gura:{eyes:'#e8603a',k:'f',brow:'#0f111a',mouth:'s'},fishe:{noface:1},libelle:{eyes:'#f0a020',k:'f',brow:'#651619'},rosalina:{eyes:'#7ab0e0',k:'f',brow:'#170f0e'},zofia:{eyes:'#c87a5a',k:'f',brow:'#547482',marks:'#3a6aa0'},yennefer:{eyes:'#7ab07a',k:'f',brow:'#817b65',mouth:'s'},sarah:{eyes:'#e8a82a',k:'f',brow:'#312217',glasses:1},nika:{eyes:'#e05aa8',k:'f',brow:'#6e5c7f'},diane:{eyes:'#9ad8f0',k:'f',brow:'#7f868c',mouth:'s'},himawari:{eyes:'#e04a7a',k:'f',brow:'#697f72',mouth:'s'},isan:{eyes:'#7ac8f0',k:'f',brow:'#1f4b76',marks:'#1a1a22',mk1:1},mirulian:{eyes:'#d84a6a',k:'f',brow:'#544a6e',mouth:'s'},dorian:{eyes:'#e8b040',k:'m',brow:'#0f0c08',mouth:'s'},busshu:{eyes:'#f4f4ee',k:'kid',simple:1},zhuo:{eyes:'#5ab08a',k:'m',brow:'#7f6e28',mouth:'s'},yasashi:{eyes:'#b07ae0',k:'m',brow:'#697f6e'},noah:{eyes:'#e8a84a',k:'m',brow:'#1f3172',mouth:'s'},ludovic:{eyes:'#8a9ab8',k:'m',brow:'#7c7b79'},akai:{eyes:'#3ac8a0',k:'m',brow:'#7f3f1f',mouth:'s'},
+ julius:{eyes:'#8a7ad0',k:'m',brow:'#79633a',mouth:'s'},jinbe:{eyes:'#e8c23a',k:'m',brow:'#0b0b0d'},suoh:{eyes:'#e0a040',k:'m',brow:'#5c1317'},zephyr:{eyes:'#e8a040',k:'f',brow:'#22655c'},onyx:{eyes:'#5fe8ff',k:'m',brow:'#282a2e',glow:1},shen:{eyes:'#d8a83a',k:'m',brow:'#868582'},bonclay:{eyes:'#3a5aa0',k:'m',brow:'#0c0b0f',mouth:'s'},homura:{eyes:'#9a4a5a',k:'f',brow:'#2b5c4e'},suzune:{eyes:'#3a3a40',k:'f',brow:'#6e6e70'},seraphine:{eyes:'#b07ad8',k:'f',brow:'#845c67',mouth:'s'},erza:{eyes:'#c8303a',k:'f',brow:'#7f6e6b'},illumi:{eyes:'#e8b040',k:'m',brow:'#846e70',mouth:'s'},harold:{eyes:'#8ab0e8',k:'m',brow:'#717479'},richard:{noface:1},hanabe:{eyes:'#e8d040',k:'f',brow:'#6e6b7f',mouth:'s'}};
 const _glb={};
 TOON.glb=url=>_glb[url]||(_glb[url]=(THREE.GLTFLoader?fetch(url,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}):Promise.reject(new Error('sem GLTFLoader')))
  .then(buf=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(buf,'',ok,no))).then(gl=>{const T={};gl.scene.traverse(o=>{if(o.name)T[o.name]=o});return T}));
-TOON.URL={familia:'models/familia.glb?v=2',contos:'models/contos.glb?v=4'};
+TOON.URL={familia:'models/familia.glb?v=2',contos:'models/contos.glb?v=4',turma:'models/turma.glb?v=1',conclave:'models/conclave.glb?v=1'};
 /* prende um objeto na mão (peça antebraço): a mão fica ~0,3 abaixo do cotovelo, no tamanho-base */
 TOON.hand=(A,side,obj)=>{const p=A.P['antebraco'+side];if(!p)return;obj.position.set(side==='E'?.012:-.012,-.31,.03);obj.scale.multiplyScalar(1/1);p.add(obj);return obj};
 /* bichos do fauna.glb em estilo anime (quando o modelo chegar) */
@@ -63,15 +66,17 @@ TOON.skin=(A,m)=>{const b=A.P.corpo;if(!b||!b.isMesh||b.isSkinnedMesh)return;con
  sm.bind(new THREE.Skeleton(bones),sm.matrixWorld);sm.frustumCulled=false;A.P.corpo=sm;bones.forEach(x=>x.rotation.set(0,0,0));m.updateMatrixWorld(true)};
 /* cria um personagem já (grupo vazio) e põe o modelo quando o arquivo chega. o: {swap:[[de,para]], line, mouth} */
 TOON.make=(par,pack,id,o={})=>{const g=new THREE.Group();g.rotation.order='YXZ';par.add(g);const sp=Object.assign({hs:1},TOON.SPEC[id]||{},o);const A={g,id,P:{},S:1,ready:false,blink:rr(1,4),pz:{},ph:rr(0,50)};
- TOON.glb(TOON.URL[pack]).then(T=>{const src=T[id];if(!src)return;const m=src.clone(true);A.S=m.scale.x;
+ TOON.glb(TOON.URL[pack]).then(T=>{const src=T[id];if(!src)return;src.traverse(x=>{if(x.isMesh&&!x.geometry.attributes.normal)x.geometry.computeVertexNormals()});const m=src.clone(true);A.S=m.scale.x;
   if(sp.swap)m.traverse(x=>{if(x.isMesh)x.geometry=TOON.swap(x.geometry,sp.swap)});
   m.traverse(x=>{const k=x.name.replace(id+'_','');if(x!==m&&x.name.startsWith(id+'_'))A.P[k]=x});TOON.skin(A,m);
   if(sp.ghost){const gm=new THREE.MeshBasicMaterial({color:sp.ghost,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});gm.userData.noTx=1;const gmS=gm.clone();gmS.skinning=true;gmS.userData.noTx=1;A.ghostM=gm;m.traverse(x=>{if(x.isMesh)x.material=x.isSkinnedMesh?gmS:gm});g.add(m);A.m=m;A.ready=true;A.pose(A.pz);return}
   TOON.ize(m,{line:sp.line});g.add(m);A.m=m;
-  const hd=A.P.cabeca;if(hd){const hs=sp.hs*1.1,hy=y=>1.6+(y-1.6)*hs*.92-1.455,ex=.037*hs,ey=hy(1.578),ew=.05*hs;
+  const hd=sp.noface?null:A.P.cabeca;if(hd){const hs=sp.hs*1.1,hy=y=>1.6+(y-1.6)*hs*.92-1.455,ex=.037*hs,ey=hy(1.578),ew=.05*hs;
    A.eyes=[TOON.decal(hd,TOON.eyeTex(sp.eyes,sp.k),ex,ey,ew,ew,false),TOON.decal(hd,TOON.eyeTex(sp.eyes,sp.k),-ex,ey,ew,ew,true)].filter(Boolean);
-   [1,-1].forEach(sx=>{const b=TOON.decal(hd,TOON.browTex(sp.brow||'#1a1418'),sx*.04*hs,ey+.03*hs,.05*hs,.0125*hs,sx<0,.004);if(b)b.rotation.z+=sx*(sp.k==='m'?-.12:.05)});
-   A.mouth=TOON.decal(hd,TOON.mouthTex(sp.mouth||'n'),0,hy(1.512),.024*hs,.012*hs,false);
+   if(!sp.simple)[1,-1].forEach(sx=>{const b=TOON.decal(hd,TOON.browTex(sp.brow||'#1a1418'),sx*.04*hs,ey+.03*hs,.05*hs,.0125*hs,sx<0,.004);if(b)b.rotation.z+=sx*(sp.k==='m'?-.12:.05)});
+   if(!sp.simple)A.mouth=TOON.decal(hd,TOON.mouthTex(sp.mouth||'n'),0,hy(1.512),.024*hs,.012*hs,false);
+   // marcas no rosto: duas gotas abaixo do olho esquerdo (mk1: uma pinta só)
+   if(sp.marks){const mt=TOON.dotTex(sp.marks);(sp.mk1?[[-1,0]]:[[1,0],[1,1]]).forEach(([sx,k])=>TOON.decal(hd,mt,sx*(ex+.006*hs),ey-.034*hs-k*.013*hs,.009*hs,.009*hs,false,.003))}
    if(sp.glasses){const br=TOON.mat({color:'#c9a24a'});A.eyes.forEach(e=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.024*hs,.0035,6,20),br);r.position.copy(e.position).addScaledVector(V(0,0,1).applyQuaternion(e.quaternion),.008);r.quaternion.copy(e.quaternion);hd.add(r)})}
    if(sp.glow)A.eyes.forEach(e=>{e.material=e.material.clone();e.material.color.set('#ffffff')})}
   A.ready=true;if(sp.onReady)sp.onReady(A);A.pose(A.pz)}).catch(e=>console.warn('toon:',e.message));

@@ -1,7 +1,8 @@
 /* Lugares da superfície: capital, Conclave, Academia, Vila da Raiz, casa-tronco e Templo do Ciclo. */
 
-EL.occ=[true,true,true,false,false,false,false];try{const s=JSON.parse(localStorage.getItem('elysium-occ'));if(Array.isArray(s)&&s.length===7)EL.occ=s}catch(e){}
-EL.saveOcc=()=>{try{localStorage.setItem('elysium-occ',JSON.stringify(EL.occ))}catch(e){}};
+// tronos acesos hoje: Raiz (Harold), Centelha (Richard) e Povo (Illumi). A chave mudou para a escolha antiga não voltar.
+EL.occ=[false,true,false,true,true,false,false];try{const s=JSON.parse(localStorage.getItem('elysium-occ2'));if(Array.isArray(s)&&s.length===7)EL.occ=s}catch(e){}
+EL.saveOcc=()=>{try{localStorage.setItem('elysium-occ2',JSON.stringify(EL.occ))}catch(e){}};
 const SEATS=[['Maré','#5fd0ff'],['Raiz','#79d49b'],['Véu','#c9a7ff'],['Centelha','#ffd36b'],['Povo','#ff9e7a'],['Profundezas','#ff7a45'],['Âmago','#ffffff']];
 const ART=['da','da','do','da','do','das','do'];
 const SKIN=['#f0d3b8','#d9a67e','#a8714d','#7a4a30','#f5dcc6'],CLOTH=['#2f5f9a','#a8323e','#e2c07a','#4f6f3f','#6a4aa8','#efe8d8','#3a3a48','#d0567e'];
@@ -267,8 +268,8 @@ function hallBanner(title,sub,col){return canvasTex(160,512,(g,W,H)=>{g.fillStyl
  g.strokeStyle='rgba(255,240,200,.85)';g.lineWidth=5;g.strokeRect(10,10,W-20,H-60);g.beginPath();g.moveTo(0,H-50);g.lineTo(W/2,H);g.lineTo(W,H-50);g.fillStyle='rgba(0,0,0,0)';g.globalCompositeOperation='destination-out';g.fill();g.globalCompositeOperation='source-over';
  g.save();g.translate(W/2,H*.45);g.rotate(-PI/2);g.fillStyle='#fff8e6';g.font='600 40px Marcellus';g.textAlign='center';g.textBaseline='middle';g.fillText(title.toUpperCase(),0,0);g.restore();
  g.fillStyle='rgba(255,248,230,.85)';g.beginPath();g.arc(W/2,72,22,0,TAU);g.fill();g.fillStyle=col;g.beginPath();g.arc(W/2,72,13,0,TAU);g.fill();if(sub){g.fillStyle='#fff8e6';g.font='700 16px Figtree';g.textAlign='center';g.fillText(sub,W/2,H-78)}})}
-EL.def('conclave',{title:'O Conclave',parent:'arcadia',kana:'コンクラーヴェ',sub:'Sob a grande cúpula',desc:'O salão de decisões da ilha. No alto do estrado, os sete tronos dos Guardiões (só três acendem); em volta da mesa-holograma, as bancadas dos Generais; na frente, o Sumo-Ouvinte e o Delegado do Japão. O público assiste da galeria.',lore:'conclave',seed:31,
-build(w){const s=w.scene;s.background=C('#121a33');s.fog=new THREE.Fog('#121a33',70,160);w.min=8;w.max=30;w.home={p:[0,14,21],t:[0,4,-7]};w.polar=[.2,PI*.48];w.bloom=.75;w.bound=[0,0,14];
+EL.def('conclave',{title:'O Conclave',parent:'arcadia',kana:'コンクラーヴェ',sub:'Sob a grande cúpula',desc:'O salão de decisões da ilha. No alto do estrado, os sete tronos dos Guardiões, e só três acendem. Em volta da mesa-holograma ficam os Generais, e diante do estrado, os Comandantes e Capitães. O público assiste da galeria.',lore:'conclave',seed:31,
+build(w){const s=w.scene;s.background=C('#121a33');s.fog=new THREE.Fog('#121a33',70,160);w.min=2;w.max=34;w.home={p:[0,13,22],t:[0,3.5,-8]};w.polar=[.2,PI*.48];w.bloom=.45;w.bound=[0,0,23];
  s.add(new THREE.HemisphereLight(0xfff3dc,0x3a3040,.75));const sun=new THREE.DirectionalLight(0xffe2b0,.9);sun.position.set(30,40,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30});s.add(sun);
  const sp=new THREE.SpotLight(0xdff6ff,1.1,80,.35,.6,1);sp.position.set(0,46,0);sp.target.position.set(0,0,0);s.add(sp,sp.target);const warm=new THREE.PointLight(0xffc27a,.8,50,2);warm.position.set(0,6,0);s.add(warm);
  const R=26,gold=std('#d7b35a',{metalness:.6,roughness:.3}),marble=std('#efe9dd',{roughness:.55}),stone=std('#d9d0be',{roughness:.7});
@@ -308,7 +309,7 @@ build(w){const s=w.scene;s.background=C('#121a33');s.fog=new THREE.Fog('#121a33'
   const veil=mesh(new THREE.PlaneGeometry(2.7,5.2,6,10),std('#f7f3ea',{side:THREE.DoubleSide,transparent:true,opacity:.82,roughness:1}),[0,3.2,.15],false);{const vp=veil.geometry.attributes.position;for(let i=0;i<vp.count;i++){vp.setZ(i,Math.sin(vp.getX(i)*4)*.08+(1-(vp.getY(i)+2.6)/5.2)*.5)}veil.geometry.computeVertexNormals()}g.add(veil);
   const ban=mesh(new THREE.PlaneGeometry(2.1,6.7),new THREE.MeshStandardMaterial({map:hallBanner(n,'',c),transparent:true,side:THREE.DoubleSide,roughness:.9}),[0,13.2,-2.6],false);g.add(ban);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.7,1.6,20,20,1,true),addM(c,0,{side:THREE.DoubleSide,depthWrite:false}));beam.position.y=10;g.add(beam);
-  w.thr.push({em,beam,veil});pick(w,g,'tronos')});
+  w.thr.push({em,beam,veil,g});pick(w,g,'tronos')});
  hot(w,{id:'tronos',name:'Tronos dos Guardiões',at:[0,13,-20],cam:[0,1,18],lore:'guardioes'});
  // Círculo do Desafio, aos pés do estrado
  {const ring=new THREE.Mesh(new THREE.RingGeometry(2.4,2.8,64).rotateX(-PI/2),glowM('#e2c07a',1.6));ring.position.set(0,.04,-10.5);s.add(ring);w.dring=ring;hot(w,{id:'ascensao',name:'Círculo do Desafio',at:[0,1.2,-10.5],cam:[0,9,10],lore:'ascensao'})}
@@ -334,11 +335,27 @@ build(w){const s=w.scene;s.background=C('#121a33');s.fog=new THREE.Fog('#121a33'
  hot(w,{id:'generais',name:'Bancadas dos Generais',at:polar(PI/2+1.05+2*step,12.4,3.6),cam:[4,6,12],lore:'generalatos'});
  hot(w,{id:'ouvinte',name:'Sumo-Ouvinte',at:polar(PI/2+1.05+5*step,12.4,3.8),cam:[-3,5,9],lore:'clero'});
  hot(w,{id:'delegado',name:'Delegado do Japão',at:polar(PI/2+1.05+7*step,12.4,4.2),cam:[3,5,9],info:{t:'O Delegado do Japão',sub:'Voz sem voto',cat:'Organização',body:'<p>Elysium é um <b>Território Especial Autônomo</b>. O Japão compartilha a diplomacia e a defesa externa e mantém um Delegado no Conclave, que fala em nome de Tóquio mas não vota.</p><p>Desde o ataque da Liga, a relação ficou mais tensa. Tóquio pressiona por mais presença de heróis profissionais, e a ilha só os aceita na superfície, nunca em Érebo sem a Licença de Descida.</p>',rel:['conclave','ascensao']}});
- hot(w,{id:'hierarquia',name:'Hierarquia',at:[0,1.2,15],cam:[0,9,12],lore:'hierarquia'});
  // porta de entrada
  {const p=polar(-PI/2,R-.3,0);const g=group(s,p);g.lookAt(0,0,0);const ds=new THREE.Shape();ds.moveTo(-2.2,0);ds.lineTo(-2.2,5);ds.absarc(0,5,2.2,PI,0,true);ds.lineTo(2.2,0);g.add(mesh(new THREE.ShapeGeometry(ds),std('#5a3a22',{side:THREE.DoubleSide}),[0,0,.15],false));const fr=new THREE.Mesh(new THREE.TorusGeometry(2.4,.25,6,30,PI),gold);fr.position.set(0,5,.2);g.add(fr)}
- w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Tronos dos Guardiões',f:()=>selectHot('tronos')},{l:'Bancadas dos Generais',f:()=>selectHot('generais')},{l:'Mesa-holograma',f:()=>selectHot('mesa')},{l:'Sair para a praça',icon:'up',cls:'gold',f:()=>go('arcadia')}];
- w.update=(dt,now)=>{w.gal.update(now);w.holo.rotation.y+=dt*.12;w.hrings.forEach((r,k)=>{r.position.y=1.5+((now*.35+k*.5)%1)*2.6;r.material.opacity=1});if(w.ogl)w.ogl.rotation.z+=dt*.4;if(w.jflag)w.jflag.rotation.y=Math.sin(now*1.6)*.2;w.dring.material.emissiveIntensity=1.2+.6*Math.sin(now*2);shafts.forEach((sh,k)=>sh.material.opacity=.05+.025*Math.sin(now*.4+k));
+ /* quem está na sessão: Guardiões nos tronos, Generais nas bancadas, Comandantes e Capitães diante do estrado */
+ const E=EL.ELENCO,K=1.3,fx=EL.domFx(w);w.people=[];
+ const person=(c,par,pos,ry,scale,o={})=>{const A=TOON.make(par,'conclave',c.id,Object.assign({onReady:A=>pick(w,A.m,'c-'+c.id)},o));A.g.position.set(...pos);A.g.rotation.y=ry;A.g.scale.setScalar(scale);A.c=c;w.people.push(A);return A};
+ const pin=(c,par,head,camD,camUp,near)=>{const a=anchor(par,head[0],head[1]+.75,head[2]),lk=anchor(par,head[0],head[1],head[2]);
+  hot(w,{id:'c-'+c.id,name:c.nome.split(' ')[0],at:a,look:lk,near,cam:[0,0,0],info:EL.fichaElenco(c,'O Conclave'),f:()=>fx.show(lk,c,2.6,par===s?0:3.3)});
+  const h=w.hots[w.hots.length-1];s.updateMatrixWorld(true);const wp=new THREE.Vector3();lk.getWorldPosition(wp);const d=V(-wp.x,0,-wp.z).normalize();h.cam=V(d.x*camD,camUp,d.z*camD)};
+ E.conclave.forEach(c=>{
+  if(c.lugar==='trono'){const T=w.thr[c.seat];if(!T)return;
+   if(c.fantasma){const A=person(c,T.g,[0,0,1.75],0,1.5,{ghost:'#9fd8ff'});A.pz0={bracoE:[0,0,.1],bracoD:[0,0,-.1]};pin(c,T.g,[0,2.6,1.75],5,.4,16)}
+   else{const A=person(c,T.g,[0,.72,.55],0,1.5);A.sit=c.id==='richard'?{bracoE:[-.25,0,.32],antebracoE:[-.7],bracoD:[-.25,0,-.32],antebracoD:[-.7],cabeca:[.06,0,0]}:{bracoE:[-.3,0,.3],antebracoE:[-.9],bracoD:[-.7,0,-.15],antebracoD:[-1.7],cabeca:[.05,.2,.08],coxaE:[-1.35,0,.25],coxaD:[-1.6,0,-.05]};pin(c,T.g,[0,2.55,.6],4.6,.5,16)}}
+  else if(c.lugar==='gen'){const a=PI/2+1.05+c.gi*step,p=polar(a,14.05,.3),A=person(c,s,p,0,K);A.g.lookAt(0,.3,0);A.sit={bracoE:[-.85,0,.12],antebracoE:[-.55],bracoD:[-.85,0,-.12],antebracoD:[-.55],cabeca:[.05,0,0]};pin(c,s,[p[0],1.95,p[2]],4,1.1,14)}
+  else{const list=E.conclave.filter(x=>x.lugar==='of'&&x.lado===c.lado),k=list.indexOf(c),a=PI/2+c.lado*(.3+k*.15),p=polar(a,13.3,0),A=person(c,s,p,0,K);A.g.lookAt(0,0,0);
+   A.pz0=[{},{bracoE:[-.55,0,.55],antebracoE:[-1.9],bracoD:[-.55,0,-.55],antebracoD:[-1.9]},{bracoD:[0,0,-.12],antebracoD:[-1.2],bracoE:[0,.3,.1]},{bracoE:[-.15,0,.25],bracoD:[-.15,0,-.25],antebracoE:[-.5],antebracoD:[-.5]}][k%4];pin(c,s,[p[0],2.25,p[2]],4.2,.7,23)}});
+ hot(w,{id:'oficiais',name:'Comandantes e Capitães',at:[0,3.6,-10.6],cam:[0,4.2,18.5],lore:'hierarquia'});
+ const lista=()=>{const b=c=>`<button type="button" data-hot="c-${c.id}" style="--ec:${c.cor}"><i></i>${c.nome}</button>`,G=t=>E.conclave.filter(t).map(b).join('');
+  showInfo({t:'Quem está na sessão',sub:'O Conclave reunido',cat:'O Conclave',body:`<p>Toque num nome para ir até a pessoa.</p><div class="elf-lista"><h4>Guardiões</h4>${G(c=>c.lugar==='trono')}<h4>Generais</h4>${G(c=>c.lugar==='gen')}<h4>Comandantes</h4>${G(c=>/^Comandante/.test(c.papel))}<h4>Capitães</h4>${G(c=>/^Capit/.test(c.papel))}</div>`})};
+ w.acts=[{l:'Vista geral',icon:'map',f:goHome},{l:'Quem está na sessão',cls:'gold',f:lista},{l:'Tronos dos Guardiões',f:()=>selectHot('tronos')},{l:'Generais',f:()=>selectHot('generais')},{l:'Comandantes e Capitães',f:()=>selectHot('oficiais')},{l:'Mesa-holograma',f:()=>selectHot('mesa')},{l:'Sair para a praça',icon:'up',f:()=>go('arcadia')}];
+ w.update=(dt,now)=>{w.gal.update(now);w.holo.rotation.y+=dt*.12;
+  w.people.forEach(A=>{A.pose(A.sit?TOON.sit(A.sit):Object.assign({},A.pz0||{}));A.update(dt);EL.extraSway(A,now);if(A.ghostM&&A.m){if(!A.gm){A.gm=[];A.m.traverse(x=>{if(x.isMesh&&!A.gm.includes(x.material)){x.material.blending=THREE.NormalBlending;x.material.color.set('#7aa8f0');x.material.needsUpdate=true;A.gm.push(x.material)}})}A.gm.forEach(m=>m.opacity=.42+.12*Math.sin(now*1.7))}});if(!selId||!/^c-/.test(selId))fx.hide();fx.update(now);w.hrings.forEach((r,k)=>{r.position.y=1.5+((now*.35+k*.5)%1)*2.6;r.material.opacity=1});if(w.ogl)w.ogl.rotation.z+=dt*.4;if(w.jflag)w.jflag.rotation.y=Math.sin(now*1.6)*.2;w.dring.material.emissiveIntensity=1.2+.6*Math.sin(now*2);shafts.forEach((sh,k)=>sh.material.opacity=.05+.025*Math.sin(now*.4+k));
   w.thr.forEach((t,k)=>{const on=EL.occ[k];t.em.emissiveIntensity+=((on?.9+.25*Math.sin(now*2+k):0)-t.em.emissiveIntensity)*.1;t.beam.material.opacity+=((on?.045:0)-t.beam.material.opacity)*.1;t.veil.visible=!on})};
 }});
 

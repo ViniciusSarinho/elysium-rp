@@ -814,3 +814,13 @@ body.ct-on #top,body.ct-on #scard,body.ct-on #acts,body.ct-on #clock,body.ct-on 
 .tour-bar .tb-p b{display:block;height:100%;width:0;background:var(--gold);transition:width .1s linear}
 .tour-bar.hold .tb-p b,.tour-bar.paused .tb-p b{background:var(--mute)}
 @media (max-width:760px){.tour-bar{top:58px;font-size:12px;padding:5px 6px 8px 10px;gap:4px}.tour-bar button{height:28px;padding:0 9px}}
+/* ficha curta do elenco (sala de aula e Conclave) */
+.elf{border-left:3px solid var(--ec,#c9a24a);padding-left:12px}
+.elf p{margin:.45em 0}
+.elf small{display:block;font:600 10px/1.4 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.elf-dom b{font:italic 500 21px/1.15 "Bodoni Moda",serif;color:var(--ec,#c9a24a);filter:brightness(.8)}
+.elf-lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.elf-lista button{all:unset;cursor:pointer;font:500 12.5px Figtree,sans-serif;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid rgba(0,0,0,.14);display:inline-flex;align-items:center;gap:6px}
+.elf-lista button:hover{background:rgba(0,0,0,.06)}
+.elf-lista i{width:9px;height:9px;border-radius:50%;background:var(--ec)}
+.elf-lista h4{width:100%;margin:10px 0 2px;font:600 10px Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
