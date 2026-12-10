@@ -162,7 +162,7 @@ function vlBairros(w,s,o,homes){const K=vkKit(),CLR=[],LN=[],BX={};const ok=(x,z
  K.smk.forEach(p=>w._smkExtra.push(p));K.flush(w,s);
  // explicações (só na cena da vila)
  if(o.vila){const I=(id,name,at,cam,t,sub,body,rel)=>hot(w,{id,name,at,cam,near:220,info:{t,sub,cat:'Lugares',body,rel:rel||['vila-raiz']}});
-  I('feira','A feira da praça',[P[0],9,P[1]-6],[16,10,20],'A feira da praça','Barracas em volta da bacia de Giro','<p>Nos dias de feira, a praça enche de barracas de lona listrada: verduras das hortas, abóboras, frutas e peixe do rio. À noite acendem-se os fios de lanternas de papel que cruzam a praça.</p>');
+  I('feira','A feira da praça',[P[0],9,P[1]-6],[16,10,20],'A feira da praça','Barracas em volta da bacia de Giro','<p>Nos dias de feira, a praça enche de barracas de lona listrada, verduras das hortas, abóboras, frutas e peixe do rio. À noite acendem-se os fios de lanternas de papel que cruzam a praça.</p>');
   I('forja','A forja',[-44,8,72],[10,6,12],'A forja','Onde se fazem ferraduras, pregos e ferramentas','<p>Um galpão de pedra aberto na frente, com o fogo sempre aceso, a bigorna e a tina de água. Da chaminé sai fumaça o dia inteiro.</p>');
   I('padaria','A padaria',[-8,9,98],[10,6,14],'A padaria','O forno de barro ao lado da casa caiada','<p>O pão sai do forno de barro antes do sol nascer e fica na mesa da frente até acabar.</p>');
   I('tinturaria','A tinturaria',[-56,9,116],[12,7,14],'A tinturaria','Panos coloridos secando ao vento','<p>Duas casas redondas de barro, tinas de tinta e varais compridos de panos vermelhos, azuis, amarelos e roxos secando entre a casa e o rio.</p>');

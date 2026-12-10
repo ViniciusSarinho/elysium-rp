@@ -756,12 +756,12 @@ function pagesFor(sc){const all=ALLS(),i=all.indexOf(sc),id=sc.id,no='Nº '+Stri
   P.push({h:id==='neido'?'V · As raízes':'V · Graus e armas',L:['a b','1fr 1.5fr','1fr'],pn:[
    {a:'a',k:'anim',K:P_(xd.k),cam:'solo',bg:xd.bg,prop:xd.prop,sfx,ov:`<div class="tag">${xd.n}</div>`},
    {a:'b',k:'text',cls:'tbl',html:id==='neido'
-    ?`<p class="eb">V · De onde vem cada golpe</p><h2>Dez artes, uma raiz</h2><p>O Neidō não copia: pega de cada arte o que funcionou na ilha e joga fora o resto.</p><table>${sc.sources.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><p class="mute">Quem cria uma técnica nova apresenta na roda; aprovada, ela entra numa raiz com o nome de quem criou.</p>`
+    ?`<p class="eb">V · De onde vem cada golpe</p><h2>Dez artes, uma raiz</h2><p>O Neidō não copia. Pega de cada arte o que funcionou na ilha e joga fora o resto.</p><table>${sc.sources.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><p class="mute">Quem cria uma técnica nova apresenta na roda; aprovada, ela entra numa raiz com o nome de quem criou.</p>`
     :`<p class="eb">V · A arma acompanha o Grau</p><h2>O que cada Grau pode segurar</h2><table><tr class="hd"><th>Grau</th><th>Armas</th><th>Treino</th></tr>${sc.grades.map(r=>`<tr><th>${r[0]}</th><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('')}</table>`}]})}
  P.push({h:art?'VI · A casa':'V · A casa',L:['a b / a c','1fr 1.15fr','1fr auto'],pn:[
   {a:'a',k:'anim',K:P_(BOW[id]),hw:BHW[id],cam:'solo',bg:'rays',inv:1,fx:.4,fy:.45,ov:`<div class="tag">${id==='salle'?'Le salut':id==='neido'?'Palma dupla':id==='cadetes'?'Continência':'Rei'}</div>`},
   {a:'b',k:'text',html:`<p class="eb">${art?'VI':'V'} · Regras da casa</p><ol class="rules">${sc.rules.map(r=>`<li>${r}</li>`).join('')}</ol><h3>${art?'Níveis':'Graus'}</h3><ol class="ranks">${sc.ranks.map(r=>`<li>${r}</li>`).join('')}</ol>`},
-  {a:'c',k:'text',cls:'dark end',html:`<p class="eb">Fim do volume ${no}</p><p>Outros volumes da Via Marcial:</p><div class="oth">${all.filter(o=>o!==sc).map(o=>`<button type="button" data-sc="${o.id}"><i style="background:${o.color}"></i>${o.name}</button>`).join('')}</div>`}]});
+  {a:'c',k:'text',cls:'dark end',html:`<p class="eb">Fim do volume ${no}</p><p>Outros volumes da Via Marcial.</p><div class="oth">${all.filter(o=>o!==sc).map(o=>`<button type="button" data-sc="${o.id}"><i style="background:${o.color}"></i>${o.name}</button>`).join('')}</div>`}]});
  return P}
 
 EL.openManga=id=>{const sc=ALLS().find(s=>s.id===id);if(!sc)return;MG.sc=sc;MG.pages=pagesFor(sc);MG.pg=0;MG.el.hidden=false;MG.el.style.setProperty('--sc',sc.color);mInit();heroOf(id);(TECHS[id]||[]).forEach(k=>{const T=TECH[k];if(T&&T.rw)rivalOf(T.rw,id)});mgRender(1);cancelAnimationFrame(MG.raf);MG.raf=requestAnimationFrame(mgLoop)};
@@ -783,7 +783,7 @@ function bookPages(b){const P=[],i=EL.BOOKS.indexOf(b),no=b.no||'Livro '+String(
   {a:'b',k:'text',cls:'dark bk cv',html:`<p class="eb">${b.serie}</p><h1>${b.t}</h1><p class="sb">${b.sub}</p><p>${b.sin}</p><p class="mute">${b.ala} · ${b.cota}</p><p class="go">Clique à direita para virar a página →</p>`}]});
  b.pages.forEach(p=>P.push({h:p.h,L:p.L,pn:p.pn.map(sp=>bookPan(sp,b))}));
  P.push({h:'Fim',L:['a b','1fr 1.3fr','1fr'],pn:[bookPan({a:'a',pose:'saudacao',de:b.fimDe||b.de},b),
-  {a:'b',k:'text',cls:'dark end bk',html:`<p class="eb">Fim · ${no}</p>${b.fim||''}${b.outros?`<p>Outras pessoas da Academia:</p><div class="oth">${b.outros}</div>`:`<p>Outros livros da Estante das Histórias:</p><div class="oth">${EL.BOOKS.filter(o=>o!==b).map(o=>`<button type="button" data-bk="${o.id}"><i style="background:${o.color}"></i>${o.t}</button>`).join('')}</div>`}`}]});
+  {a:'b',k:'text',cls:'dark end bk',html:`<p class="eb">Fim · ${no}</p>${b.fim||''}${b.outros?`<p>Outras pessoas da Academia.</p><div class="oth">${b.outros}</div>`:`<p>Outros livros da Estante das Histórias.</p><div class="oth">${EL.BOOKS.filter(o=>o!==b).map(o=>`<button type="button" data-bk="${o.id}"><i style="background:${o.color}"></i>${o.t}</button>`).join('')}</div>`}`}]});
  return P}
 EL.openBook=bid=>{const b=typeof bid==='object'?bid:(EL.BOOKS||[]).find(x=>x.id===bid);if(!b)return;MG.sc={id:b.de,name:b.t,kana:b.k,color:b.color,book:1};MG.pages=bookPages(b);MG.pg=0;MG.el.hidden=false;MG.el.style.setProperty('--sc',b.color);mInit();
  MG.pages.forEach(p=>p.pn.forEach(s=>{if(s.who&&s.k!=='text'){heroOf(s.who,s.hw);if(s.RK)rivalOf(s.rw,s.who)}}));mgRender(1);cancelAnimationFrame(MG.raf);MG.raf=requestAnimationFrame(mgLoop)};
@@ -912,7 +912,7 @@ $('#mgPrev').onclick=()=>mgGo(-1);$('#mgNext').onclick=()=>mgGo(1);$('#mgClose')
 const STAT={b:{curva:[6,9,4,4,5,8],fina:[7,1,9,6,2,9],rapieira:[9,3,9,5,4,6],longa:[8,8,6,5,8,4],elisiana:[7,8,6,5,4,7]},g:{tsuba:[0,0,0,1,0,0],copo:[0,0,0,3,1,0],aneis:[0,0,1,3,1,-1],cruz:[0,1,0,2,1,0],cesto:[0,0,0,4,2,-1]},
  h:{curta:[-1,-1,0,1,-1,1],media:[0,0,0,0,0,0],longa:[1,2,0,1,1,-1]},p:{kashira:[0,0,0,0,0,0],pera:[0,0,0,1,1,0],disco:[0,1,0,0,1,-1]},c:{aco:[0,0,0,0,0,0],elisita:[0,1,0,0,-2,1]}};
 const STN=['Alcance','Corte','Estocada','Controle','Peso','Velocidade'];
-const FPART=[['b','Lâmina',SWB,'Define o alcance e se a arma corta ou estoca.'],['g','Guarda',GUARDS,'Protege a mão e prende a lâmina do rival.'],['h','Empunhadura',GRIPS,'Uma mão, mão e meia ou duas mãos.'],['p','Pomo',POMS,'O contrapeso: muda o equilíbrio.'],['c','Núcleo',CORES,'Elisita deixa a lâmina mais leve e resistente.']];
+const FPART=[['b','Lâmina',SWB,'Define o alcance e se a arma corta ou estoca.'],['g','Guarda',GUARDS,'Protege a mão e prende a lâmina do rival.'],['h','Empunhadura',GRIPS,'Uma mão, mão e meia ou duas mãos.'],['p','Pomo',POMS,'O contrapeso. Muda o equilíbrio.'],['c','Núcleo',CORES,'Elisita deixa a lâmina mais leve e resistente.']];
 const FG={st:X(PRESET.kazekiri),ex:false,w:null};
 function forgeStats(st){const v=[0,0,0,0,0,0];Object.keys(STAT).forEach(k=>STAT[k][st[k]].forEach((x,i)=>v[i]+=x));return v.map(x=>clamp(x,0,10))}
 function forgeMatch(st){const W={b:3,g:2,h:1,p:1,c:.5};let best=null,bs=-1;EL.SCHOOLS.forEach(sc=>{const pr=PRESET[sc.id];let s=0;Object.keys(W).forEach(k=>{if(pr[k]===st[k])s+=W[k]});if(s>bs){bs=s;best=sc}});return[best,Math.round(bs/7.5*100)]}

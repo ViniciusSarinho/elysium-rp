@@ -113,7 +113,7 @@ const mgAct=sc=>({top:1,l:'Seguir este caminho',s:'Abrir o mangá: '+sc.name+' �
 function schoolInfo(sc,o={}){return{t:sc.name,sub:sc.sub,cat:o.cat||'Escola de lâmina',theme:sc.id,kana:sc.kana,
  body:`<p class="lema"><b>${sc.lema[0]}</b><span>${sc.lema[1]}</span></p><p>${sc.philosophy}</p><h3>Costumes</h3><ul class="cos">${sc.behavior.map(b=>`<li>${b}</li>`).join('')}</ul>`,acts:[mgAct(o.manga?SC(o.manga):sc)]}}
 function stationInfo(sc,name,txt,place,back){const tr=sc.training.find(t=>t[0]===name);return{t:name,sub:place,cat:sc.name,theme:sc.id,kana:sc.kana,
- body:`<p>${txt}</p>${tr?`<p class="tr"><b>No treino:</b> ${tr[1]}</p>`:''}`,acts:[{l:'Voltar a '+(back?back[1]:sc.name),f:()=>selectHot(back?back[0]:(sc.kind?'arte-':'esc-')+sc.id)}]}}
+ body:`<p>${txt}</p>${tr?`<p class="tr"><b>No treino.</b> ${tr[1]}</p>`:''}`,acts:[{l:'Voltar a '+(back?back[1]:sc.name),f:()=>selectHot(back?back[0]:(sc.kind?'arte-':'esc-')+sc.id)}]}}
 
 /* ================= A VIA MARCIAL ================= */
 EL.def('laminas',{title:'Via Marcial',parent:'academia',kana:'武の道',sub:'A ala de combate da Academia Amaranto',desc:'Cinco escolas de espada a oeste, as artes de corpo e o quartel a leste, e a Forja no fim da rua. Clique numa escola para conhecer o seu caminho.',lore:'via-marcial',seed:131,
@@ -192,7 +192,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
    const pool=group(g,[6.4,0,-6.6]);decal(pool,new THREE.CircleGeometry(2.4,32),waterMat('#2d6f8f'),0,.07,0);for(let k=0;k<11;k++){const a=k/11*TAU;pool.add(mesh(new THREE.DodecahedronGeometry(rr(.3,.5)),M('#6f6a62',{flatShading:true}),[Math.cos(a)*2.65,.18,Math.sin(a)*2.65]))}
    [-1,1].forEach(sd=>{rig(pool,'shiokaze','shiokaze',sd*.72,0,sd<0?0:PI,prep([[0,X(CHU,{r:[0,.86,0]})],[3,{r:[0,.855,0],l:6}],[6,X(CHU,{r:[0,.86,0]})]]),{y:-.18,alt:sd>0?1:0,opt:sd>0?FEM:{}});
     const rp=decal(pool,new THREE.RingGeometry(.2,.26,28),new THREE.MeshBasicMaterial({color:'#e8f6ff',transparent:true,opacity:0,depthWrite:false}),sd*.72,.085,0);fx.ripples.push({m:rp,o:sd>0?3.1:0})});
-   station(g,'shio-mare',sc,'Espelho de maré','Uma poça rasa no canto do jardim. Dois alunos ficam parados dentro dela, frente a frente, com a lâmina em guarda média. Ninguém ataca: o exercício é não mexer a água.','A poça de maré',[6.4,1.6,-6.6],[9.5,3.6,-1.6]);
+   station(g,'shio-mare',sc,'Espelho de maré','Uma poça rasa no canto do jardim. Dois alunos ficam parados dentro dela, frente a frente, com a lâmina em guarda média. Ninguém ataca. O exercício é não mexer a água.','A poça de maré',[6.4,1.6,-6.6],[9.5,3.6,-1.6]);
    // tameshigiri
    const tg=group(g,[-6.4,0,-7.4]);[[1.15,0],[1.15,1.3],[1.15,-1.3]].forEach(([x,z])=>{cy(tg,.05,.07,.9,M('#4a3426'),x,.45,z,6);cy(tg,.11,.11,.95,M('#c9b27a'),x,1.35,z,10);cy(tg,.112,.112,.05,M('#7a8a4a'),x,1.35,z,10)});
    rig(tg,'shiokaze','shiokaze',0,0,0,soloK(DRILL.shiokaze.k),{opt:{hair:'neat'}});
@@ -220,7 +220,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
    // a saudação, perto do banco das máscaras
    const sa=group(g,[7,0,-17.6]);bx(sa,2.6,.45,.6,M('#6b4a32'),.4,.32,-1.3);[-.4,.3,1].forEach(x=>sp(sa,.17,M('#3a3a42'),x,.72,-1.3,[.8,1,1.1]));
    rig(sa,'salle','salle',0,0,PI,soloK(BOW.salle,{hold:.8,rest:2.2}),{alt:1,opt:FEM});
-   station(g,'salle-sau',sc,'A saudação','Antes e depois de qualquer assalto: lâmina ao rosto, depois para baixo. Quem esquece a saudação não entra na pista.','O banco das máscaras',[7,1.6,-17.6],[4.2,3.6,-13]);
+   station(g,'salle-sau',sc,'A saudação','Antes e depois de qualquer assalto, lâmina ao rosto, depois para baixo. Quem esquece a saudação não entra na pista.','O banco das máscaras',[7,1.6,-17.6],[4.2,3.6,-13]);
    // a sala de armas
    const hl=group(g,[0,0,-25.4]);bx(hl,17,7.6,8.4,cream,0,3.8,-.4);bx(hl,17.6,.9,9,M('#d4cab6'),0,8,-.4);const pd=mesh(gableGeo(17.4,2.6,1),M('#d4cab6'),[0,8.45,4.2]);hl.add(pd);
    bx(hl,14,.36,2.6,stoneM,0,.18,4.6);bx(hl,14,.36,1.8,stoneM,0,.54,4.4);for(let x=-6;x<=6;x+=2.4)cy(hl,.32,.36,6.9,M('#f1ebdf'),x,4.2,4.6,14);
@@ -247,7 +247,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
    const an=group(g,[6.6,0,-15.6]);[-1,1].forEach(x=>cy(an,.04,.05,2.4,M('#4a3020'),x*1.1,1.2,-.1,6));const pl=mesh(new THREE.PlaneGeometry(2.4,1.6),TXM(plateTex()),[0,1.75,0],false);an.add(pl);bx(an,2.5,1.7,.06,M('#4a3020'),0,1.75,-.05);
    bx(an,1.8,.08,.9,M('#5a3a24'),0,.85,1.6);[-.8,.8].forEach(x=>bx(an,.08,.85,.8,M('#4a3020'),x,.42,1.6));bx(an,.5,.08,.36,M('#efe6d2'),-.3,.93,1.6);bx(an,.3,.12,.4,M('#7a2a22'),.4,.95,1.55);
    rig(an,'destreza','destreza',-1.4,1.9,-PI/2+.5,prep([[0,X(STAND,{lh:'chest',lk:[0,1.5,-2]})],[4,{lk:[.6,1.3,-2]}],[8,X(STAND,{lh:'chest',lk:[0,1.5,-2]})]]),{alt:1});
-   station(g,'des-anat',sc,'Anatomia','Pranchas desenhadas pelo Círculo: cada criatura de Érebo tem o seu círculo, com as juntas marcadas e a distância de onde a estocada alcança.','Pranchas e tratados',[6.6,1.8,-15.6],[3.8,3.4,-10.6]);
+   station(g,'des-anat',sc,'Anatomia','Pranchas desenhadas pelo Círculo. Cada criatura de Érebo tem o seu círculo, com as juntas marcadas e a distância de onde a estocada alcança.','Pranchas e tratados',[6.6,1.8,-15.6],[3.8,3.4,-10.6]);
    // o espelho de cobre
    const es=group(g,[-7.2,0,-6.2]);bx(es,.12,2.2,1.4,M('#4a3020'),-1.6,1.3,0);bx(es,.04,1.9,1.15,M('#c8875a',{metalness:.55,roughness:.25}),-1.53,1.3,0);
    rig(es,'destreza','destreza',0,0,PI,idleK(RECTO),{});
@@ -308,7 +308,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
    station(g,'kaz-rep',sc,'Replay','O telão da oficina passa as lutas gravadas no Micélio, quadro a quadro. Todo mundo assiste junto e aponta o padrão do outro.','O telão',[7.4,4.2,-13.4],[3.6,4.8,-7]);
    // mural do rodízio na fachada
    const mw=group(g,[0,0,-20.85]);const m1=mesh(new THREE.PlaneGeometry(6.4,3.2),TXM(muralTex()),[-4.2,2.6,0],false);mw.add(m1);const m2=mesh(new THREE.PlaneGeometry(6.4,3.2),TXM(grafTex()),[4.6,2.6,0],false);mw.add(m2);
-   station(g,'kaz-rod',sc,'Rodízio','O mural na fachada mostra o parceiro da semana: alguém de outra escola. Quem não aprende um golpe novo com ele paga o almoço.','O mural do rodízio',[-4.2,2.6,-20.6],[-2.6,3.6,-15]);
+   station(g,'kaz-rod',sc,'Rodízio','O mural na fachada mostra o parceiro da semana. Alguém de outra escola. Quem não aprende um golpe novo com ele paga o almoço.','O mural do rodízio',[-4.2,2.6,-20.6],[-2.6,3.6,-15]);
    // a oficina
    const hs=group(g,[0,0,-25.6]);bx(hs,17,7.4,9.2,TXM(corrTex('#6f7684')),0,3.7,0);bx(hs,17.4,.4,9.6,M('#2a2c33'),0,7.5,0);bx(hs,5,4.2,.2,M('#0f0d14'),0,2.1,4.62);bx(hs,5.4,.25,.3,vio,0,4.4,4.68,{sh:false});
    bx(hs,4,2.6,3,M('#3a3e48'),-4.5,9,-1);cy(hs,1,1,2.2,M('#9aa0aa'),5,8.8,-2,12);bx(hs,17.4,.14,.14,vio,0,7.25,4.86,{sh:false});
@@ -348,7 +348,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
    // a árvore das raízes
    const tr=group(g,[-10,0,-10]);tr.add(mesh(new THREE.CylinderGeometry(.7,1.3,5.4,10),wood,[0,2.7,0]));[[0,6.2,0,2.6],[1.6,5.6,.8,1.8],[-1.5,5.4,-.6,1.9],[.4,5.2,-1.6,1.7]].forEach(([x,y,z,r])=>tr.add(mesh(new THREE.SphereGeometry(r,12,10),M('#4a6b3a'),[x,y,z])));
    for(let k=0;k<9;k++){const a=k/9*TAU+.2,R1=2.2+rnd()*1.4;tr.add(tube([[Math.cos(a)*.6,1.4,Math.sin(a)*.6],[Math.cos(a)*1.5,.5,Math.sin(a)*1.5],[Math.cos(a)*R1,.06,Math.sin(a)*R1]],.13+rnd()*.06,wood,12))}
-   station(g,'nei-arv',SC('neido'),'A árvore das raízes','A figueira que deu nome à arte: as raízes se espalham, dobram e continuam presas ao chão. É debaixo dela que se recebe a primeira fita.','A figueira',[-10,3,-10],[-6,5.4,-4]);
+   station(g,'nei-arv',SC('neido'),'A árvore das raízes','A figueira que deu nome à arte. As raízes se espalham, dobram e continuam presas ao chão. É debaixo dela que se recebe a primeira fita.','A figueira',[-10,3,-10],[-6,5.4,-4]);
    // troncos
    const rope=M('#c9b27a'),tk=group(g,[10,0,-9]);[[0,-2.6],[0,0],[0,2.6]].forEach(([x,z])=>{cy(tk,.26,.3,2.2,wood,x,1.1,z,10);for(let y=.4;y<2;y+=.14)tk.add(mesh(new THREE.TorusGeometry(.29,.035,5,14).rotateX(PI/2),rope,[x,y,z]))});
    rig(tk,'neido','nada',-1.6,-2.6,0,soloK(XDRILL.neido.k),{off:1});
@@ -370,7 +370,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
    // matilha em formação contra o boneco de criatura
    const fm=group(g,[13,0,-11]);const bd=group(fm,[3.2,0,0]);bd.add(mesh(new THREE.BoxGeometry(1.8,.15,.9),wood,[0,.08,0]));[-.5,.5].forEach(x=>bd.add(mesh(new THREE.CylinderGeometry(.07,.07,1,6),wood,[x,.6,0])));sp(bd,.6,M('#b8a06a'),0,1.25,0,[1.3,.7,.7]);sp(bd,.3,M('#a08a5a'),-.85,1.45,0);
    const fK=soloK(XDRILL.cadetes.k,{rest:1});[[0,-.75],[0,.75],[-1,-.4],[-1,.4]].forEach(([x,z],k)=>rig(fm,'cadetes','lanca',x,z,0,fK,{off:0,alt:k%2,opt:k===1?FEM:{}}));
-   station(g,'cad-mat',SC('cadetes'),'Matilha em formação','Quatro cadetes contra um boneco de criatura: lanças à frente no mesmo tempo, ninguém fora da linha. O instrutor conta os erros em voz alta.','O boneco de criatura',[14.6,1.8,-11],[10.4,4.4,-5]);
+   station(g,'cad-mat',SC('cadetes'),'Matilha em formação','Quatro cadetes contra um boneco de criatura, lanças à frente no mesmo tempo, ninguém fora da linha. O instrutor conta os erros em voz alta.','O boneco de criatura',[14.6,1.8,-11],[10.4,4.4,-5]);
    pair(g,TECH.bastao,'cadetes',13,-21,0,{bow:'cadetes',optB:FEM});
    // sobrevivência: barraca, fogo e mapa
    const sv=group(g,[-9,0,-24.2]);const tent=mesh(new THREE.ConeGeometry(1.8,2,4),M('#6a7a52'),[0,1,0]);tent.rotation.y=PI/4;sv.add(tent);for(let k=0;k<6;k++){const a=k/6*TAU;sv.add(mesh(new THREE.DodecahedronGeometry(.16),M('#6f6a62'),[3+Math.cos(a)*.5,.1,Math.sin(a)*.5]))}sv.add(mesh(new THREE.ConeGeometry(.3,.6,6),glowM('#ff8a2a',2.4),[3,.35,0],false));
@@ -382,7 +382,7 @@ build(w){const s=w.scene;NPC.length=0;s.fog=new THREE.Fog('#c9b8a6',100,340);w.m
    const tw=group(g,[-17,0,-30]);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,z])=>cy(tw,.12,.14,7,wood,x,3.5,z,6));bx(tw,2.8,.2,2.8,wood,0,7,0);bx(tw,3,1.6,.1,wood,0,7.9,1.45);const rt=mesh(new THREE.ConeGeometry(2.4,1.4,4),slate,[0,9.4,0]);rt.rotation.y=PI/4;tw.add(rt)}};
  const ARTNAME={patio:['Pátio das Artes','neido'],neido:['Dojo do Neidō','neido'],cadetes:['Quartel dos Cadetes','cadetes']};
  Object.keys(ARTB).forEach(k=>{const g=group(s,[7.4,0,EASTZ[k]],-PI/2);ARTB[k](g);pick(w,g,'arte-'+k);const sc=SC(ARTNAME[k][1]);
-  const info=k==='patio'?{t:'Pátio das Artes',sub:'As artes de fora, ensinadas como chegaram',cat:'Via Marcial',theme:'neido',kana:'技の庭',body:'<p class="lema"><b>技の庭</b><span>Antes da raiz, as artes de origem.</span></p><p>Antes de virar Neidō, cada raiz tem a sua arte de origem, e a Academia ensina todas elas aqui, do jeito que chegaram à ilha: boxe e muay thai no ringue, judô e jiu-jítsu no tatame, capoeira na roda.</p><p>É no Pátio que os alunos misturam tudo. Quem cria uma técnica que funciona apresenta na roda do Neidō; se os mestres aprovarem, ela entra numa das três raízes com o nome de quem a criou.</p><p class="tr"><b>Não é uma escola.</b> O Pátio não tem mestre nem Grau próprio: é o terreno aberto onde as artes de fora continuam vivas. Quem quer seguir um caminho de mãos vazias atravessa a rua para o dojo do Neidō.</p>',acts:[{l:'O ringue',s:'Boxe e muay thai',f:()=>selectHot('art-ring')},{l:'O tatame',s:'Judô, jiu-jítsu e luta olímpica',f:()=>selectHot('art-tat')},{l:'A roda',s:'Capoeira, berimbau e ginga',f:()=>selectHot('art-roda')},{l:'Ir ao dojo do Neidō',f:()=>selectHot('arte-neido')}]}:schoolInfo(sc,{cat:k==='cadetes'?'Instrução militar':'Arte marcial'});
+  const info=k==='patio'?{t:'Pátio das Artes',sub:'As artes de fora, ensinadas como chegaram',cat:'Via Marcial',theme:'neido',kana:'技の庭',body:'<p class="lema"><b>技の庭</b><span>Antes da raiz, as artes de origem.</span></p><p>Antes de virar Neidō, cada raiz tem a sua arte de origem, e a Academia ensina todas elas aqui, do jeito que chegaram à ilha, boxe e muay thai no ringue, judô e jiu-jítsu no tatame, capoeira na roda.</p><p>É no Pátio que os alunos misturam tudo. Quem cria uma técnica que funciona apresenta na roda do Neidō; se os mestres aprovarem, ela entra numa das três raízes com o nome de quem a criou.</p><p class="tr"><b>Não é uma escola.</b> O Pátio não tem mestre nem Grau próprio. É o terreno aberto onde as artes de fora continuam vivas. Quem quer seguir um caminho de mãos vazias atravessa a rua para o dojo do Neidō.</p>',acts:[{l:'O ringue',s:'Boxe e muay thai',f:()=>selectHot('art-ring')},{l:'O tatame',s:'Judô, jiu-jítsu e luta olímpica',f:()=>selectHot('art-tat')},{l:'A roda',s:'Capoeira, berimbau e ginga',f:()=>selectHot('art-roda')},{l:'Ir ao dojo do Neidō',f:()=>selectHot('arte-neido')}]}:schoolInfo(sc,{cat:k==='cadetes'?'Instrução militar':'Arte marcial'});
   const T0={patio:[[0,11,1.5],[0,1,-11]],neido:[[0,6,-1],[0,1.4,-9]],cadetes:[[2,12,3],[2,1,-13]]}[k];
   hot(w,{id:'arte-'+k,name:ARTNAME[k][0],at:anchor(g,...T0[1]),cam:camOff(g,...T0),info})});
 

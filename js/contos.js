@@ -74,43 +74,43 @@ const CONTOS=[
  {id:'descoberta',t:'A ilha que olhou de volta',k:'見つけた島',ano:'1837',beats:[
   {lay:'title',env:'jpAlba',c:[O([2,3,4],PI-.25,.16,44),O([2,3,4],PI-.05,.12,36)]},
   {txt:'Primavera de 1837. Havia dois anos que o naturalista francês Étienne Elisíos vivia numa vila de pescadores na costa do Japão, desenhando tudo o que crescia ali.',env:'jpAlba',lay:'l',c:[O([8,1.7,-16.2],PI+.75,.1,5),O([8,1.6,-16.2],PI+.45,.06,3.6)]},
-  {txt:'Naquela manhã o mar ficou quieto demais. Os pássaros calaram. A água começou a recuar da praia, devagar, como quem respira fundo antes de falar.',env:'jpQuieto',lay:'r',fx:{bars:.7,rumble:.4,shake:.04},c:[O([8,2,-60],.05,.04,54),O([8,2,-60],-.02,.03,50)]},
-  {txt:'E então, no horizonte, a terra subiu do mar.',env:'jpQuieto',lay:'big',fx:{bars:1,shake:.5,rumble:1,flash:.12},c:[O([0,22,-262],.03,-.045,248),O([0,26,-262],-.01,-.05,248)]},
-  {txt:'Montanhas, florestas, rios caindo em cascata. Uma ilha inteira, nascida em minutos, onde antes só havia água.',env:'milagre',lay:'l',fx:{rumble:.5,shake:.12},c:[O([0,28,-262],.1,-.055,250),O([0,28,-262],-.08,-.055,250)]},
-  {txt:'Os pescadores largaram as redes. Um a um, ajoelharam-se na areia. Ninguém gritou. Era um milagre, e milagres se recebem em silêncio.',env:'milagre',lay:'r',c:[O([-2,1.5,-6],.45,.1,17),O([-2,1.5,-6],.3,.08,15)]},
-  {txt:'Étienne não se ajoelhou. Abriu o caderno, desenhou o contorno da ilha nova e escreveu embaixo, com a mão tremendo: “Preciso ver.”',env:'milagre',lay:'l',c:[O([8,2.6,-15.4],PI+.5,.06,3.4),O([8,2.65,-15.4],PI+.25,.04,2.5)]},
-  {txt:'Dias depois, partiu num veleiro com os poucos homens que aceitaram ir. Os pescadores ficaram na praia, olhando, até a vela sumir.',env:'jpTarde',lay:'r',c:[O([8,2,-30],.12,.1,40),O([12,4,-100],.08,.06,112)]},
-  {txt:'A ilha o esperava coberta de névoa: verde, alta e silenciosa. Ele desceu sozinho no barco a remo, com o caderno, a bolsa e os óculos embaçados de sal.',env:'nevoa',lay:'l',c:[O([CTA,4,-4],.15,.12,42),O([CTA,2.2,-2],.3,.08,14)]},
-  {txt:'Durante semanas desenhou tudo: árvores que cresciam em espiral, bichos que mudavam de jeito de um mês para o outro, água que subia o morro nas noites de lua azul.',env:'mata',lay:'r',c:[O([CTA-4,HAR(CTA-4,-22)+1.3,-22],.9,.16,7),O([CTA-4,HAR(CTA-4,-22)+1.2,-22],1.6,.12,6)]},
-  {txt:'Foi numa caverna, no fundo da ilha, que achou as pedras. Brilhavam como se respirassem. E ficavam mais claras quando ele chegava perto.',env:'caverna',lay:'l',fx:{bars:.5},c:[O([CTX,1.4,-4],.5,.12,9),O([CTX+.6,1.2,-10],.15,.1,5.5)]},
-  {txt:'Procurou outras por toda parte: nas praias, nas trilhas, nos campos. Só as encontrou ali, no escuro das cavernas.',env:'caverna',lay:'r',c:[O([CTX+1.4,.7,-12.6],-.7,.22,3.2),O([CTX+1.4,.7,-12.6],-.3,.16,2.6)]},
-  {txt:'Na última página do caderno escreveu: “Não fui eu que achei esta ilha. Ela me deixou chegar.” Ele nunca voltou ao Japão. Ficou.',env:'fim1',lay:'end',c:[O([CTA+3,HAR(CTA+3,-2)+1.2,-2],.75,.1,4.6),O([CTA+3,HAR(CTA+3,-2)+1.8,-2],1.1,.22,14)]}]},
+  {txt:'Naquela manhã o mar ficou *quieto demais*. Os pássaros calaram. A água começou a recuar da praia, devagar, como quem respira fundo antes de falar.',env:'jpQuieto',lay:'r',fx:{bars:.7,rumble:.4,shake:.04},c:[O([8,2,-60],.05,.04,54),O([8,2,-60],-.02,.03,50)]},
+  {txt:'E então, no horizonte, *a terra subiu do mar*.',env:'jpQuieto',lay:'full',act:{t:'hold',l:'Segure para a terra subir',ok:'A ilha nasceu'},fx:{bars:1,shake:.5,rumble:1,flash:.12},c:[O([0,22,-262],.03,-.045,248),O([0,26,-262],-.01,-.05,248)]},
+  {txt:'Montanhas, florestas, rios caindo em cascata. Uma ilha inteira, *nascida em minutos*, onde antes só havia água.',env:'milagre',lay:'l',fx:{rumble:.5,shake:.12},c:[O([0,28,-262],.1,-.055,250),O([0,28,-262],-.08,-.055,250)]},
+  {txt:'Os pescadores largaram as redes. Um a um, ajoelharam-se na areia. Ninguém gritou. Era um milagre, e *milagres se recebem em silêncio*.',env:'milagre',lay:'r',c:[O([-2,1.5,-6],.45,.1,17),O([-2,1.5,-6],.3,.08,15)]},
+  {txt:'Étienne não se ajoelhou. Abriu o caderno, desenhou o contorno da ilha nova e escreveu embaixo, com a mão tremendo, “*Preciso ver.*”',env:'milagre',lay:'l',act:{t:'draw',l:'Desenhe o contorno da ilha, como ele fez',ok:'Preciso ver.'},c:[O([8,2.6,-15.4],PI+.5,.06,3.4),O([8,2.65,-15.4],PI+.25,.04,2.5)]},
+  {txt:'Dias depois, partiu num veleiro com os poucos homens que aceitaram ir. Os pescadores ficaram na praia, olhando, até a *vela sumir*.',env:'jpTarde',lay:'r',c:[O([8,2,-30],.12,.1,40),O([12,4,-100],.08,.06,112)]},
+  {txt:'A ilha o esperava *coberta de névoa*, verde, alta e silenciosa. Ele desceu sozinho no barco a remo, com o caderno, a bolsa e os óculos embaçados de sal.',env:'nevoa',lay:'l',c:[O([CTA,4,-4],.15,.12,42),O([CTA,2.2,-2],.3,.08,14)]},
+  {txt:'Durante semanas desenhou tudo, árvores que cresciam em espiral, bichos que mudavam de jeito de um mês para o outro, água que subia o morro nas noites de *lua azul*.',env:'mata',lay:'r',c:[O([CTA-4,HAR(CTA-4,-22)+1.3,-22],.9,.16,7),O([CTA-4,HAR(CTA-4,-22)+1.2,-22],1.6,.12,6)]},
+  {txt:'Foi numa caverna, no fundo da ilha, que achou *as pedras*. Brilhavam como se respirassem. E ficavam mais claras quando ele chegava perto.',env:'caverna',lay:'l',fx:{bars:.5},c:[O([CTX,1.4,-4],.5,.12,9),O([CTX+.6,1.2,-10],.15,.1,5.5)]},
+  {txt:'Procurou outras por toda parte, nas praias, nas trilhas, nos campos. Só as encontrou ali, no *escuro das cavernas*.',env:'caverna',lay:'r',c:[O([CTX+1.4,.7,-12.6],-.7,.22,3.2),O([CTX+1.4,.7,-12.6],-.3,.16,2.6)]},
+  {txt:'Na última página do caderno escreveu, “Não fui eu que achei esta ilha. *Ela me deixou chegar.*” Ele nunca voltou ao Japão. Ficou.',env:'fim1',lay:'end',c:[O([CTA+3,HAR(CTA+3,-2)+1.2,-2],.75,.1,4.6),O([CTA+3,HAR(CTA+3,-2)+1.8,-2],1.1,.22,14)]}]},
  {id:'amargo',t:'O Guardião Amargo',k:'苦い守護者',ano:'c. 1855',beats:[
   {lay:'title',env:'crepusculo',c:[O(P2(-4,-18),.7,.36,120),O(P2(-4,-18),.45,.3,100)]},
-  {txt:'Antes das três chamas que ardem hoje na Praça dos Sete Assentos, eram quatro os Guardiões. O do sétimo assento era chamado de Anômalo.',env:'crepusculo',lay:'l',c:[O([CT_SC.x,CT_PH+1.6,CT_SC.z-2],.5,.28,24),O([CT_SC.x,CT_PH+1.6,CT_SC.z-2],-.2,.24,21)]},
-  {txt:'Não por ser estranho, mas por ser único. Corpo forte e ágil, a energia anômala correndo nele como em ninguém. Sozinho, seus ataques desfaziam exércitos.',env:'crepusculo',lay:'r',fx:{rumble:.3},c:[O([S6[0],CT_PH+1.9,S6[1]],S6F-.5,.02,6.5),O([S6[0],CT_PH+2.1,S6[1]],S6F-.15,-.02,4.6)]},
-  {txt:'A ilha começou a receber gente de fora. Só entrava quem provasse ser capaz de suportá-la. Alguns homens provaram.',env:'dia2',lay:'l',c:[O(P2(22,17,1.3),.75,.14,17),O(P2(22,17,1.3),.55,.1,12)]},
-  {txt:'Eram ladrões. Talentosos, pacientes, educados. Queriam as pedras que vinham das ruínas.',env:'noite2',lay:'r',fx:{bars:.5},c:[O(P2(18,-28,1.2),.55,.32,18),O(P2(18,-28,1.2),.3,.26,14)]},
-  {txt:'Naquela noite, o Anômalo os viu saindo da caverna. Os sacos brilhavam.',env:'noite2',lay:'big',fx:{bars:1,rumble:.5},c:[O(P2(18,-39,2.5),1.25,.14,26),O(P2(18,-39,2.5),1.45,.1,21)]},
-  {txt:'A traição. A ousadia de ferir a ilha. A raiva subiu nele como uma maré negra.',env:'furia',lay:'l',fx:{bars:1,red:.8,shake:.22,rumble:1},c:[O(P2(18,-45,2.05),.05,.02,3.6),O(P2(18,-45,2.05),-.05,-.01,2.4)]},
-  {txt:'Com a lança em punho, ele os caçou. Um por um.',env:'furia',lay:'big',fx:{red:.6,shake:.35,flash:.4,rumble:1},c:[O(P2(12,-20,1.2),1.25,.14,10),O(P2(12,-20,1.2),.95,.1,8)]},
-  {txt:'Os homens fugiram pela mata. Atrás deles vinha uma ameaça gigante e, atrás dela, uma energia enorme, como uma segunda sombra.',env:'furia',lay:'r',fx:{red:.4,shake:.15,rumble:.8,bars:.6},c:[O(P2(6,-14,2.4),-.95,.16,17),O(P2(3,-11,2.4),-.75,.12,15)]},
-  {txt:'Os outros Guardiões ouviram o estrondo. Mas foram os ladrões que eles encontraram primeiro.',env:'noite2',lay:'l',c:[O(P2(CT_MT[0],CT_MT[1],1.2),.85,.22,13),O(P2(CT_MT[0],CT_MT[1],1.2),.55,.18,10)]},
-  {txt:'— Ele enlouqueceu — mentiram. — Nos atacou sem motivo. Os Guardiões acreditaram. Foram protegê-los, e tentar acalmar o amigo.',env:'noite2',lay:'r',c:[O(P2(CT_MT[0]+1,CT_MT[1]+1.4,1.6),-.55,.08,6),O(P2(CT_MT[0]+1,CT_MT[1]+1.4,1.6),-.3,.06,5)]},
-  {txt:'Nada funcionou. A raiva era imensa. Três contra um, a luta rasgou a noite.',env:'batalha',lay:'big',fx:{shake:.3,red:.35,flash:.22,rumble:1,bars:.8},c:[O([CT_BC[0],CT_PH+2,CT_BC[1]],.4,.26,20),O([CT_BC[0],CT_PH+2,CT_BC[1]],1.7,.2,17)]},
-  {txt:'O Anômalo caiu, gravemente ferido.',env:'queda',lay:'big',fx:{bars:1},c:[O([CT_BC[0],CT_PH+1.1,CT_BC[1]],.5,.04,4.6),O([CT_BC[0],CT_PH+1.1,CT_BC[1]],.35,.02,3.4)]},
-  {txt:'Fugiu levando consigo as pedras que havia na superfície, para as cavernas do mundo oco. Assim ninguém mais conheceria de verdade as pedras da ilha.',env:'abismo',lay:'l',fx:{rumble:.6},c:[O(P2(CT_CV[0]-2,CT_CV[1]+8,3),-1.2,.07,29),O(P2(CT_CV[0]-1,CT_CV[1]+5,3),-1,.05,22)]},
-  {txt:'O sétimo assento foi raspado a cinzel. Há quem diga que ele ainda está lá embaixo, nas camadas do Érebo, guardando o que levou.',env:'alvorada',lay:'end',c:[O([S6[0],CT_PH+1,S6[1]],S6F+.2,.18,5),O([S6[0],CT_PH+1,S6[1]],S6F+.5,.3,14)]}]},
+  {txt:'Antes das três chamas que ardem hoje na Praça dos Sete Assentos, eram quatro os Guardiões. O do sétimo assento era chamado de *Anômalo*.',env:'crepusculo',lay:'l',c:[O([CT_SC.x,CT_PH+1.6,CT_SC.z-2],.5,.28,24),O([CT_SC.x,CT_PH+1.6,CT_SC.z-2],-.2,.24,21)]},
+  {txt:'Não por ser estranho, mas por ser único. Corpo forte e ágil, a energia anômala correndo nele como em ninguém. Sozinho, seus ataques *desfaziam exércitos*.',env:'crepusculo',lay:'r',fx:{rumble:.3},c:[O([S6[0],CT_PH+1.9,S6[1]],S6F-.5,.02,6.5),O([S6[0],CT_PH+2.1,S6[1]],S6F-.15,-.02,4.6)]},
+  {txt:'A ilha começou a receber gente de fora. Só entrava quem provasse ser capaz de suportá-la. *Alguns homens provaram.*',env:'dia2',lay:'l',c:[O(P2(22,17,1.3),.75,.14,17),O(P2(22,17,1.3),.55,.1,12)]},
+  {txt:'*Eram ladrões.* Talentosos, pacientes, educados. Queriam as pedras que vinham das ruínas.',env:'noite2',lay:'r',fx:{bars:.5},c:[O(P2(18,-28,1.2),.55,.32,18),O(P2(18,-28,1.2),.3,.26,14)]},
+  {txt:'Naquela noite, o Anômalo *os viu* saindo da caverna. Os sacos brilhavam.',env:'noite2',lay:'full',act:{t:'lamp',l:'Mova a luz e procure quem sai da caverna',ok:'Os sacos brilhavam'},fx:{bars:1,rumble:.5},c:[O(P2(16,-31,1.6),1.05,.14,17),O(P2(16,-30,1.5),1.25,.1,13)]},
+  {txt:'*A traição.* A ousadia de ferir a ilha. A raiva subiu nele como uma maré negra.',env:'furia',lay:'l',act:{t:'hold',l:'Segure e sinta a raiva subir',ok:'Maré negra'},fx:{bars:1,red:.8,shake:.22,rumble:1},c:[O(P2(18,-45,2.05),.05,.02,3.6),O(P2(18,-45,2.05),-.05,-.01,2.4)]},
+  {txt:'Com a lança em punho, *ele os caçou*. Um por um.',env:'furia',lay:'full',fx:{red:.6,shake:.35,flash:.4,rumble:1},c:[O(P2(12,-20,1.2),1.25,.14,10),O(P2(12,-20,1.2),.95,.1,8)]},
+  {txt:'Os homens fugiram pela mata. Atrás deles vinha uma ameaça gigante e, atrás dela, uma energia enorme, como *uma segunda sombra*.',env:'furia',lay:'r',fx:{red:.4,shake:.15,rumble:.8,bars:.6},c:[O(P2(6,-14,2.4),-.95,.16,17),O(P2(3,-11,2.4),-.75,.12,15)]},
+  {txt:'Os outros Guardiões ouviram o estrondo. Mas foram *os ladrões* que eles encontraram primeiro.',env:'noite2',lay:'l',c:[O(P2(CT_MT[0],CT_MT[1],1.2),.85,.22,13),O(P2(CT_MT[0],CT_MT[1],1.2),.55,.18,10)]},
+  {txt:'— Ele enlouqueceu — *mentiram*. — Nos atacou sem motivo. Os Guardiões acreditaram. Foram protegê-los, e tentar acalmar o amigo.',env:'noite2',lay:'r',c:[O(P2(CT_MT[0]+1,CT_MT[1]+1.4,1.6),-.55,.08,6),O(P2(CT_MT[0]+1,CT_MT[1]+1.4,1.6),-.3,.06,5)]},
+  {txt:'Nada funcionou. A raiva era imensa. *Três contra um*, a luta rasgou a noite.',env:'batalha',lay:'full',fx:{shake:.3,red:.35,flash:.22,rumble:1,bars:.8},c:[O([CT_BC[0],CT_PH+2,CT_BC[1]],.4,.26,20),O([CT_BC[0],CT_PH+2,CT_BC[1]],1.7,.2,17)]},
+  {txt:'O Anômalo caiu, *gravemente ferido*.',env:'queda',lay:'full',fx:{bars:1},c:[O([CT_BC[0],CT_PH+1.1,CT_BC[1]],.5,.04,4.6),O([CT_BC[0],CT_PH+1.1,CT_BC[1]],.35,.02,3.4)]},
+  {txt:'Fugiu levando consigo as pedras que havia na superfície, para *as cavernas do mundo oco*. Assim ninguém mais conheceria de verdade as pedras da ilha.',env:'abismo',lay:'l',fx:{rumble:.6},c:[O(P2(CT_CV[0]-2,CT_CV[1]+8,3),-1.2,.07,29),O(P2(CT_CV[0]-1,CT_CV[1]+5,3),-1,.05,22)]},
+  {txt:'O sétimo assento foi *raspado a cinzel*. Há quem diga que ele ainda está lá embaixo, nas camadas do Érebo, guardando o que levou.',env:'alvorada',lay:'end',c:[O([S6[0],CT_PH+1,S6[1]],S6F+.2,.18,5),O([S6[0],CT_PH+1,S6[1]],S6F+.5,.3,14)]}]},
  {id:'baleias',t:'Ninguém nada sozinho',k:'一人で泳ぐ者はいない',ano:'conto das crianças',beats:[
   {lay:'title',env:'fogueira',pt:[[9,3.4,10],[0,.8,0],[7,2.8,8],[0,.8,0]]},
-  {txt:'Na praia de Shiohama, quando as crianças não querem dormir, a vó do cais conta a história da pequena Nami.',env:'fogueira',lay:'l',pt:[[4.2,1.9,4.6],[0,.7,0],[-3.8,1.8,4.4],[0,.7,0]]},
-  {txt:'Numa noite de tempestade, uma baleia pequenina se perdeu da mãe. Quando o mar acalmou, ela estava sozinha num azul grande demais.',env:'tempestade',lay:'r',fx:{bars:.6,shake:.05},pt:[[8,3,150],[0,0,160],[5,1.4,154],[0,0,160]]},
-  {txt:'Quem a achou primeiro foi a Velha Tartaruga. — Eu sou lenta — disse —, mas sei o caminho. Vem comigo.',env:'cinza',lay:'l',pt:[[6,1.6,150],[0,-.2,158],[4,1.2,144],[0,-.2,152]]},
-  {txt:'No meio do caminho chegaram os golfinhos, rindo e pulando. — A gente é rápido! A gente leva recado! E foram na frente, avisando o mar inteiro.',env:'cinza',lay:'r',pt:[[10,3,140],[0,.5,146],[8,3,128],[0,.5,136]]},
-  {txt:'O recado chegou à família das baleias grandes. Nenhuma delas era mãe da Nami. Mesmo assim, todas viraram para ela.',env:'dourado',lay:'big',pt:[[-20,13,150],[0,0,116],[-12,10,141],[0,0,116]]},
-  {txt:'— Aqui ninguém nada sozinho — disse a baleia mais velha. E puseram Nami no meio, onde a água é mais quentinha.',env:'dourado',lay:'l',pt:[[18,6,118],[0,0,112],[16,4,98],[0,0,98]]},
-  {txt:'Nami cresceu. E um dia, quando um golfinho pequeno apareceu perdido, foi ela quem virou primeiro.',env:'dia3',lay:'r',pt:[[17,6,90],[1,0,74],[13,4.5,78],[1,0,64]]},
-  {txt:'— Família é quem vira para você quando você está perdido — termina a vó. — Por isso, nesta ilha, ninguém fica sozinho. E as crianças dormem ouvindo as baleias respirando lá fora.',env:'fogueira',lay:'end',pt:[[.6,2,-5.8],[0,.6,2.5],[-3,5,-10],[12,0,30]]}]}];
+  {txt:'Na praia de Shiohama, quando as crianças não querem dormir, a vó do cais conta a história da pequena *Nami*.',env:'fogueira',lay:'l',pt:[[4.2,1.9,4.6],[0,.7,0],[-3.8,1.8,4.4],[0,.7,0]]},
+  {txt:'Numa noite de tempestade, uma baleia pequenina se perdeu da mãe. Quando o mar acalmou, ela estava sozinha num *azul grande demais*.',env:'tempestade',lay:'r',fx:{bars:.6,shake:.05},pt:[[8,3,150],[0,0,160],[5,1.4,154],[0,0,160]]},
+  {txt:'Quem a achou primeiro foi a *Velha Tartaruga*. — Eu sou lenta — disse —, mas sei o caminho. Vem comigo.',env:'cinza',lay:'l',pt:[[6,1.6,150],[0,-.2,158],[4,1.2,144],[0,-.2,152]]},
+  {txt:'No meio do caminho chegaram os golfinhos, rindo e pulando. — A gente é rápido! *A gente leva recado!* E foram na frente, avisando o mar inteiro.',env:'cinza',lay:'r',pt:[[10,3,140],[0,.5,146],[8,3,128],[0,.5,136]]},
+  {txt:'O recado chegou à família das baleias grandes. Nenhuma delas era mãe da Nami. Mesmo assim, *todas viraram para ela*.',env:'dourado',lay:'full',act:{t:'tap',n:3,l:'Toque três vezes para chamar as baleias',ok:'Todas viraram'},pt:[[-20,13,150],[0,0,116],[-12,10,141],[0,0,116]]},
+  {txt:'— *Aqui ninguém nada sozinho* — disse a baleia mais velha. E puseram Nami no meio, onde a água é mais quentinha.',env:'dourado',lay:'l',pt:[[18,6,118],[0,0,112],[16,4,98],[0,0,98]]},
+  {txt:'Nami cresceu. E um dia, quando um golfinho pequeno apareceu perdido, foi ela quem *virou primeiro*.',env:'dia3',lay:'r',pt:[[17,6,90],[1,0,74],[13,4.5,78],[1,0,64]]},
+  {txt:'— *Família é quem vira para você* quando você está perdido — termina a vó. — Por isso, nesta ilha, ninguém fica sozinho. E as crianças dormem ouvindo as baleias respirando lá fora.',env:'fogueira',lay:'end',pt:[[.6,2,-5.8],[0,.6,2.5],[-3,5,-10],[12,0,30]]}]}];
 const CT_ENV={
  jpAlba:{bg:'#f2c9a4',fog:['#f0cfae',120,1500],hemi:['#ffe9d0','#4a5a70',.8],sun:['#ffc890',1,[60,30,80]],sea:'#4f87a0'},
  jpQuieto:{bg:'#d9d2bc',fog:['#d8d0bc',120,1500],hemi:['#f4ecd8','#5a5a60',.78],sun:['#fff0d0',.7,[40,60,80]],sea:'#5a8a98'},
@@ -150,7 +150,7 @@ function ctSound(tale){const A=CT_AU;if(!A.on){if(A.pad)A.pad.out.gain.setTarget
  ctMan().then(M=>{const m=M[tale]||{};if(A.mus&&A.tale!==tale){A.mus.pause();A.mus=null}A.tale=tale;
   if(m.musica){if(!A.mus){A.mus=new Audio('audio/contos/'+tale+'/musica.mp3');A.mus.loop=true;A.mus.volume=.55}A.mus.play().catch(()=>{});if(A.pad)A.pad.out.gain.setTargetAtTime(0,A.ctx.currentTime,.5)}
   else{const P=ctPad(),t=A.ctx.currentTime;(CT_CH[tale]||CT_CH.descoberta).forEach((f,j)=>P.osc[j].frequency.setTargetAtTime(f,t,.8));P.out.gain.setTargetAtTime(.5,t,1.2)}})}
-function ctVoice(tale,i,txt){const A=CT_AU;if(!A.on)return;if(A.vo){A.vo.pause();A.vo=null}if(window.speechSynthesis)speechSynthesis.cancel();if(!txt)return;
+function ctVoice(tale,i,txt){txt=String(txt||'').replace(/\*/g,'');const A=CT_AU;if(!A.on)return;if(A.vo){A.vo.pause();A.vo=null}if(window.speechSynthesis)speechSynthesis.cancel();if(!txt)return;
  ctMan().then(M=>{const m=M[tale]||{};if(m.voz){A.vo=new Audio('audio/contos/'+tale+'/'+String(i).padStart(2,'0')+'.mp3');A.vo.volume=1;A.vo.play().catch(()=>{});return}
   if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt.replace(/[—“”]/g,' '));const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang));
   u.voice=vs.find(v=>/natural|online|google/i.test(v.name)&&/BR/i.test(v.lang))||vs.find(v=>/BR/i.test(v.lang))||vs[0]||null;u.lang='pt-BR';u.rate=.9;u.pitch=tale==='amargo'?.8:.95;speechSynthesis.speak(u)})}
@@ -164,7 +164,7 @@ build(w){const s=w.scene;w.min=.2;w.max=2000;w.polar=[.01,PI-.01];w.home={p:[26,
  const glint=pts(1200,()=>[rr(-200,200),.06,rr(-200,200),'#ffffff'],.35,{opacity:.5});s.add(glint);
  const stars=pts(900,()=>{const a=rnd()*TAU,e=rr(.08,1.4),r=900;return[Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r,any(['#ffffff','#dfe6ff','#fff2d0'])]},2.4,{opacity:0,fog:false});s.add(stars);
  const G=[0,1,2].map(()=>{const g=new THREE.Group();g.visible=false;s.add(g);return g});
- const mk=(g,id,o)=>TOON.make(g,'contos',id,o);
+ const CT_PEOPLE=[];const mk=(g,id,o)=>{const A=TOON.make(g,'contos',id,o);if(!(o&&o.ghost))CT_PEOPLE.push(A);return A};
 
  /* ================= 1. A ilha que olhou de volta ================= */
  const A1={};{const g=G[0];
@@ -210,7 +210,7 @@ build(w){const s=w.scene;w.min=.2;w.max=2000;w.polar=[.01,PI-.01];w.home={p:[26,
    A1.motes=pts(240,()=>[CTX+rr(-12,12),rr(0,7),rr(-26,4),'#8ff3ff'],.18,{opacity:0});g.add(A1.motes)}
   A1.anim=(i,k,now)=>{const e=ctE(k),r={};const E=A1.et,f0=8,deckY=1.0;
    // ilha subindo
-   const rise=i<3?0:i===3?ctS(.05,.75,k)*.72:i===4?.72+.28*ctS(0,.8,k):1;A1.isl.position.y=lerp(-95,0,rise);A1.isl.visible=i>=3&&i<=7;
+   const rise=i<3?0:i===3?ctS(.05,.75,k)*.72:i===4?.72+.28*ctS(0,.8,k):1;A1.isl.position.y=lerp(-160,0,rise);A1.isl.visible=i>=3&&i<=7;
    A1.spray.material.opacity=i===3?.5:i===4?.5*(1-k):0;A1.spray.position.y=-((now*6)%30);A1.falls.forEach((f,j)=>f.material.opacity=i>=4?.85:0);
    A1.ring.material.opacity=i===3||i===4?.5*(1-((now*.25)%1)):0;A1.ring.scale.setScalar(160+((now*.25)%1)*240);
    sea.position.y=i===2?-.7*e:i===3?-.7+.7*ctS(.6,1,k):0;
@@ -352,7 +352,7 @@ build(w){const s=w.scene;w.min=.2;w.max=2000;w.polar=[.01,PI-.01];w.home={p:[26,
     A3.dol.forEach((d,j)=>{show(d);const f=(now*.5+j*.27)%1,air=f<.6,q=air?f/.6:0,lat=(j%2?1:-1)*(2.4+j*.6);d.g.position.set(lat,air?Math.sin(q*PI)*1.6-.2:-.3,z-3-j*1.6-(now*2%3));d.g.rotation.y=PI;d.g.rotation.x=air?-Math.cos(q*PI)*.8:0;if(d.P.cauda)d.P.cauda.rotation.x=Math.sin(now*7+j)*.35})}
    else if(i===4||i===5){show(A3.calf);const zc=i===4?lerp(126,122,k):lerp(118,98,k);
     A3.pod.forEach((p,j)=>{show(p);const ox=[-7,7,0][j],oz=[0,1.5,-5][j];let ry=PI,x=ox,z=zc+oz;
-     if(i===4){const turn=Math.min(1,k*1.6);x=lerp(ox*2.2,ox,turn);z=lerp(zc-18+oz,zc+oz-6,turn);ry=lerp(ox>0?-.6:.6,PI,turn)}
+     if(i===4){const turn=clamp(k*3-j,0,1);x=lerp(ox*2.2,ox,turn);z=lerp(zc-18+oz,zc+oz-6,turn);ry=lerp(ox>0?-.6:.6,PI,turn)}
      swim(p,x,0,z,ry,now,.9);breathe(p,p.sp,p.sc,((now+j*2.3)/(i===5?9:11))%1)});
     swim(A3.calf,0,-.5,zc-(i===4?0:1),PI,now,1.4);breathe(A3.calf,A3.calfS,.42,i===5?(now/9)%1:(now/7)%1)}
    else if(i===6){const z=lerp(84,66,k);show(A3.calf);swim(A3.calf,0,0,z,PI,now);A3.calf.g.scale.setScalar(2);breathe(A3.calf,A3.calfS,.84,(now/8)%1);
@@ -364,9 +364,9 @@ build(w){const s=w.scene;w.min=.2;w.max=2000;w.polar=[.01,PI-.01];w.home={p:[26,
 
  /* ---------------- o quadrinho que rola: quadros inclinados em nanquim, legendas em caixa, personagens que rompem o quadro ---------------- */
  const CT_TAG={descoberta:{1:'Étienne Elisíos'},amargo:{2:'O Anômalo',9:'Os Guardiões',10:'Os ladrões'},baleias:{1:'A vó do cais',2:'Nami',3:'A Velha Tartaruga',4:'Os golfinhos'}};
- const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const kw=t=>esc(t).replace(/\*([^*]+)\*/g,'<em>$1</em>');const plain=t=>String(t).replace(/\*/g,'');
  const ui=document.createElement('div');ui.id='conto';ui.hidden=true;
- ui.innerHTML=`<div class="ct-scroll" tabindex="0" aria-label="História em quadrinhos: role para avançar"><div class="ct-page"></div></div>
+ ui.innerHTML=`<div class="ct-scroll" tabindex="0" aria-label="História em quadrinhos. Role para avançar"><div class="ct-page"></div></div>
  <button class="ct-back" aria-label="Voltar à Biblioteca"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg><span>Biblioteca</span></button>
  <button class="ct-som" aria-pressed="false" aria-label="Som e narração"><i></i><i></i><i></i><i></i></button>
  <div class="ct-rail" aria-hidden="true"><b></b></div>`;
@@ -383,15 +383,43 @@ build(w){const s=w.scene;w.min=.2;w.max=2000;w.polar=[.01,PI-.01];w.home={p:[26,
  const build=c=>{const T=CONTOS[c],tg=CT_TAG[T.id]||{};let h='';
   T.beats.forEach((B,i)=>{
    if(B.lay==='title'){h+=`<section class="ct-hero"><div class="ct-pan hero" data-i="${i}"></div><div class="ct-ht"><span class="ct-kana">${T.k}</span><h2>${esc(T.t)}</h2><p class="ct-ano">${esc(T.ano)} · Contos da Ilha</p></div><p class="ct-go">role para baixo<i></i></p></section>`;return}
-   if(B.lay==='big')h+=`<div class="ct-big" data-i="${i}">${bigLines(B.txt).map((l,j)=>`<span class="ln${j%2?' it':''}"><span>${esc(l)}</span></span>`).join('')}</div>`;
-   if(i===1)h+=`<div class="ct-prose"><p class="ct-cap1">Capítulo único · ${esc(T.ano)}</p><p><span class="dc">${esc(B.txt[0])}</span>${esc(B.txt.slice(1))}</p></div>`;
+   if(i===1)h+=`<div class="ct-prose"><p class="ct-cap1">Capítulo único · ${esc(T.ano)}</p><p><span class="dc">${esc(plain(B.txt)[0])}</span>${esc(plain(B.txt).slice(1))}</p></div>`;
    const side=B.lay==='big'?'full':B.lay==='end'?'c':B.lay==='r'?'r':'l';
-   h+=`<div class="ct-pan ${side}${i===1?' after-prose':''}" data-i="${i}">${tg[i]?`<b class="ct-tag">${esc(tg[i])}</b>`:''}${B.lay!=='big'&&i!==1?`<p class="ct-cap">${esc(B.txt)}</p>`:''}</div>`;
-   if(B.lay==='end')h+=`<div class="ct-end"><p class="ct-fim">Fim</p><div class="ct-endb"><button data-a="again">Ler de novo</button><button data-a="next">Próximo: ${esc(CONTOS[(c+1)%3].t)}</button><button data-a="back">Voltar à Biblioteca</button></div></div>`});
+   const A=B.act;h+=`<div class="ct-pan ${side}${i===1?' after-prose':''}${A?' act act-'+A.t:''}" data-i="${i}">${tg[i]?`<b class="ct-tag">${esc(tg[i])}</b>`:''}${i!==1?`<p class="ct-cap">${kw(B.txt)}</p>`:''}${A?`<div class="ct-act" aria-live="polite"><i><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="pg" cx="18" cy="18" r="15"/></svg></i><span>${esc(A.l)}</span></div>`:''}${A&&A.t==='draw'?`<div class="ct-note"><canvas></canvas><p>${esc(A.ok)}</p></div>`:''}</div>`;
+   if(B.lay==='end')h+=`<div class="ct-end"><p class="ct-fim">Fim</p><div class="ct-endb"><button data-a="again">Ler de novo</button><button data-a="next">Próximo · ${esc(CONTOS[(c+1)%3].t)}</button><button data-a="back">Voltar à Biblioteca</button></div></div>`});
   $pg.innerHTML=h;
-  CT.pans=[...$pg.querySelectorAll('.ct-pan')].map(el=>{const i=+el.dataset.i;return{el,i,sl:el.classList.contains('hero')?[0,0,.08,.02]:SL(c,i),cap:el.querySelector('.ct-cap'),tag:el.querySelector('.ct-tag'),hero:el.classList.contains('hero')}});
-  CT.bigs=[...$pg.querySelectorAll('.ct-big')];
+  CT.pans=[...$pg.querySelectorAll('.ct-pan')].map(el=>{const i=+el.dataset.i;const P={el,i,sl:el.classList.contains('hero')?[0,0,.08,.02]:SL(c,i),cap:el.querySelector('.ct-cap'),tag:el.querySelector('.ct-tag'),hero:el.classList.contains('hero'),act:T.beats[i].act,v:0,vs:0};if(P.act)ctBind(P);return P});
+  CT.bigs=[];
   $pg.querySelector('[data-a=again]').onclick=()=>$sc.scrollTo({top:0,behavior:'smooth'});$pg.querySelector('[data-a=next]').onclick=()=>startTale((CT.c+1)%3);$pg.querySelector('[data-a=back]').onclick=back};
+
+ /* ---------------- cenas interativas: segurar, desenhar, iluminar, tocar ---------------- */
+ const ctTone=(f,d=.5,g=.12)=>{const A=CT_AU;if(!A.on||!A.ctx)return;const t=A.ctx.currentTime,o=A.ctx.createOscillator(),v=A.ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.62,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(A.ctx.destination);o.start(t);o.stop(t+d+.05)};
+ // contorno da ilha que o leitor desenha no caderno (coordenadas 0..1 dentro da folha)
+ const GUIDE=(()=>{const L=[];for(let k=0;k<=34;k++){const t=k/34,x=.08+t*.84;const m=Math.max(0,1-Math.abs(t-.42)/.36),m2=Math.max(0,1-Math.abs(t-.7)/.16);const y=.72-(Math.pow(m,1.4)*.42+m2*.16+Math.sin(t*37)*.018)*(t>.04&&t<.96?1:0);L.push([x,y])}return L})();
+ function ctBind(P){const A=P.act,el=P.el,ring=el.querySelector('.ct-act .pg'),lab=el.querySelector('.ct-act span');P.ring=ring;P.lab=lab;
+  const done=()=>{if(P.ok)return;P.ok=1;el.classList.add('done');lab.textContent=A.ok;ctTone(A.t==='tap'?98:A.t==='hold'?65:330,1.4,.1)};P.done=done;
+  const loc=e=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,r]};
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  if(A.t==='hold'){const on=e=>{if(e.button>0)return;P.hold=1;el.classList.add('holding');try{el.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{P.hold=0;el.classList.remove('holding')};
+   el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,off));
+   el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();P.hold=1}});el.addEventListener('keyup',off)}
+  if(A.t==='tap'){el.addEventListener('pointerdown',e=>{if(e.button>0||P.ok)return;const[x,y]=loc(e);P.taps=(P.taps||0)+1;P.v=Math.min(1,P.taps/A.n);
+   const rp=document.createElement('i');rp.className='ct-rip';rp.style.left=x+'px';rp.style.top=y+'px';el.appendChild(rp);setTimeout(()=>rp.remove(),1300);ctTone(130-P.taps*12,1.6,.14);if(P.v>=1)setTimeout(done,500)})}
+  if(A.t==='lamp'){P.lx=null;const mv=e=>{const[x,y,r]=loc(e);P.lx=x/r.width;P.ly=y/r.height};el.addEventListener('pointermove',mv);el.addEventListener('pointerdown',mv)}
+  if(A.t==='draw'){const nt=el.querySelector('.ct-note'),cv=nt.querySelector('canvas'),g=cv.getContext('2d');P.hit=GUIDE.map(()=>0);let last=null;
+   const fit=()=>{const r=nt.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(r.width*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);P.redraw()}};
+   P.redraw=()=>{const W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
+    GUIDE.forEach(([x,y],k)=>{if(P.hit[k])return;g.fillStyle='rgba(27,22,18,.28)';g.beginPath();g.arc(x*W,y*H,W*.006,0,6.3);g.fill()});
+    g.strokeStyle='#1b1612';(P.strokes||[]).forEach(st=>{g.beginPath();st.forEach(([x,y,w],k)=>{g.lineWidth=w*W*.006;k?g.lineTo(x*W,y*H):g.moveTo(x*W,y*H)});g.stroke()});
+    if(P.ok){g.lineWidth=W*.0045;g.strokeStyle='#1b1612';g.beginPath();GUIDE.forEach(([x,y],k)=>k?g.lineTo(x*W,y*H):g.moveTo(x*W,y*H));g.stroke();
+     g.strokeStyle='rgba(27,22,18,.45)';g.lineWidth=W*.002;for(let k=0;k<GUIDE.length-1;k+=2){const[x,y]=GUIDE[k];g.beginPath();g.moveTo(x*W,y*H+W*.01);g.lineTo(x*W+W*.02,.78*H);g.stroke()}}};
+   P.fit=fit;
+   const pt=e=>{const r=nt.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+   nt.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();try{nt.setPointerCapture(e.pointerId)}catch(_){}last=pt(e);P.strokes=P.strokes||[];P.strokes.push([[...last,1]]);fit()});
+   nt.addEventListener('pointermove',e=>{if(!last)return;const q=pt(e),d=Math.hypot(q[0]-last[0],q[1]-last[1]);if(d<.004)return;const st=P.strokes[P.strokes.length-1];st.push([q[0],q[1],clamp(1.6-d*28,.6,1.6)]);last=q;
+    GUIDE.forEach(([x,y],k)=>{if(!P.hit[k]&&Math.hypot((x-q[0])*1.3,y-q[1])<.07)P.hit[k]=1});P.v=P.hit.reduce((a,b)=>a+b,0)/GUIDE.length;if(P.v>.8){P.v=1;done()}P.redraw()});
+   ['pointerup','pointercancel'].forEach(t=>nt.addEventListener(t,()=>{last=null}));
+   requestAnimationFrame(fit)}}
  const startTale=c=>{CT.c=c;CT.i=-1;CT.env='';G.forEach((g,j)=>g.visible=j===c);const T=tale();build(c);$sc.scrollTop=0;ui.dataset.tale=T.id;fly=null;ctSound(T.id);setTimeout(()=>$sc.focus({preventScroll:true}),60)};
  const back=()=>go('biblioteca');
  $('.ct-back').onclick=back;
@@ -409,16 +437,16 @@ build(w){const s=w.scene;w.min=.2;w.max=2000;w.polar=[.01,PI-.01];w.home={p:[26,
  const mark=(root,a)=>root.traverse(m=>{if(!m.isMesh||!m.material||Array.isArray(m.material))return;const x=m.material;if(x.transparent||x.blending!==THREE.NormalBlending){keepA(x);return}const n=x.clone();n.opacity=m.userData.line?.7:a;n.userData.ctA=1;m.material=n});
  const MK=[];const mkT=(A,a)=>A&&MK.push({get:()=>A.ready&&!A.ghostM&&A.m,a});const mkF=(A,a)=>A&&MK.push({get:()=>A.toon&&A.g,a});
  // só os protagonistas (em cor) saem do quadro; o resto fica dentro, em nanquim
- mkT(A1.et,.15);mkT(A2.am,.15);
+ CT_PEOPLE.forEach(A=>{if(A!==A1.et&&A!==A2.am)mkT(A,.4)});mkT(A1.et,.15);mkT(A2.am,.15);
  mkF(A3.calf,.15);
  let fixT=0;
 
  /* nanquim: cada quadro é renderizado num alvo próprio; o shader desenha papel, hachura, contorno, moldura e o que rompe o quadro */
  const RT=[0,1,2].map(()=>new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat}));
  const v4=()=>[V4(),V4(),V4()];function V4(){return new THREE.Vector4()}
- const INK=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t0:{value:RT[0].texture},t1:{value:RT[1].texture},t2:{value:RT[2].texture},qa:{value:v4()},qb:{value:v4()},pr:{value:v4()},fx:{value:v4()},lv:{value:v4()},n:{value:0},res:{value:new THREE.Vector2(1,1)},pxr:{value:1},time:{value:0},raw:{value:0},paper:{value:C('#efe9dc')},ink:{value:C('#1b1612')}},
+ const INK=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t0:{value:RT[0].texture},t1:{value:RT[1].texture},t2:{value:RT[2].texture},qa:{value:v4()},qb:{value:v4()},pr:{value:v4()},fx:{value:v4()},lv:{value:v4()},lp:{value:v4()},n:{value:0},res:{value:new THREE.Vector2(1,1)},pxr:{value:1},time:{value:0},raw:{value:0},paper:{value:C('#efe9dc')},ink:{value:C('#1b1612')}},
   vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`precision highp float;uniform sampler2D t0,t1,t2;uniform vec4 qa[3],qb[3],pr[3],fx[3],lv[3];uniform int n;uniform vec2 res;uniform float pxr,time,raw;uniform vec3 paper,ink;
+  fragmentShader:`precision highp float;uniform sampler2D t0,t1,t2;uniform vec4 qa[3],qb[3],pr[3],fx[3],lv[3],lp[3];uniform int n;uniform vec2 res;uniform float pxr,time,raw;uniform vec3 paper,ink;
 float cr(vec2 a,vec2 b,vec2 p){vec2 e=normalize(b-a);return e.x*(p.y-a.y)-e.y*(p.x-a.x);}
 vec4 smp(int j,vec2 uv){if(j==0)return texture2D(t0,uv);if(j==1)return texture2D(t1,uv);return texture2D(t2,uv);}
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
@@ -433,14 +461,17 @@ vec3 inkify(int j,vec2 uv,vec2 p,vec4 c,vec4 f,vec2 ctr,vec4 v){
  float k1=smoothstep(.56,.3,l),k2=smoothstep(.3,.12,l);
  float a=max(step(h1,k1*.42),step(h2,k2*.5));a=max(a,step(l,.06));a=max(a,smoothstep(.16,.34,ed));
  vec3 ik=mix(ink,vec3(.45,.05,.06),f.x),base=paper;
- if(col){float lc=L(c0);base=mix(ramp(lc),floor(c0*4.+.5)/4.,.3);a=max(step(lc,.05),smoothstep(.16,.34,ed));a=max(a,step(h1,smoothstep(.26,.08,lc)*.4));}
- if(night){float eg=smoothstep(.14,.3,ed);if(col){base=ramp(min(L(c0)*1.4,1.));ik=paper;a=eg*.9;}else{float lit=max(eg,max(step(.9,l),step(h1,smoothstep(.35,.85,l)*.5)));base=paper;a=1.-lit;}}
+ bool sil=col&&c.a>.3;float lc=L(c0),eg=smoothstep(.14,.3,ed);
+ if(col&&!sil){base=ramp(min(lc*1.15,1.));a=max(step(lc,.04),smoothstep(.16,.34,ed));a=max(a,max(step(h1,smoothstep(.5,.2,lc)*.4),step(h2,smoothstep(.22,.06,lc)*.45)));}
+ if(sil){float lit=step(h1,smoothstep(.5,.95,lc)*.42);base=ink;ik=paper;a=max(eg*.8,lit);}
+ if(night&&!sil){if(col){base=ramp(min(lc*1.4,1.));ik=paper;a=eg*.9;}else{float lt=max(eg,max(step(.9,l),step(h1,smoothstep(.35,.85,l)*.5)));base=paper;a=1.-lt;}}
  if(f.z>0.&&a<.5){vec2 d=p-ctr;float an=atan(d.y,d.x),r=length(d)/length(res);float id=floor(an*70./3.14159);float sp=step(.72,hs(id+floor(time*12.)))*step(abs(fract(an*70./3.14159)-.5),.18)*smoothstep(.12,.3,r);a=max(a,sp*f.z);}
  return mix(mix(base,ik,a),paper,f.y);}
 void main(){vec2 p=gl_FragCoord.xy,uv=p/res;float gr=fract(sin(dot(floor(p/pxr),vec2(12.9898,78.233)))*43758.5453);vec3 col=paper*(.975+gr*.045);
  for(int j=0;j<3;j++){if(j>=n)break;vec2 A=qa[j].xy,B=qa[j].zw,Cc=qb[j].xy,D=qb[j].zw;vec2 ctr=(A+B+Cc+D)*.25;
   float d=min(min(-cr(A,B,p),-cr(B,Cc,p)),min(-cr(Cc,D,p),-cr(D,A,p)));float bw=3.2*pxr;
-  if(d>0.){vec4 c=smp(j,uv);col=d<bw?ink:raw>0.?c.rgb:inkify(j,uv,p,c,fx[j],ctr,lv[j]);}
+  if(d>0.){vec4 c=smp(j,uv);col=d<bw?ink:raw>0.?c.rgb:inkify(j,uv,p,c,fx[j],ctr,lv[j]);
+   if(lp[j].w>0.&&d>=bw&&raw<1.){float dd=length(p-lp[j].xy),m=smoothstep(lp[j].z,lp[j].z*.8,dd);vec4 dv=lv[j];dv.z=0.;vec3 li=inkify(j,uv,p,c,fx[j],ctr,dv);float sp=step(.985,hs(floor(p.x/(3.*pxr))*7.1+floor(p.y/(3.*pxr))*13.7))*.5;col=mix(mix(ink,paper,sp*.25),li,m);col=mix(col,paper,(1.-smoothstep(0.,1.6*pxr,abs(dd-lp[j].z)))*.9);}}
   else if(p.x>=pr[j].x&&p.x<=pr[j].z&&p.y>=pr[j].y&&p.y<=pr[j].w){vec4 c=smp(j,uv);if((c.a>.6&&c.a<.8)||c.a<.25){col=inkify(j,uv,p,c,fx[j],ctr,lv[j]);}}}
  gl_FragColor=vec4(col,1.);}`});
  const QS=new THREE.Scene(),QC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const qm=new THREE.Mesh(new THREE.PlaneGeometry(2,2),INK);qm.frustumCulled=false;QS.add(qm);
@@ -451,6 +482,7 @@ void main(){vec2 p=gl_FragCoord.xy,uv=p/res;float gr=fract(sin(dot(floor(p/pxr),
  w.update=(dt,now)=>{const T=tale(),vh=innerHeight;if(!CT.pans.length)return;VIS=[];let best=null,bd=1e9;
   CT.pans.forEach(P=>{const r=P.el.getBoundingClientRect();P.r=r;P.pop=P.hero?0:r.height*.14;P.k=clamp((vh-r.top)/(vh+r.height),0,1);
    if(r.bottom>-2&&r.top-P.pop<vh+2)VIS.push(P);const dc=Math.abs(r.top+r.height/2-vh/2);if(dc<bd){bd=dc;best=P}
+   if(P.act){const A=P.act;const dw=Math.min(.25,Math.max(0,now-(P.lt||now)));P.lt=now;if(A.t==='hold'&&P.hold&&!P.ok){P.v=Math.min(1,P.v+dw*.4);if(P.v>=1)P.done()}P.vs+=(P.v-P.vs)*Math.min(1,dw*4);if(P.ring)P.ring.style.strokeDashoffset=String(94.3*(1-P.vs));if(A.t==='draw'&&P.fit&&P.k>.05&&P.k<.95)P.fit()}
    const e=ctS(.06,.3,P.k);if(P.cap){P.cap.style.opacity=e;P.cap.style.transform=`translateY(${(1-e)*26}px)`}if(P.tag){P.tag.style.opacity=e;P.tag.style.transform=`translateX(${(1-e)*-18}px)`}});
   CT.bigs.forEach(el=>{const r=el.getBoundingClientRect(),e=ctS(vh*.95,vh*.45,r.top);el.querySelectorAll('.ln>span').forEach((s2,j)=>{const ej=clamp(e*1.6-j*.25,0,1);s2.style.transform=`translateY(${(1-ej)*105}%)`})});
   if(VIS.length>3)VIS=VIS.slice(-3);
@@ -459,22 +491,25 @@ void main(){vec2 p=gl_FragCoord.xy,uv=p/res;float gr=fract(sin(dot(floor(p/pxr),
   if(voT>0){voT-=dt;if(voT<=0){const B=T.beats[i];ctVoice(T.id,i,B.txt||(i===0?T.t:''))}}
   $rail.style.height=(clamp($sc.scrollTop/Math.max(1,$sc.scrollHeight-vh),0,1)*100)+'%';
   if(CT_AU.pad&&CT_AU.on){const P=CT_AU.pad,t=CT_AU.ctx.currentTime,rm=((T.beats[i].fx||{}).rumble)||0;P.rg.gain.setTargetAtTime(rm*.5,t,.2);P.rog.gain.setTargetAtTime(rm*.25,t,.2)}};
- const U=INK.uniforms,DB=new THREE.Vector2();
+ const U=INK.uniforms,DB=new THREE.Vector2(),TV=new THREE.Vector3();
  w.render=(dt,now)=>{renderer.getDrawingBufferSize(DB);const pr=renderer.getPixelRatio(),bw=DB.x,bh=DB.y,vh=innerHeight;RT.forEach(r=>{if(r.width!==bw||r.height!==bh)r.setSize(bw,bh)});
   if((fixT-=dt)<=0){fixT=1;fixA(s);MK.forEach(m=>{if(m.done)return;const R=m.get();if(R){mark(R,m.a);m.done=1}})}
   const T=tale(),fov=camera.fov,asp=camera.aspect;camera.fov=40;U.n.value=VIS.length;
-  VIS.forEach((P,j)=>{const B=T.beats[P.i],k=P.k;setEnv(B.env);const R=SEA[CT.c].anim(P.i,k,now)||{};
+  VIS.forEach((P,j)=>{const B=T.beats[P.i],k=P.k,AC=B.act,kA=AC&&(AC.t==='hold'||AC.t==='tap')?P.vs:k;setEnv(B.env);const R=SEA[CT.c].anim(P.i,kA,now)||{};
    const sp=sun.userData.p;if(sp){const c=R.sun||[0,0,0];sun.position.set(c[0]+sp[0],sp[1],c[2]+sp[2]);sun.target.position.set(...c)}
    hemi.intensity=(hemi.userData.i||.7)+(R.light||0);stars.material.opacity=R.stars?.9:0;glint.position.z=R.glintZ||0;glint.position.x=CT.c===0&&P.i>=8?(P.i===10||P.i===11?CTX:CTA):0;
    const e=ctE(clamp((k-.12)/.76,0,1));if(B.pt){cp.set(...ctL(B.pt[0],B.pt[2],e));ctg.set(...ctL(B.pt[1],B.pt[3],e))}else{orb(B.c[0],o0);orb(B.c[1],o1);cp.lerpVectors(o0.p,o1.p,e);ctg.lerpVectors(o0.t,o1.t,e)}
-   const fx=B.fx||{},sh=(fx.shake||0)*.6+(R.shake||0);if(sh){cp.x+=(Math.random()-.5)*sh;cp.y+=(Math.random()-.5)*sh}
+   const fm=AC&&AC.t==='hold'?(P.hold?.35:.08)+.65*P.vs:1,fx0=B.fx||{},fx={red:(fx0.red||0)*(AC&&AC.t==='hold'?.3+.7*P.vs:1),shake:(fx0.shake||0)*fm,flash:fx0.flash},sh=(fx.shake||0)*.6+(R.shake||0);if(sh){cp.x+=(Math.random()-.5)*sh;cp.y+=(Math.random()-.5)*sh}
    camera.position.copy(cp);camera.lookAt(ctg);
    const r=P.r,x=r.left,y=r.top-P.pop,ww=r.width,hh=r.height+P.pop;camera.aspect=ww/hh;camera.updateProjectionMatrix();
    const key=CT.c+'_'+P.i;let XB=EXB[key];if(!XB||(!XB.fin&&Math.abs(k-.5)<.12)){XB=EXB[key]=Object.assign(measure(),{fin:Math.abs(k-.5)<.12})}
    const rt=RT[j],X=x*pr,Y=(vh-(y+hh))*pr;rt.viewport.set(X,Y,ww*pr,hh*pr);rt.scissor.set(X,Y,ww*pr,hh*pr);rt.scissorTest=true;renderer.setRenderTarget(rt);renderer.render(s,camera);
    const q=P.sl,px=(fx2,fy)=>[(r.left+fx2*r.width)*pr,(vh-(r.top+fy*r.height))*pr];const a=px(0,q[0]),b=px(1,q[1]),c=px(1,1-q[2]),d=px(0,1-q[3]);
    U.qa.value[j].set(a[0],a[1],b[0],b[1]);U.qb.value[j].set(c[0],c[1],d[0],d[1]);U.pr.value[j].set(X,Y,X+ww*pr,Y+hh*pr);
-   const pk=Math.max(0,1-Math.abs(k-.5)/.25);if(k<.3)P.flT=null;else if(P.flT==null&&k>.4)P.flT=now;const fl=fx.flash&&P.flT!=null?Math.max(0,1-(now-P.flT)/.45)*.85:0;U.fx.value[j].set(fx.red||0,fl,fx.shake?Math.min(1,fx.shake*3)*pk:0,0);U.lv.value[j].set(XB.lo,XB.hi,XB.night,0)});
+   const pk=AC&&AC.t==='hold'?(P.hold?1:.3):Math.max(0,1-Math.abs(k-.5)/.25);if(AC&&AC.t==='hold'){if(P.ok&&P.flT==null)P.flT=now}else if(k<.3)P.flT=null;else if(P.flT==null&&k>.4)P.flT=now;const fl=fx.flash&&P.flT!=null?Math.max(0,1-(now-P.flT)/.45)*.85:0;U.fx.value[j].set(fx.red||0,fl,fx.shake?Math.min(1,fx.shake*3)*pk:0,0);U.lv.value[j].set(XB.lo,XB.hi,XB.night,0);
+    if(AC&&AC.t==='lamp'){const tg=A2.th[1].g.position;TV.set(tg.x,tg.y+1.2,tg.z).project(camera);const tx=x+(TV.x*.5+.5)*ww,ty=y+(1-(TV.y*.5+.5))*hh;P.tx=(tx-r.left)/r.width;P.ty=(ty-r.top)/r.height;
+     if(P.lx==null){P.lx=.25;P.ly=.45}const dl=Math.min(.25,Math.max(0,now-(P.lt2||now)));P.lt2=now;const lx=r.left+P.lx*r.width,ly=r.top+P.ly*r.height,R0=Math.min(ww,hh)*.2;if(!P.ok&&Math.hypot(lx-tx,ly-ty)<R0*.75&&TV.z<1){P.v=Math.min(1,P.v+dl*.7);if(P.v>=1)P.done()}
+     P.grow=Math.min(1,(P.grow||0)+(P.ok?dl*.8:0));const Rr=lerp(R0,Math.hypot(ww,hh),ctE(P.grow));U.lp.value[j].set(lx*pr,(vh-ly)*pr,Rr*pr,P.grow>=1?0:1)}else U.lp.value[j].set(0,0,0,0)});
   renderer.setRenderTarget(null);camera.fov=fov;camera.aspect=asp;camera.updateProjectionMatrix();
   U.raw.value=EL.ctRaw?1:0;U.res.value.set(bw,bh);U.pxr.value=pr;U.time.value=now;renderer.render(QS,QC)};
 }});

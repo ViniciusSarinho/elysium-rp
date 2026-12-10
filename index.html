@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23070b1d'/%3E%3Cg fill='none' stroke='%23e2c07a' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M24 24c0-4 3-6 6-5s4 6 1 9-9 3-12-1-2-11 4-14 15 0 17 7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..600&family=Marcellus&family=Figtree:wght@400;600;700&family=Shippori+Mincho+B1:wght@600;800&family=Dela+Gothic+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/atlas.css?b=124">
+<link rel="stylesheet" href="css/atlas.css?b=125">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,8 +45,8 @@
  <div class="top-r">
   <button class="seal" id="bBusca" data-tip="Buscar" aria-label="Buscar na lore"><svg><use href="#i-search"/></svg></button>
   <button class="seal" id="bMapa" data-tip="Lugares" aria-label="Lugares"><svg><use href="#i-map"/></svg></button>
-  <button class="seal" id="bCodex" data-tip="Codex" aria-label="Codex: história e textos"><svg><use href="#i-book"/></svg></button>
-  <button class="seal" id="bVista" data-tip="Modo vista" aria-label="Modo vista: esconder a interface" aria-pressed="false"><svg><use href="#i-eye"/></svg></button>
+  <button class="seal" id="bCodex" data-tip="Codex" aria-label="Codex, a história e os textos"><svg><use href="#i-book"/></svg></button>
+  <button class="seal" id="bVista" data-tip="Modo vista" aria-label="Modo vista, esconde a interface" aria-pressed="false"><svg><use href="#i-eye"/></svg></button>
  </div>
 </header>
 
@@ -83,7 +83,7 @@
   <h2 id="coT">Bem-vindo a Elysium</h2>
   <ul>
    <li><i><svg><use href="#i-drag"/></svg></i><span><b>Arraste</b> para girar a vista e <b>role</b> (ou faça pinça) para aproximar.</span></li>
-   <li><i class="g"><svg><use href="#i-door"/></svg></i><span>Os <b>selos dourados</b> são entradas: clique para ir até o lugar.</span></li>
+   <li><i class="g"><svg><use href="#i-door"/></svg></i><span>Os <b>selos dourados</b> são entradas, clique para ir até o lugar.</span></li>
    <li><i class="d"><svg><use href="#i-gem"/></svg></i><span>Os <b>losangos azuis</b> guardam histórias. Eles aparecem quando você aproxima a câmera de um lugar.</span></li>
    <li><i><svg><use href="#i-eye"/></svg></i><span>O <b>olho</b> no canto esconde tudo para você aproveitar a vista.</span></li>
   </ul>
@@ -98,7 +98,7 @@
   <aside class="cx-side">
    <div class="cx-head"><svg class="emb"><use href="#i-spiral"/></svg><div><h2>MICÉLIO://CODEX</h2><p>Arquivo da Torre de Pesquisa</p></div><button class="x" data-close aria-label="Fechar o codex"><svg><use href="#i-x"/></svg></button></div>
    <div class="cx-sync"><i></i>SINCRONIZADO COM AS HIFAS<b id="cxSync">100%</b></div>
-   <label class="search wide"><svg><use href="#i-search"/></svg><input id="cxQ" type="search" placeholder="Buscar: Guardiões, Talassa, Lua…" autocomplete="off" aria-label="Buscar no codex"></label>
+   <label class="search wide"><svg><use href="#i-search"/></svg><input id="cxQ" type="search" placeholder="Buscar Guardiões, Talassa, Lua…" autocomplete="off" aria-label="Buscar no codex"></label>
    <div class="cx-modes" role="tablist"><button role="tab" data-mode="hist">História</button><button role="tab" data-mode="temas">Temas</button><button role="tab" data-mode="texto">Texto integral</button></div>
    <nav id="cxNav"></nav>
   </aside>
@@ -143,32 +143,34 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="js/lore.js?b=124"></script>
-<script src="js/core.js?b=124"></script>
-<script src="js/world.js?b=124"></script>
-<script src="js/places.js?b=124"></script>
-<script src="js/fauna.js?b=124"></script>
-<script src="js/beasts.js?b=124"></script>
-<script src="js/anime.js?b=124"></script>
-<script src="js/flora.js?b=124"></script>
-<script src="js/deep.js?b=124"></script>
-<script src="js/torre.js?b=124"></script>
-<script src="js/campus.js?b=124"></script>
-<script src="js/ilhotas.js?b=124"></script>
-<script src="js/culture.js?b=124"></script>
-<script src="js/blades.js?b=124"></script>
-<script src="js/via.js?b=124"></script>
-<script src="js/books.js?b=124"></script>
-<script src="js/library.js?b=124"></script>
-<script src="js/cast.js?b=124"></script>
-<script src="js/colegio.js?b=124"></script>
-<script src="js/codex.js?b=124"></script>
-<script src="js/casas.js?b=124"></script>
-<script src="js/templo.js?b=124"></script>
-<script src="js/vila.js?b=124"></script>
-<script src="js/bichos.js?b=124"></script>
-<script src="js/toon.js?b=124"></script>
-<script src="js/contos.js?b=124"></script>
-<script src="js/main.js?b=124"></script>
+<script src="js/lore.js?b=125"></script>
+<script src="js/core.js?b=125"></script>
+<script src="js/world.js?b=125"></script>
+<script src="js/places.js?b=125"></script>
+<script src="js/fauna.js?b=125"></script>
+<script src="js/beasts.js?b=125"></script>
+<script src="js/anime.js?b=125"></script>
+<script src="js/flora.js?b=125"></script>
+<script src="js/arredores.js?b=125"></script>
+<script src="js/deep.js?b=125"></script>
+<script src="js/torre.js?b=125"></script>
+<script src="js/campus.js?b=125"></script>
+<script src="js/ilhotas.js?b=125"></script>
+<script src="js/culture.js?b=125"></script>
+<script src="js/blades.js?b=125"></script>
+<script src="js/via.js?b=125"></script>
+<script src="js/books.js?b=125"></script>
+<script src="js/library.js?b=125"></script>
+<script src="js/cast.js?b=125"></script>
+<script src="js/colegio.js?b=125"></script>
+<script src="js/sala.js?b=125"></script>
+<script src="js/codex.js?b=125"></script>
+<script src="js/casas.js?b=125"></script>
+<script src="js/templo.js?b=125"></script>
+<script src="js/vila.js?b=125"></script>
+<script src="js/bichos.js?b=125"></script>
+<script src="js/toon.js?b=125"></script>
+<script src="js/contos.js?b=125"></script>
+<script src="js/main.js?b=125"></script>
 </body>
 </html>

@@ -37,5 +37,5 @@ if(typeof fauna==='function'){const fa0=fauna;fauna=function(name,col,o){const r
 /* botão no topo: anime ⇄ realista */
 (()=>{const bar=document.querySelector('#bVista');if(!bar)return;const sym=document.querySelector('svg symbol')?.parentNode;
  if(sym&&!document.getElementById('i-brush')){const s=document.createElementNS('http://www.w3.org/2000/svg','symbol');s.id='i-brush';s.setAttribute('viewBox','0 0 24 24');s.innerHTML='<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19l-5 1 1-5z"/><path d="M12.5 6.5l5 5"/></g>';sym.appendChild(s)}
- const b=document.createElement('button');b.className='seal';b.id='bEstilo';const set=()=>{b.dataset.tip=EL.anime?'Criaturas: estilo anime':'Criaturas: estilo realista';b.setAttribute('aria-label',b.dataset.tip+' (clique para trocar)');b.setAttribute('aria-pressed',EL.anime)};
+ const b=document.createElement('button');b.className='seal';b.id='bEstilo';const set=()=>{b.dataset.tip=EL.anime?'Criaturas em estilo anime':'Criaturas em estilo realista';b.setAttribute('aria-label',b.dataset.tip+' (clique para trocar)');b.setAttribute('aria-pressed',EL.anime)};
  b.innerHTML='<svg><use href="#i-brush"/></svg>';set();b.onclick=()=>{localStorage.setItem('elAnime',EL.anime?'0':'1');location.reload()};bar.parentNode.insertBefore(b,bar)})();
