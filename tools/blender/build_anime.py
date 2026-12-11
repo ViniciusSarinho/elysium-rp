@@ -341,7 +341,7 @@ def locks_obj(name, locks, hc, colfn, piv, parent, ppiv):
 
 
 # ---------------- estilos de cabelo ----------------
-def hair_style(style, hc, R, rnd):
+def hair_style(style, hc, R, rnd, sp=None):
     """Devolve as mechas: ([p0,p1,p2,p3], largura, espessura) em coordenadas do site."""
     def S(az, el, o=0.0):
         return Vector((hc.x + math.sin(az) * math.cos(el) * R.x * (1 + o), hc.y + math.sin(el) * R.y * (1 + o), hc.z + math.cos(az) * math.cos(el) * R.z * (1 + o)))
@@ -419,7 +419,7 @@ def hair_style(style, hc, R, rnd):
         spikes(18, .4, 1.25, out=.5, tw=.45, w=.04)
         back_long(11, 1.02, spread=.2, flare=.07, zb=-.2)
         sides(4, 1.1, 2.1, -.7, o=.3, w=.045)
-    elif style == 'preso':  # para trás num rabo baixo (Étienne)
+    elif style in ('preso', 'presof'):  # para trás num rabo baixo (Étienne); presof: com franja e mechas no rosto
         G = S(math.pi, -.2, .06)
         for k in range(12):
             az = -1.1 + 2.2 * k / 11
@@ -428,6 +428,11 @@ def hair_style(style, hc, R, rnd):
         for k in range(5):
             L.append(([G, G + Vector((j(.02), -.06, -.03)), G + Vector((j(.03), -.14, -.035)), G + Vector((j(.03), -.24, -.02))], .03, .012))
         L.append(([S(.35, .6), S(.4, .35, .2), S(.45, .05, .18), S(.5, -.15, .14)], .014, .006))
+        if style == 'presof':
+            bangs(6, .55, .28, o=.18, w=.03, jit=.12)
+            for sg in (1, -1):
+                L.append(([S(sg * .7, .9), S(sg * .85, .4, .22), S(sg * .9, -.2, .22), S(sg * .95, -.8, .14)], .03, .011))
+                L.append(([S(sg * .9, .85), S(sg * 1.0, .3, .22), S(sg * 1.05, -.3, .2), S(sg * 1.1, -.9, .12)], .026, .01))
     elif style == 'coque':  # preso no alto (Maré e a vó)
         T = S(math.pi, .7, .1)
         for k in range(16):
@@ -442,19 +447,79 @@ def hair_style(style, hc, R, rnd):
             az = math.pi + j(1.3)
             L.append(([S(az, .8), S(az, .4, .16), S(az, -.05, .18), S(az + j(.2), -.35, .14)], .038, .013))
         spikes(8 if style == 'crianca' else 5, .6, 1.2, out=.28, tw=.3)
+    elif style in ('lado', 'ladoc'):  # franja de lado cobrindo um olho (lado: comprido; ladoc: no ombro)
+        for k in range(9):
+            t = k / 8
+            a0 = .55 - .5 * t
+            L.append(([S(a0, 1.05, -.03), S(a0 * .6 - .1, .75, .2), S(-.15 - .35 * t, .25, .19), S(-.25 - .45 * t + j(.04), -.42 - .12 * t + j(.04), .12)], .034 + j(.004), .011))
+        L.append(([S(.75, .9), S(.85, .5, .2), S(.95, .0, .22), S(1.0, -.55, .16)], .03, .011))
+        if style == 'lado':
+            back_long(10, .98, spread=.13, flare=.03)
+            sides(4, 1.2, math.pi, -.45, o=.22, w=.042)
+        else:
+            sides(6, 1.0, math.pi, -.8, o=.22, w=.042, curl=.05)
+    elif style == 'liso':  # risca no meio, sem franja, comprido
+        for sg in (1, -1):
+            for k in range(6):
+                t = k / 5
+                az = sg * (.12 + .5 * t)
+                L.append(([S(sg * .04, 1.25, -.03), S(sg * (.55 + .4 * t), .95, .2), S(sg * (1.0 + .3 * t), .15, .22), Vector((sg * (.11 + .03 * t), 1.15 - .02 * k, .06 - .03 * t))], .036, .011))
+        back_long(11, .98, spread=.13, flare=.03)
+        sides(4, 1.3, math.pi, -.45, o=.22, w=.042)
+    elif style == 'dreads':  # dreads grossos caindo até os ombros
+        for k in range(30):
+            az = -math.pi + 2 * math.pi * k / 30 + j(.05)
+            el = rnd.uniform(.35, 1.05) if abs(az) > .9 else rnd.uniform(.9, 1.2)
+            if abs(az) < .9:  # os da frente vão para os lados
+                az2 = az * 1.4 + (1.5 if az >= 0 else -1.5)
+                m1 = S(az * 1.3 + (.8 if az >= 0 else -.8), .85, .26)
+            else:
+                az2 = az
+                m1 = S(az, el - .3, .22)
+            e2 = S(az2, -.35, .32)
+            L.append(([S(az, el, -.03), m1, e2, e2 + Vector((math.sin(az2) * .05, -.26 + j(.05), math.cos(az2) * .05 - .03))], .021, .019))
+    elif style == 'shaggy':  # curto e desfiado, repicado
+        bangs(9, .85, .12, o=.2, w=.03, jit=.16)
+        sides(4, 1.0, 2.0, -.4, o=.2, w=.034)
+        for k in range(14):
+            az = math.pi + j(1.5)
+            L.append(([S(az, .7), S(az, .3, .2), S(az, -.15, .3), S(az + j(.35), -.5 + j(.1), .42)], .036, .013))
+        spikes(16, .35, 1.15, out=.4, tw=.4)
+    if sp and sp.get('ahoge'):  # mecha rebelde no alto
+        top = hc + Vector((0, R.y * 1.12, 0))
+        L.append(([top, top + Vector((.01, .07, .02)), top + Vector((.035, .12, .05)), top + Vector((.06, .1, .09))], .02, .009))
     return L
 
 
-def hair_col(base, hi):
+def hair_col(base, hi, fx=None):
+    """fx: ('mechas', cor, n) listras verticais; ('pontas', cor, início) degradê nas pontas;
+    ('topo', cor, y) alto de outra cor; ('baixo', cor, y) parte de baixo de outra cor; ('iris',) iridescente"""
     b = hexc(base)
     h = hexc(hi)
+    kind = fx[0] if fx else None
+    c2 = hexc(fx[1]) if fx and len(fx) > 1 else h
+    IR = [hexc(c) for c in ('#8fd8ff', '#ffb0dc', '#ffe890', '#c0a8ff', '#a0ffd0')]
 
     def f(p, u):
         k = .78 + .3 * min(1, max(0, (p.y - 1.5) / .2))
         c = shade(b, k)
-        if abs(p.y - 1.665) < .012 and p.z > -.05:
+        if kind == 'mechas':
+            if math.sin(math.atan2(p.x, p.z) * fx[2] + 1.3) > .72:
+                c = shade(c2, k)
+        elif kind == 'pontas':
+            c = mix(c, shade(c2, k), max(0, min(1, (u - fx[2]) / (1 - fx[2]))))
+        elif kind == 'topo':
+            if p.y > fx[2]:
+                c = shade(c2, k)
+        elif kind == 'baixo':
+            if p.y < fx[2]:
+                c = shade(c2, k)
+        elif kind == 'iris':
+            v = math.sin(p.x * 61 + p.y * 37) + math.sin(p.y * 53 - p.z * 47) + math.sin(p.z * 41 + u * 9)
+            c = mix(c, IR[int((v + 3) * 1.4) % 5], .6)
+        if not kind and abs(p.y - 1.665) < .012 and p.z > -.05:
             c = mix(c, h, .55)
-        return mix(c, shade(b, .7), u * .25)
+        return mix(c, shade(c, .75), u * .25)
     return f
 
 
@@ -504,13 +569,17 @@ def person(cid, sp):
         if coat and z > 0 and y >= hem - .02:
             w = ow(y)
             if w > 0 and abs(x) < w and y < 1.42:
-                c = inner
+                c = inner if y >= .96 else (skirt or pants)
             if trim and w > 0 and abs(abs(x) - w) < .012 and y < 1.43:
                 c = trim
         if coat and trim and abs(y - hem) < .014 and y < 1.3:
             c = trim
         if trim and sp.get('trim_band') and abs(y - sp['trim_band']) < .012:
             c = trim
+        if sp.get('bib') and z > 0 and .9 < y < 1.26 and abs(x) < .1:  # peito de macacão
+            c = pants
+        if sp.get('strap') and abs((y - 1.39) - 1.6 * (x - .13)) < .032 and .93 < y < 1.42:  # alça cruzada
+            c = C['strap']
         if tie and z > .04 and abs(x) < .011 + (1.42 - y) * .012 and 1.1 < y < 1.42:
             c = tie
         if belt and abs(y - beltY) < sp.get('belt_w', .02):
@@ -521,14 +590,21 @@ def person(cid, sp):
             c = skirt or pants
         if skirt and y < .96 and y < beltY - .02:
             c = skirt
+            if sp.get('frill') and y < skirt_hem + .035:
+                c = C['frill']
         if sp.get('buttons') and z > .05 and abs(abs(x) - sp['buttons']) < .01 and 1.0 < y < 1.38 and (y * 100) % 7 < 1.6:
             c = trim or hexc('#c9a24a')
         return c
 
     def sleeve():
-        return coat or inner
+        return C.get('sleeve_c', coat or inner)
 
     def arm_col(x, y, z):
+        for b0, b1, bc in sp.get('bands', ()):  # braçadeiras e tatuagens
+            if b0 < y < b1:
+                return hexc(bc)
+        if 'gloves' in C and y < sp.get('glove_top', .84):
+            return C['gloves']
         if y < sp.get('sleeve', .86):
             return skin
         if sp.get('cuff') and y < sp.get('sleeve', .86) + .025:
@@ -539,9 +615,13 @@ def person(cid, sp):
         if y < shoe_top:
             return shoes
         if skirt and y > skirt_hem:
+            if sp.get('frill') and y < skirt_hem + .035:
+                return C['frill']
             return skirt
         if apron and z > 0 and y > .52:
             return apron
+        if sp.get('shorts'):
+            return pants if y >= sp['shorts'] else (tights or skin)
         if tights:
             return tights
         if coat and y >= hem and hem < .9:
@@ -561,6 +641,14 @@ def person(cid, sp):
                 return C['stripes']
             if sp.get('susp') and c == inner and abs(abs(x) - .066) < .013 and .96 < y < 1.42:
                 return C['susp']
+            if sp.get('camo') and c == pants:
+                v = math.sin(x * 31 + y * 13) * math.sin(y * 23 - z * 29) + math.sin(z * 17 + x * 11) * .5
+                return hexc(sp['camo'][0]) if v > .35 else hexc(sp['camo'][1]) if v < -.45 else c
+            if sp.get('lines') and coat is not None and c == coat:  # padrão geométrico na jaqueta
+                if min(abs(math.sin(x * 38 + y * 22)), abs(math.sin(x * 38 - y * 22)), abs(math.sin(y * 30 + z * 5))) < .07:
+                    return hexc(sp['lines'])
+            if sp.get('pin') and c == inner and abs(math.sin(math.atan2(x, z + .001) * 34)) < .12:  # risca de giz
+                return hexc(sp['pin'])
             return c
         return g
     torso_col, arm_col, leg_col = FX(torso_col), FX(arm_col), FX(leg_col, True)
@@ -619,8 +707,8 @@ def person(cid, sp):
     hd = part(cid + '_cabeca', H, .007, head_col, NECK, tr, HIP, .55)
     # cabelo
     if sp.get('style'):
-        locks = hair_style(sp['style'], hc, Rh * 1.12, rnd)
-        locks_obj(cid + '_cabelo', locks, hc, hair_col(sp.get('hair', '#222222'), sp.get('hair_hi', '#ffffff')), NECK, hd, NECK)
+        locks = hair_style(sp['style'], hc, Rh * 1.12, rnd, sp)
+        locks_obj(cid + '_cabelo', locks, hc, hair_col(sp.get('hair', '#222222'), sp.get('hair_hi', '#ffffff'), sp.get('hair_fx')), NECK, hd, NECK)
     if sp.get('extra'):
         ex, ecol = sp['extra']
         part(cid + '_extra', ex, .01, ecol, NECK, hd, NECK, .45)
@@ -798,18 +886,21 @@ def earrings(col, low=False):
     return fn
 
 
-def fur(col, y=1.41, r=.15, lumps=16, stole=False, low=1.0):
+def fur(col, y=1.41, r=.15, lumps=16, stole=False, low=1.0, size=1.0):
     """gola ou manto de pele em volta dos ombros"""
     def fn(hs):
         rnd = random.Random(col)
         E = []
         for k in range(lumps):
             a = k / lumps * math.tau
-            E.append(((math.sin(a) * r, y + rnd.uniform(-.01, .02), math.cos(a) * r * .8 - .01), (.06, .05, .06)))
-            E.append(((math.sin(a) * r * 1.45 * low, y - .06, math.cos(a) * r * 1.05 * low - .02), (.07, .045, .065)))
+            E.append(((math.sin(a) * r, y + rnd.uniform(-.01, .02), math.cos(a) * r * .8 - .01), (.06 * size, .05 * size, .06 * size)))
+            E.append(((math.sin(a) * r * 1.45 * low, y - .06, math.cos(a) * r * 1.05 * low - .02), (.07 * size, .045 * size, .065 * size)))
         if stole:
             for sx in (1, -1):
-                E += [((sx * .11, yy, .1 + (1.35 - yy) * .05), (.05, .045, .04)) for yy in (1.32, 1.24, 1.16, 1.08, 1.0, .92)]
+                yy = 1.34
+                while yy > .9:
+                    E.append(((sx * (.11 + rnd.uniform(-.008, .008)), yy, .095 + (1.35 - yy) * .05), (.058, .05, .045)))
+                    yy -= .035
         return E, const(col)
     return fn
 
@@ -841,9 +932,9 @@ def shark_hood(col, belly, dark='#1a1c22'):
     return fn
 
 
-def flat_cap(col):
+def flat_cap(col, k=1.0):
     def fn(hs):
-        return [(HP(hs, 0, 1.69, -.01), (.112 * hs, .045 * hs, .118 * hs)), (HP(hs, 0, 1.672, .1), (.085 * hs, .012, .06 * hs))], const(col)
+        return [(HP(hs, 0, 1.69 + .03 * (k - 1), -.01), (.112 * hs * k, .045 * hs * k, .118 * hs * k)), (HP(hs, 0, 1.672 + .03 * (k - 1), .1 * k), (.085 * hs * k, .012, .06 * hs * k))], const(col)
     return fn
 
 
@@ -1076,108 +1167,264 @@ def tendrils(col, tip, n=95, seed=7):
         return E, (lambda x, y, z: c2 if y < .72 else shade(c1, .9 + .2 * math.sin(x * 40 + z * 30)))
     return fn
 
+def mask(col, line=None):
+    """máscara cobrindo boca e nariz"""
+    def fn(hs):
+        E = [(HP(hs, 0, 1.53, .03), (.07 * hs, .052 * hs, .078 * hs)), (HP(hs, 0, 1.49, .0), (.05 * hs, .03 * hs, .06 * hs))]
+        c, l = hexc(col), hexc(line or col)
+        return E, (lambda x, y, z: l if abs(y - HP(hs, 0, 1.53, 0)[1]) < .005 else c)
+    return fn
+
+
+def goggles(frame, lens, y=1.7):
+    """óculos de proteção na testa, com a tira em volta da cabeça"""
+    def fn(hs):
+        E = []
+        for sx in (1, -1):
+            E.append((HP(hs, sx * .036, y, .098), (.027 * hs, .023 * hs, .01 * hs)))
+            E.append((HP(hs, sx * .036, y, .104), (.019 * hs, .016 * hs, .01 * hs)))
+        for k in range(18):
+            a = k / 18 * math.tau
+            E.append((HP(hs, math.sin(a) * .088, y - .03 * (1 - math.cos(a)) * .5, math.cos(a) * (.094 + .014 * (1 - math.cos(a)) * .5)), (.013 * hs, .009 * hs, .013 * hs)))
+        f, l = hexc(frame), hexc(lens)
+        return E, (lambda x, y_, z: l if z > .107 * hs else f)
+    return fn
+
+
+def choker(col, y=1.465, r=.038, gem=None):
+    def fn(hs):
+        E = [((math.sin(a) * r, y, math.cos(a) * r * .95), (.01, .009, .01)) for a in (k / 18 * math.tau for k in range(18))]
+        if gem:
+            E.append(((0, y - .014, r * .95 + .006), (.008, .012, .005)))
+        c, g = hexc(col), hexc(gem or col)
+        return E, (lambda x, y_, z: g if (gem and y_ < y - .007 and z > r * .9) else c)
+    return fn
+
+
+def necklace(col, pend=None, pcol=None, drop=.08, bead=.009, n=15, wide=.075):
+    """colar em U no peito; pend: 'gem' (pedra) ou 'fang' (presas)"""
+    def fn(hs):
+        E = []
+        for k in range(n):
+            t = -1 + 2 * k / (n - 1)
+            E.append(((t * wide, 1.44 - drop * (1 - t * t), .045 + .032 * (1 - t * t) + drop * .1), (bead, bead, bead * .8)))
+        py = 1.44 - drop - .024
+        if pend == 'gem':
+            E.append(((0, py, .085 + drop * .1), (.017, .021, .009)))
+        elif pend == 'fang':
+            E += [((sx * .02, py + .004 * abs(sx), .085), (.007, .022, .006), {'r': (0, 0, sx * .3)}) for sx in (-1, 0, 1)]
+        c, pc = hexc(col), hexc(pcol or col)
+        return E, (lambda x, y, z: pc if (pend and y < 1.44 - drop - .008) else c)
+    return fn
+
+
+def headband(col, y=1.7, n=20, size=.011, zig=True):
+    """tiara em volta da cabeça, por cima da franja"""
+    def fn(hs):
+        E = []
+        for k in range(n):
+            a = k / n * math.tau
+            p = HP(hs, math.sin(a) * .1, y - .035 * (1 - math.cos(a)) * .5, math.cos(a) * (.104 + .014 * (1 - math.cos(a)) * .5))
+            E.append((p, (size * hs, size * hs * (2.0 if zig and k % 2 else 1), size * hs)))
+        return E, const(col)
+    return fn
+
+
+def badge(strap, card):
+    """crachá pendurado no pescoço"""
+    def fn(hs):
+        E = []
+        for sx in (1, -1):
+            E += chain((sx * .045, 1.45, .02), (sx * .012, 1.2, .112), .005, .005)
+        E.append(((0, 1.16, .113), (.026, .036, .006)))
+        s_, c = hexc(strap), hexc(card)
+        return E, (lambda x, y, z: c if y < 1.2 else s_)
+    return fn
+
+
+def brooch(col, pos=(0, 1.41, .056), size=.013):
+    def fn(hs):
+        return [(pos, (size, size, size * .6))], const(col)
+    return fn
+
+
+def cravat(col, pin=None):
+    """gravata de laço volumosa com broche"""
+    def fn(hs):
+        E = [((0, 1.415, .05), (.03, .02, .025)), ((0, 1.35, .072), (.028, .04, .016)), ((0, 1.392, .08), (.011, .011, .008))]
+        E += [((sx * .025, 1.39, .064), (.026, .02, .018)) for sx in (1, -1)]
+        c, p = hexc(col), hexc(pin or col)
+        return E, (lambda x, y, z: p if (pin and z > .084 and abs(y - 1.392) < .012) else c)
+    return fn
+
+
+def pads(col, x=.15, y=1.375, r=(.07, .04, .075), trim=None):
+    """ombreiras (armadura ou dragonas)"""
+    def fn(hs):
+        E = [((sx * x, y, 0), r) for sx in (1, -1)]
+        c, t = hexc(col), hexc(trim or col)
+        return E, (lambda x_, y_, z: t if (trim and y_ < y - r[1] * .55) else c)
+    return fn
+
+
+def braid(col, pts, r=.022, tie=None):
+    """trança: contas alternadas ao longo de um caminho (coordenadas absolutas)"""
+    def fn(hs):
+        S, E = [], []
+        for i in range(len(pts) - 1):
+            S += [lerp3(pts[i], pts[i + 1], k / 6) for k in range(6)]
+        S.append(pts[-1])
+        for i, p in enumerate(S):
+            rr = r * (1 - .35 * i / len(S))
+            E.append(((p[0] + (.006 if i % 2 else -.006), p[1], p[2]), (rr, rr * 1.25, rr), {'r': (0, 0, .5 if i % 2 else -.5)}))
+        end = S[-1]
+        if tie:
+            E.append(((end[0], end[1] + .012, end[2]), (r * .85, .01, r * .85)))
+        c, t = hexc(col), hexc(tie or col)
+        return E, (lambda x, y, z: t if (tie and abs(y - end[1] - .012) < .009) else shade(c, .85 + .15 * math.sin(y * 160)))
+    return fn
+
+
+def cords(col, n=2):
+    """cordões pendurados do capuz"""
+    def fn(hs):
+        E = []
+        for sx in (1, -1):
+            E += chain((sx * .035, 1.47, .1), (sx * .04, 1.3, .118), .006, .006) + [((sx * .04, 1.29, .118), (.01, .016, .01))]
+        return E, const(col)
+    return fn
+
+
+def diamonds(base, gold, k=11):
+    """losangos dourados pelo corpo (armadura)"""
+    b, g = hexc(base), hexc(gold)
+
+    def f(x, y, z):
+        u, v = (x * k) % 1 - .5, (y * k * .8) % 1 - .5
+        return g if (abs(u) + abs(v) < .22 and z > .02 and .98 < y < 1.4 and abs(x) < .16) else b
+    return f
+
+
 # ---------------- elenco da ilha (fichas do RP): turma da sala de aula e o Conclave ----------------
 TURMA = {
-    'gilgamesh': dict(h=1.85, mus=1.12, skin='#f2d4b2', hair='#e9c45a', hair_hi='#fff4b8', style='hyoga', coat='#f2ede2', inner='#2b2220', open=.07, trim='#c9a24a', hem=.66, split=True,
-                      belt='#1c1a1e', belt_w=.026, pants='#2c2622', shoes='#1e1a18', shoe_top=.3, cuff=True, cuff_c='#c9a24a', eyes='#c8302a'),
-    'hideki': dict(h=1.76, skin='#f3dfd0', hair='#e4eef6', hair_hi='#8fc6ee', style='bob', inner='#f4f2ee', collar=True, collar_c='#f4f2ee', tie='#3a6ab0', pants='#262c3a', shoes='#1c1c22',
-                   eyes='#3a9ae0', parts=[('Brincos', 'cabeca', earrings('#3a8ae8', low=True))]),
-    'hera': dict(h=1.64, fem=True, skin='#a8aaa6', hair='#4a5a3a', hair_hi='#9ac06a', style='bob', inner='#ece4d0', susp='#5a3a22', pants='#3e3a2c', shoes='#2a2018', shoe_top=.26,
-                 eyes='#e8a83a', ear=False, skin_fx=patches('#a8aaa6', '#6f8f4a', 1.0, .78),
-                 parts=[('Bone', 'cabeca', flat_cap('#3f6a3a')), ('Chifres', 'cabeca', horns('#4a4a50', tip='#2a2a30')), ('Asas', 'tronco', wings(.55, .4, 1.3, .18, 7, False, '#8a8c88', vein='#5a5c58')),
+    'gilgamesh': dict(h=1.85, mus=1.12, skin='#f2d4b2', hair='#ecc65a', hair_hi='#fff4b8', style='hyoga', coat='#1c1a20', inner='#1c1a20', vneck=True, under='#f2d4b2', open=.11, trim='#d4a842', hem=.66, split=True,
+                      belt='#d4a842', belt_w=.026, pants='#2c2622', shoes='#1e1a18', shoe_top=.3, cuff=True, cuff_c='#d4a842', eyes='#c8302a',
+                      parts=[('Colar', 'tronco', necklace('#d4a842', pend='gem', pcol='#c8302a', drop=.1, bead=.015, n=19, wide=.085)), ('Brincos', 'cabeca', earrings('#d4a842', low=True))]),
+    'hideki': dict(h=1.76, skin='#f3dfd0', hair='#eef2f6', hair_hi='#a8cdee', style='shaggy', hair_fx=('pontas', '#b4d4f0', .55), inner='#f6f4f0', collar=True, collar_c='#f6f4f0',
+                   vneck=True, under='#f3dfd0', pants='#262c3a', shoes='#1c1c22', eyes='#3a9ae0', parts=[('Brincos', 'cabeca', earrings('#2a6ae8', low=True))]),
+    'hera': dict(h=1.64, fem=True, skin='#9aa47c', hair='#5a3a22', hair_hi='#9ac06a', style='longo', hair_fx=('pontas', '#6f8f3a', .5), inner='#e2d6b8', susp='#6a2a22',
+                 pants='#4a3e2c', shoes='#2a2018', shoe_top=.26, eyes='#e8b83a', ear=False, skin_fx=patches('#9aa47c', '#6f8f4a', 1.0, .8),
+                 parts=[('Bone', 'cabeca', flat_cap('#8a2a2a', 1.25)), ('Orelhas', 'cabeca', elf_ears('#9aa47c')), ('Chifres', 'cabeca', horns('#4a4a50', tip='#2a2a30')),
+                        ('Asas', 'tronco', wings(.55, .4, 1.3, .18, 7, False, '#8a8c88', vein='#5a5c58')),
                         ('Cauda', 'tronco', tail('gargula', '#8a8c88')), ('Folhas', 'tronco', leaves('#5f9a3a', [(.16, 1.38, .02), (.19, 1.33, -.03), (-.17, 1.37, .0), (.12, 1.42, -.06), (-.05, 1.0, .12)]))]),
-    'gura': dict(h=1.57, fem=True, skin='#f4dccb', hair='#1c2030', hair_hi='#3fb4c4', style='bob', inner='#f4f2ee', collar=True, collar_c='#1c1c24', tie='#2f6fd0', skirt='#1e2232', skirt_hem=.55,
-                 tights='#2a242a', shoes='#3a7ad8', shoe_top=.14, eyes='#e8603a',
-                 parts=[('Cauda', 'tronco', tail('tubarao', '#56647a', belly='#e8ecef'))]),
-    'fishe': dict(h=1.72, skin='#efd8c4', hair='#2a2a30', coat='#5e6e80', inner='#5e6e80', hem=.88, cuff=True, cuff_c='#e8ecef', pants='#2a303a', shoes='#e8ecef', shoe_top=.14,
-                  eyes='#1a1a1a', ear=False, parts=[('Capuz', 'cabeca', shark_hood('#5e6e80', '#e8ecef'))]),
-    'libelle': dict(h=1.7, fem=True, skin='#f4e0d6', hair='#b8282e', hair_hi='#ff8a5a', style='bob', inner='#d8a83a', collar=True, collar_c='#d8a83a', skirt='#8a1e24', skirt_hem=.12,
-                    shoes='#1a1418', eyes='#f0a020', ear=False, skin_fx=patches('#f4e0d6', '#c0383a', 1.2, .9, where=lambda x, y, z: y < 1.45),
-                    parts=[('Chifres', 'cabeca', horns('#1e1a22', 'tras')), ('Orelhas', 'cabeca', elf_ears('#f4e0d6')), ('Cauda', 'tronco', tail('dragao', '#b8282e', belly='#e8a07a'))]),
-    'rosalina': dict(h=1.62, fem=True, skin='#f4e2d8', hair='#2a1c1a', hair_hi='#c0703a', style='longo', coat='#2c3470', inner='#f2eee8', open=.05, trim='#c9a24a', hem=.62, split=True,
-                     skirt='#f2eee8', skirt_hem=.6, tights='#1c1a22', shoes='#1c1a22', shoe_top=.4, cuff=True, cuff_c='#f2eee8', puff=True, eyes='#7ab0e0', ear=False,
-                     parts=[('Rosas', 'cabeca', leaves('#c0304a', [(.085, 1.69, .0), (.1, 1.66, -.03), (.07, 1.7, -.05)]))]),
-    'zofia': dict(h=1.55, fem=True, skin='#f6e6dc', hair='#9ad4ee', hair_hi='#e8f8ff', style='curto', coat='#e8d8e0', inner='#e8d8e0', hem=.8, puff=True, sleeve=.8, cuff=True, cuff_c='#d8c8d0',
-                  pants='#3a3e4a', shoes='#f2f0ec', shoe_top=.14, eyes='#c87a5a', ear=True, mus=1.05),
-    'yennefer': dict(h=1.72, fem=True, skin='#f6e4d8', hair='#ece0b8', hair_hi='#ffffff', style='longo', coat='#1e1c22', inner='#6a6a70', open=.07, trim='#2f7a4a', hem=.3, split=True,
-                     collar=True, collar_c='#f2f0ec', tie='#2f7a4a', skirt='#2e2e34', skirt_hem=.55, tights='#18181c', shoes='#141416', eyes='#7ab07a', ear=False,
+    'gura': dict(h=1.57, fem=True, skin='#f4dccb', hair='#1a1c28', hair_hi='#d8324a', style='bob', hair_fx=('pontas', '#d8324a', .5), coat='#22263a', inner='#9a9ca4', open=.08, hem=.84,
+                 vneck=True, under='#f4f2ee', collar=True, collar_c='#f4f2ee', tie='#2f6fd0', skirt='#1a1a22', skirt_hem=.58, tights='#2a242a', shoes='#3a7ad8', shoe_top=.14, eyes='#d83040',
+                 parts=[('Cauda', 'tronco', tail('tubarao', '#56647a', belly='#e8ecef')), ('Gargantilha', 'tronco', choker('#16161c'))]),
+    'fishe': dict(h=1.72, skin='#efd8c4', hair='#2a2a30', coat='#dfe3e8', inner='#dfe3e8', hem=.86, cuff=True, cuff_c='#c8ccd2', pants='#2a303a', shoes='#1c1e24', shoe_top=.14,
+                  eyes='#1a1a1a', ear=False, parts=[('Capuz', 'cabeca', shark_hood('#dfe3e8', '#f6f7f8')), ('Cordoes', 'tronco', cords('#c8303a'))]),
+    'libelle': dict(h=1.7, fem=True, skin='#f4e0d6', hair='#b8282e', hair_hi='#ff8a5a', style='ladoc', hair_fx=('pontas', '#ff7a3a', .55), inner='#d8a83a', collar=True, collar_c='#d8a83a',
+                    skirt='#8a1e24', skirt_hem=.12, shoes='#1a1418', eyes='#f0a020', ear=False, skin_fx=patches('#f4e0d6', '#c0383a', 1.2, .9, where=lambda x, y, z: y < 1.45),
+                    parts=[('Chifres', 'cabeca', horns('#1e1a22', 'tras')), ('Orelhas', 'cabeca', elf_ears('#f4e0d6')), ('Cauda', 'tronco', tail('dragao', '#b8282e', belly='#e8a07a')),
+                           ('Gargantilha', 'tronco', choker('#c9a24a'))]),
+    'rosalina': dict(h=1.62, fem=True, skin='#f4e2d8', hair='#2a1c1a', hair_hi='#c0703a', style='longo', hair_fx=('pontas', '#9a5a32', .6), inner='#2c3a7a', collar=True, collar_c='#f2eee8',
+                     belt='#16141c', belt_w=.06, beltY=1.04, skirt='#2c3a7a', skirt_hem=.6, frill='#f2eee8', tights='#1c1a22', shoes='#1c1a22', shoe_top=.42, puff=True, cuff=True,
+                     cuff_c='#f2eee8', eyes='#7ab0e0', ear=False, skin_fx=patches('#f4e2d8', '#7a6ad8', 1.4, .93, where=lambda x, y, z: y < 1.42),
+                     parts=[('Rosas', 'cabeca', leaves('#c0304a', [(.085, 1.69, .0), (.1, 1.66, -.03), (.07, 1.7, -.05)])), ('Broche', 'tronco', brooch('#c0304a'))]),
+    'zofia': dict(h=1.55, fem=True, skin='#f6e6dc', hair='#a8d8f0', hair_hi='#e8f8ff', style='curto', coat='#f0dade', inner='#f0dade', hem=.8, puff=True, sleeve=.8, cuff=True, cuff_c='#e2c8cc',
+                  pants='#3a3e4a', shoes='#f2f0ec', shoe_top=.14, eyes='#c87a5a', ear=True, mus=1.05, parts=[('Cordoes', 'tronco', cords('#f6f2f2'))]),
+    'yennefer': dict(h=1.72, fem=True, skin='#f6e4d8', hair='#f0e2b0', hair_hi='#ffffff', style='liso', coat='#1e1c22', inner='#7a7a80', open=.07, trim='#2f7a4a', hem=.3, split=True,
+                     vneck=True, under='#f2f0ec', collar=True, collar_c='#f2f0ec', tie='#2f7a4a', skirt='#2e2e34', skirt_hem=.58, tights='#18181c', shoes='#141416', eyes='#7ad07a', ear=False,
                      parts=[('Brincos', 'cabeca', earrings('#c9a24a', low=True))]),
-    'sarah': dict(h=1.6, fem=True, skin='#f4e2d4', hair='#5a3e2a', hair_hi='#c8925a', style='bob', coat='#e8a03a', inner='#e8a03a', hem=.9, cuff=True, cuff_c='#d8902a', sleeve=.82,
-                  pants='#3a2e26', shoes='#2a2220', shoe_top=.2, eyes='#e8a82a', ear=False, parts=[('Tufos', 'cabeca', head_wings('#6a4a30', '#efe0c0'))]),
-    'nika': dict(h=1.66, fem=True, skin='#f4e0d8', hair='#c8a8e8', hair_hi='#ffd6f2', style='longo', coat='#2a2036', inner='#2a2036', trim='#8a5ac0', open=.04, hem=.84, split=True,
-                 skirt='#241c30', skirt_hem=.58, tights='#1e1a26', shoes='#1a1620', shoe_top=.3, eyes='#e05aa8', ear=False,
-                 parts=[('Cogumelos', 'tronco', mushrooms([(.12, .97, .07), (.14, .95, .02), (-.13, .97, .05)], '#8a4ac0', '#efe6f4'))]),
-    'diane': dict(h=1.64, fem=True, skin='#eef4f8', hair='#e8f4ff', hair_hi='#a8e0ff', style='bob', inner='#f6f6f8', collar=True, collar_c='#f6f6f8', tie='#1a1a22', skirt='#1a1a22',
-                  skirt_hem=.62, tights='#f6f6f8', shoes='#1a1a22', eyes='#9ad8f0', ear=False, skin_fx=prism('#eef4f8')),
-    'himawari': dict(h=1.7, fem=True, skin='#f6e4da', hair='#bfe8d0', hair_hi='#f0e040', style='longo', coat='#1e2024', inner='#f2f2f0', open=.08, trim='#e8d83a', hem=.86, buttons=.04,
-                     skirt='#f2f2f0', skirt_hem=.72, pants='#f6e4da', shoes='#1a1a1e', shoe_top=.3, cuff=True, cuff_c='#e8d83a', eyes='#e04a7a', ear=False,
-                     parts=[('Gola', 'tronco', fur('#2a2a32', 1.43, .14, 14, low=.85))]),
-    'isan': dict(h=1.72, fem=True, skin='#f4e2d8', hair='#3a8ad8', hair_hi='#f0a8c8', style='longo', inner='#16161c', collar=True, collar_c='#16161c', pants='#16161c', shoes='#16161c',
-                 shoe_top=.5, belt='#8a8a96', belt_w=.018, sleeve=1.2, eyes='#7ac8f0', ear=False, parts=[('Brincos', 'cabeca', earrings('#7ad8e8', low=True))]),
-    'mirulian': dict(h=1.62, fem=True, skin='#f6e4dc', hair='#9a88c8', hair_hi='#e0d4ff', style='bob', inner='#2a2630', stripes='#5a5664', collar=True, collar_c='#2a2630', buttons=.035,
-                     skirt='#8a2030', skirt_hem=.66, tights='#1e1a22', shoes='#1a1618', shoe_top=.14, puff=True, eyes='#d84a6a', ear=False,
-                     parts=[('Colar', 'tronco', fur('#f2eee8', 1.415, .1, 12, low=.0))]),
-    'dorian': dict(h=1.84, mus=1.18, skin='#a8744e', hair='#1c1610', hair_hi='#6a4a30', style='yuno', inner='#1e1c22', pants='#2a2420', shoes='#2a2018', shoe_top=.34, belt='#c9a24a', belt_w=.03,
-                   cuff=True, cuff_c='#c9a24a', sleeve=1.0, eyes='#e8b040', cape='#f2eee6', cape_in='#e2dccf', cape_hem=.5,
-                   parts=[('Echarpe', 'tronco', fur('#f2eee6', 1.42, .16, 12, low=1.05)), ('Brincos', 'cabeca', earrings('#c9a24a', low=True))]),
+    'sarah': dict(h=1.6, fem=True, skin='#f4e2d4', hair='#5a3e2a', hair_hi='#c8925a', style='shaggy', coat='#e89a3a', inner='#e89a3a', hem=.9, cuff=True, cuff_c='#d8902a', sleeve=.8,
+                  collar=True, collar_c='#e89a3a', pants='#2a2420', shorts=.66, shoes='#2a2220', shoe_top=.2, eyes='#e8a82a', ear=False,
+                  parts=[('Tufos', 'cabeca', head_wings('#6a4a30', '#efe0c0')), ('Cracha', 'tronco', badge('#2a2a30', '#f2f0ec'))]),
+    'nika': dict(h=1.66, fem=True, skin='#f4e0d8', hair='#d4b0ec', hair_hi='#ffd6f2', style='longo', hair_fx=('pontas', '#f0a8d8', .5), coat='#1c1a24', inner='#16141c', open=.04, hem=.84,
+                 split=True, collar=True, collar_c='#16141c', skirt='#1a1620', skirt_hem=.58, tights='#1e1a26', shoes='#1a1620', shoe_top=.3, eyes='#e05aa8', ear=False,
+                 parts=[('Cogumelos', 'tronco', mushrooms([(.12, .97, .07), (.14, .95, .02), (-.13, .97, .05)], '#8a4ac0', '#efe6f4')), ('Broche', 'tronco', brooch('#3ab0a8', size=.015))]),
+    'diane': dict(h=1.64, fem=True, skin='#eef4f8', hair='#e8f4ff', hair_hi='#a8e0ff', style='bob', hair_fx=('iris',), inner='#1c1c24', collar=True, collar_c='#f6f6f8', tie='#f6f6f8',
+                  skirt='#1a1a22', skirt_hem=.62, tights='#1a1a22', shoes='#1a1a22', eyes='#9ad8f0', ear=False, skin_fx=prism('#eef4f8')),
+    'himawari': dict(h=1.7, fem=True, skin='#f6e4da', hair='#b8d4c8', hair_hi='#f0e040', style='longo', hair_fx=('mechas', '#e8f040', 5), coat='#1c1d22', inner='#f2f2f0', open=.08, hem=.86,
+                     lines='#e8e040', buttons=.04, tie='#2a9a9a', pants='#1a1a1e', shorts=.72, shoes='#1a1a1e', shoe_top=.3, cuff=True, cuff_c='#e8d83a', eyes='#e04a7a', ear=False,
+                     parts=[('Gola', 'tronco', fur('#26262e', 1.43, .12, 14, low=.85, size=.7)), ('Tiara', 'cabeca', headband('#141418'))]),
+    'isan': dict(h=1.72, fem=True, skin='#f4e2d8', hair='#3a8ad8', hair_hi='#f0a8c8', style='longo', hair_fx=('mechas', '#f0a8c8', 6), inner='#16161c', collar=True, collar_c='#16161c',
+                 pants='#16161c', shorts=.8, shoes='#16161c', shoe_top=.56, belt='#8a8a96', belt_w=.018, sleeve=1.2, gloves='#16161c', glove_top=1.16, eyes='#7ac8f0', ear=False,
+                 parts=[('Brincos', 'cabeca', earrings('#7ad8e8', low=True))]),
+    'mirulian': dict(h=1.62, fem=True, skin='#f6e4dc', hair='#9a7ad0', hair_hi='#e0d4ff', style='bob', inner='#22202a', pin='#5a5664', collar=True, collar_c='#22202a', sleeve_c='#8a8a96',
+                     puff=True, skirt='#a82030', skirt_hem=.66, tights='#1e1a22', shoes='#1a1618', shoe_top=.14, eyes='#d84a6a', ear=False,
+                     parts=[('Colar', 'tronco', necklace('#f4f0ea', drop=.05, bead=.008, n=17)), ('Broche', 'tronco', brooch('#c0203a', pos=(0, 1.32, .074), size=.016))]),
+    'dorian': dict(h=1.84, mus=1.18, skin='#a8744e', hair='#2a1c12', hair_hi='#6a4a30', style='yuno', ahoge=True, inner='#1e1c22', pants='#1e1c22', shoes='#2a2018', shoe_top=.34,
+                   belt='#d4a842', belt_w=.03, sleeve=1.2, bands=[(.95, .965, '#2a5ad0'), (.87, 1.04, '#d4a842')], eyes='#e8b040', cape='#f2eee6', cape_in='#e2dccf', cape_hem=.5,
+                   parts=[('Colar', 'tronco', necklace('#d4a842', pend='gem', pcol='#2a5ad0', drop=.09, bead=.016, n=19, wide=.09)), ('Brincos', 'cabeca', earrings('#d4a842', low=True))]),
     'busshu': dict(h=2.05, mus=1.45, skin='#24263a', hair='#24263a', pants='#1c1e2c', shoes='#c83a6a', shoe_top=.2, eyes='#f4f4ee', ear=False,
                    skin_fx=lambda x, y, z: hexc('#c83a6a') if (y < .95 and abs(x) > .2) else hexc('#24263a'),
-                   parts=[('Ramos', 'tronco', tendrils('#3a9aa8', '#2f7f8c'))]),
-    'zhuo': dict(h=1.82, mus=1.22, skin='#c8946a', hair='#e8c84a', hair_hi='#fff2a0', style='yuno', coat='#1f6a6a', inner='#c8946a', open=.12, trim='#d8b04a', hem=.86, split=True,
-                 collar=True, collar_c='#16161a', pants='#1a1a20', shoes='#141416', shoe_top=.3, belt='#c8ccd4', belt_w=.02, eyes='#5ab08a',
-                 skin_fx=patches('#c8946a', '#3a9a8a', 1.3, .95, where=lambda x, y, z: y < 1.3 and abs(x) > .17)),
-    'yasashi': dict(h=1.74, skin='#f4e0d4', hair='#bfe8c8', hair_hi='#f4fff0', style='bob', coat='#16161c', inner='#16161c', collar=True, collar_c='#16161c', tie='#f2f0ec', trim='#3a3a46',
-                    hem=.84, belt='#8a8a96', belt_w=.02, pants='#16161c', shoes='#121214', shoe_top=.36, cuff=True, cuff_c='#2a2a34', no_arm='E', eyes='#b07ae0',
-                    parts=[('Brincos', 'cabeca', earrings('#2a2a34'))]),
-    'noah': dict(h=1.8, skin='#f2dcc8', hair='#3a5ad0', hair_hi='#f0902a', style='preso', coat='#22346a', inner='#e8e6e0', open=.04, trim='#e8e6e0', hem=.66, split=True, buttons=.03,
-                 pants='#1e2236', shoes='#2a2018', shoe_top=.3, cuff=True, cuff_c='#6a4a32', eyes='#e8a84a', parts=[('Capuz', 'cabeca', hood('#22346a', '#1a2850'))]),
-    'ludovic': dict(h=1.83, skin='#f2e4dc', hair='#e2e0dc', hair_hi='#ffffff', style='preso', coat='#7a1e2c', inner='#8a8478', open=.06, trim='#c9a24a', hem=.6, split=True, buttons=.03,
-                    tie='#2a6a8a', collar=True, collar_c='#f2f0ec', pants='#5a5a5e', shoes='#1e1a18', shoe_top=.3, cuff=True, cuff_c='#f2f0ec', eyes='#8a9ab8'),
-    'akai': dict(h=1.76, skin='#f2d8c4', hair='#e8743a', hair_hi='#ffb060', style='yuno', inner='#22284a', collar=True, collar_c='#d8c48a', pants='#22284a', shoes='#1e1a18', shoe_top=.34,
-                 belt='#d8c48a', belt_w=.025, cape='#b8282a', cape_in='#8a1e22', cape_hem=.7, eyes='#3ac8a0', parts=[('Gola', 'tronco', fur('#f2ece0', 1.43, .14, 14, low=.9))]),
+                   parts=[('Ramos', 'tronco', tendrils('#3a8ab8', '#2f7f9c'))]),
+    'zhuo': dict(h=1.82, mus=1.22, skin='#c8946a', hair='#ecc84a', hair_hi='#fff2a0', style='yuno', coat='#b8306a', inner='#c8946a', open=.13, trim='#e05a90', hem=.86, split=True,
+                 pants='#1a1a20', shoes='#141416', shoe_top=.3, belt='#c8ccd4', belt_w=.02, gloves='#16161a', eyes='#5ab08a',
+                 skin_fx=patches('#c8946a', '#3a9a8a', 1.3, .95, where=lambda x, y, z: y < 1.3 and abs(x) > .17),
+                 parts=[('Gargantilha', 'tronco', choker('#16161a', r=.04)), ('Colar', 'tronco', necklace('#2a2a2e', pend='fang', pcol='#f2ece0', drop=.07, bead=.006, n=13))]),
+    'yasashi': dict(h=1.74, skin='#f4e0d4', hair='#bfe8c8', hair_hi='#f4fff0', style='shaggy', coat='#16161c', inner='#16161c', collar=True, collar_c='#16161c', tie='#f2f0ec', trim='#3a3a46',
+                    hem=.84, belt='#8a8a96', belt_w=.02, strap='#3a3a46', pants='#16161c', shoes='#121214', shoe_top=.36, cuff=True, cuff_c='#2a2a34', gloves='#16161c', no_arm='E', eyes='#b07ae0',
+                    parts=[('Brincos', 'cabeca', earrings('#c8ccd4', low=True))]),
+    'noah': dict(h=1.8, skin='#f2dcc8', hair='#3a5ad0', hair_hi='#f0902a', style='amargo', hair_fx=('topo', '#f0a040', 1.665), coat='#2a46a8', inner='#8a8c94', collar=True, collar_c='#8a8c94',
+                 open=.05, trim='#eef0f4', hem=.66, split=True, pants='#1e2236', shoes='#2a2018', shoe_top=.3, gloves='#7a5232', glove_top=.86, eyes='#e8a84a',
+                 parts=[('Oculos', 'cabeca', goggles('#5a4a3a', '#f0c060'))]),
+    'ludovic': dict(h=1.83, skin='#f2e4dc', hair='#ece4d0', hair_hi='#ffffff', style='presof', coat='#a8242e', inner='#d8c8a8', open=.07, trim='#c9a24a', hem=.6, split=True, buttons=.03,
+                    collar=True, collar_c='#f2f0ec', pants='#6a6a70', shoes='#1e1a18', shoe_top=.3, cuff=True, cuff_c='#f2f0ec', gloves='#f2f0ec', eyes='#8a9ab8',
+                    parts=[('Gravata', 'tronco', cravat('#2a7ab8', pin='#d4a842'))]),
+    'akai': dict(h=1.76, skin='#f2d8c4', hair='#e8743a', hair_hi='#ffb060', style='yuno', inner='#22284a', collar=True, collar_c='#d8c48a', buttons=.035, trim='#d8c48a', pants='#22284a',
+                 shoes='#1e1a18', shoe_top=.34, belt='#d8c48a', belt_w=.025, cape='#b8282a', cape_in='#8a1e22', cape_hem=.6, eyes='#3ac8a0',
+                 parts=[('Gola', 'tronco', fur('#f2ece0', 1.43, .14, 14, low=.9)),
+                        ('Tranca', 'cabeca', braid('#e8743a', [(0, 1.56, -.11), (0, 1.4, -.17), (.01, 1.15, -.19), (.0, .95, -.18)], r=.024, tie='#d8c48a'))]),
 }
 CONCLAVE = {
-    'julius': dict(h=1.82, skin='#f2d6b8', hair='#dcb46a', hair_hi='#fff0c0', style='curto', coat='#6a1e2c', inner='#efe9dc', open=.05, trim='#d4a842', hem=.14, split=True,
-                   pants='#3a2a2e', shoes='#2a1e1a', cape='#6a1e2c', cape_in='#3a1624', cape_hem=.14, cuff=True, cuff_c='#efe9dc', eyes='#8a7ad0',
-                   parts=[('Manto', 'tronco', fur('#f4f2ee', 1.42, .15, 18)), ('Medalha', 'tronco', medal('#d4a842'))]),
-    'jinbe': dict(h=2.15, mus=1.42, skin='#6f8fb0', hair='#141418', hair_hi='#3a3a48', style='coque', coat='#24465e', inner='#24465e', under='#6f8fb0', vneck=True, hem=.48, split=True,
-                  trim='#d8c9a0', belt='#d8c9a0', belt_w=.04, pants='#1d2a38', shoes='#141418', eyes='#e8c23a', skin_fx=shark_skin('#6f8fb0', '#c8d8e6'),
+    'julius': dict(h=1.82, skin='#f2d6b8', hair='#dcb46a', hair_hi='#fff0c0', style='curto', coat='#7a1e2c', inner='#efe9dc', open=.05, trim='#d4a842', hem=.14, split=True,
+                   pants='#3a2a2e', shoes='#2a1e1a', cape='#7a1e2c', cape_in='#3a1624', cape_hem=.14, cuff=True, cuff_c='#efe9dc', eyes='#8a7ad0',
+                   parts=[('Manto', 'tronco', fur('#f4f2ee', 1.42, .15, 18)), ('Medalha', 'tronco', necklace('#d4a842', pend='gem', pcol='#2a9a5a', drop=.2, bead=.008, n=21, wide=.1))]),
+    'jinbe': dict(h=2.15, mus=1.42, skin='#6f8fb0', hair='#141418', hair_hi='#3a3a48', style='coque', coat='#d8642a', inner='#d8642a', under='#6f8fb0', vneck=True, hem=.48, split=True,
+                  trim='#a8481e', belt='#3050a8', belt_w=.045, pants='#1d2a38', shoes='#141418', eyes='#e8c23a', skin_fx=shark_skin('#6f8fb0', '#c8d8e6'),
                   parts=[('Barbatana', 'tronco', dorsal('#5a7898'))]),
-    'suoh': dict(h=1.86, skin='#efd2b8', hair='#a8242a', hair_hi='#ff6a4a', style='yuno', coat='#25232a', inner='#e8e4dc', open=.08, hem=.66, split=True, pants='#1e1e24', shoes='#141418',
-                 shoe_top=.32, cuff=True, cuff_c='#c8ccd4', eyes='#e0a040', parts=[('Gola', 'tronco', fur('#1c1a20', 1.43, .14, 14, low=.85))]),
-    'zephyr': dict(h=1.74, fem=True, skin='#f0d8c4', hair='#3fb8a8', hair_hi='#bff4ea', style='longo', coat='#2a3644', inner='#2a3644', trim='#e0b050', hem=.62, split=True, pants='#22303c',
-                   shoes='#1a2028', shoe_top=.42, cuff=True, cuff_c='#e0b050', eyes='#e8a040', ear=False,
-                   parts=[('Asas', 'tronco', wings(1.05, .72, 1.32, .3, 9, True, '#e8903a', tip='#f4d8a0')), ('AsasCabeca', 'cabeca', head_wings('#e8903a', '#f4d8a0'))]),
+    'suoh': dict(h=1.86, skin='#efd2b8', hair='#9a2a34', hair_hi='#ff6a4a', style='yuno', coat='#1e1d24', inner='#e8e4dc', open=.08, hem=.66, split=True, pants='#1e1e24', shoes='#141418',
+                 shoe_top=.32, cuff=True, cuff_c='#c8ccd4', eyes='#e05a3a', parts=[('Gola', 'tronco', fur('#141218', 1.43, .13, 16, low=.9, size=.8)), ('Brinco', 'cabeca', earrings('#c8303a'))]),
+    'zephyr': dict(h=1.74, fem=True, skin='#f0d8c4', hair='#8ec8ea', hair_hi='#d8f0ff', style='bob', inner='#b8a8e0', collar=True, collar_c='#22222a', pants='#b8a8e0', shoes='#8a8e9c',
+                   shoe_top=.46, gloves='#9a9eac', glove_top=1.0, eyes='#e8a040', ear=False,
+                   parts=[('Asas', 'tronco', wings(1.05, .72, 1.32, .3, 9, True, '#c8823a', tip='#f0d8a0')), ('AsasCabeca', 'cabeca', head_wings('#8ec8ea', '#e8f6ff')),
+                          ('Mascara', 'cabeca', mask('#d8a0b0', '#a87080')), ('Ombreiras', 'tronco', pads('#a0a4b4', x=.135, trim='#7a7e8c')),
+                          ('Gola', 'tronco', choker('#22222a', y=1.46, r=.046)), ('Cauda', 'tronco', tail('gargula', '#5a4a3a'))]),
     'onyx': dict(h=2.05, mus=1.38, skin='#6a6e74', hair='#4a4e54', pants='#6a6e74', shoes='#5a5e64', belt='#7a5a3a', belt_w=.03, apron='#4a3a2e', eyes='#5fe8ff', ear=False,
                  skin_fx=stone('#6a6e74', '#4fd8f0'),
                  parts=[('Chifres', 'cabeca', horns('#4a4e54', tip='#2e3238')), ('Asas', 'tronco', wings(.95, .6, 1.34, .3, 7, False, '#5c6066', vein='#4fd8f0')), ('Cauda', 'tronco', tail('gargula', '#5c6066'))]),
-    'shen': dict(h=1.8, skin='#f4f2ee', hair='#f4f2ee', coat='#20232e', inner='#20232e', trim='#c9a24a', hem=.3, split=True, belt='#8a6a2a', belt_w=.03, pants='#181a22', shoes='#181a22',
-                 shoe_top=.3, cuff=True, cuff_c='#c9a24a', eyes='#d8a83a', ear=False,
-                 parts=[('Crista', 'cabeca', crest('#f4f2ee', '#c9a24a')), ('Leque', 'tronco', peacock('#eeece6', '#c9a24a', '#2a8a8a'))]),
-    'bonclay': dict(h=1.96, mus=1.3, skin='#e8c4a2', hair='#16141c', hair_hi='#5a5070', style='bob', coat='#c8608a', inner='#22305a', stripes='#eef0f4', open=.08, hem=.5, split=True,
+    'shen': dict(h=1.8, skin='#f4f2ee', hair='#f4f2ee', coat='#8a2430', inner='#8a2430', trim='#3a1418', lines='#6a1a22', hem=.3, split=True, belt='#3a1418', belt_w=.03, pants='#2a1418',
+                 shoes='#181a22', shoe_top=.3, cuff=True, cuff_c='#3a1418', eyes='#c83030', ear=False,
+                 parts=[('Crista', 'cabeca', crest('#f4f2ee', '#c8303a')), ('Leque', 'tronco', peacock('#f2f0ea', '#ecc0c0', '#c0303a'))]),
+    'bonclay': dict(h=1.96, mus=1.3, skin='#e8c4a2', hair='#16141c', hair_hi='#5a5070', style='bob', coat='#e070a8', inner='#f2f2f4', stripes='#1a1a22', open=.08, hem=.5, split=True,
                     pants='#2a3a6a', shoes='#efe6d8', eyes='#3a5aa0', parts=[('Estola', 'tronco', fur('#fbfaf6', 1.42, .15, 14, stole=True))]),
-    'homura': dict(h=1.72, fem=True, skin='#e8c8a8', hair='#4fa88e', hair_hi='#bff0de', style='bob', coat='#2a2e3a', inner='#2a2e3a', pants='#2a2e3a', shoes='#1c1c22', shoe_top=.4,
+    'homura': dict(h=1.72, fem=True, skin='#c8a07c', hair='#8ad8b8', hair_hi='#d8fff0', style='dreads', inner='#1e2028', pants='#1e2028', shoes='#1c1c22', shoe_top=.4,
                    cape='#ecebe6', cape_in='#c8c6c0', cape_hem=.35, belt='#9a9aa4', eyes='#9a4a5a', ear=False,
-                   parts=[('Capuz', 'cabeca', hood('#ecebe6', '#c8c6c0')), ('Brincos', 'cabeca', earrings('#c8ccd4', low=True))]),
-    'suzune': dict(h=1.76, fem=True, skin='#f2dcc8', hair='#c8c8cc', hair_hi='#ffffff', style='preso', inner='#1e2024', pants='#3a3c34', shoes='#141416', shoe_top=.34, belt='#7a6a4a',
-                   eyes='#3a3a40', parts=[('Tapaolho', 'cabeca', eyepatch('#101012'))]),
-    'seraphine': dict(h=1.66, fem=True, skin='#f6e4dc', hair='#f0a8bc', hair_hi='#fff0f4', style='bob', coat='#1e1a26', inner='#1e1a26', trim='#d8b46a', skirt='#1e1a26', skirt_hem=.3,
-                      tights='#2a2430', shoes='#1a1620', eyes='#b07ad8', ear=False,
-                      parts=[('Asas', 'tronco', wings(.8, .6, 1.3, .26, 8, True, '#fbfaf6', tip='#e8dcf0')), ('Orelhas', 'cabeca', elf_ears('#f6e4dc'))]),
-    'erza': dict(h=1.7, fem=True, skin='#f4e0d4', hair='#e8c8c4', hair_hi='#ffffff', style='preso', coat='#f4f2ee', inner='#a8202a', open=.04, trim='#a8202a', hem=.55, split=True, buttons=.035,
-                 collar=True, collar_c='#a8202a', belt='#2a2024', pants='#1e1c22', shoes='#141416', shoe_top=.4, cuff=True, cuff_c='#f4f2ee', eyes='#c8303a', ear=False,
-                 parts=[('Brincos', 'cabeca', earrings('#c9a24a'))]),
-    'illumi': dict(h=1.78, skin='#f4e2d6', hair='#f0c8cc', hair_hi='#ffffff', style='yuno', coat='#f2efe8', inner='#f2efe8', under='#1a1a20', vneck=True, hem=.86, sleeve=.9, puff=True,
-                   belt='#1a1a20', belt_w=.03, pants='#9a2030', shoes='#141416', shoe_top=.36, eyes='#e8b040', parts=[('Estola', 'tronco', fur('#efe8dc', 1.42, .15, 14, stole=True))]),
-    'harold': dict(h=1.9, mus=1.2, skin='#ead2bc', hair='#cfd4dc', hair_hi='#6a8ae8', style='yuno', coat='#2a2c34', inner='#5a5e68', open=.05, hem=.6, split=True, trim='#8a90a0',
-                   belt='#1a1a20', pants='#1e2028', shoes='#1a1a20', shoe_top=.44, cuff=True, cuff_c='#8a90a0', eyes='#8ab0e8',
-                   parts=[('Gola', 'tronco', fur('#5a5868', 1.43, .15, 16, low=.9)), ('Tapaolho', 'cabeca', eyepatch('#14161c'))]),
+                   parts=[('Gola', 'tronco', fur('#ecebe6', 1.44, .1, 14, low=1.0, size=.6)), ('Brincos', 'cabeca', earrings('#c8ccd4', low=True))]),
+    'suzune': dict(h=1.76, fem=True, skin='#f2dcc8', hair='#c8c8cc', hair_hi='#ffffff', style='presof', inner='#1e2024', sleeve=1.2, pants='#4a4a40', shoes='#141416', shoe_top=.34,
+                   belt='#7a6a4a', eyes='#3a3a40', parts=[('Tapaolho', 'cabeca', eyepatch('#101012'))]),
+    'seraphine': dict(h=1.66, fem=True, skin='#f6e4dc', hair='#f0a0bc', hair_hi='#fff0f4', style='bob', coat='#16141c', inner='#e85a8a', open=.07, hem=.86, collar=True, collar_c='#16141c',
+                      skirt='#16141c', skirt_hem=.58, tights='#1e1a22', shoes='#16141c', shoe_top=.5, eyes='#b07ad8', ear=False,
+                      parts=[('Asas', 'tronco', wings(.8, .6, 1.3, .26, 8, True, '#fbfaf6', tip='#e8dcf0')), ('Orelhas', 'cabeca', elf_ears('#f6e4dc')),
+                             ('Gola', 'tronco', fur('#1e1c24', 1.43, .12, 14, low=.85, size=.7)), ('Gargantilha', 'tronco', choker('#16141c', gem='#c8ccd4'))]),
+    'erza': dict(h=1.7, fem=True, skin='#f4e0d4', hair='#e8c4b8', hair_hi='#ffffff', style='longo', coat='#c0242c', inner='#c0242c', hem=.86, buttons=.035, trim='#d4a842', collar=True,
+                 collar_c='#c0242c', strap='#f2f0ec', belt='#2a2024', skirt='#1e1c22', skirt_hem=.55, tights='#1e1c22', shoes='#141416', shoe_top=.4, cuff=True, cuff_c='#d4a842',
+                 gloves='#f6f4f0', eyes='#c8303a', ear=False,
+                 parts=[('Dragonas', 'tronco', pads('#d4a842', x=.12, y=1.385, r=(.045, .018, .05))),
+                        ('Tranca', 'cabeca', braid('#e8c4b8', [(0, 1.5, -.13), (0, 1.3, -.16), (0, 1.05, -.15)], r=.022, tie='#16141c'))]),
+    'illumi': dict(h=1.78, skin='#f4e2d6', hair='#f4c4c8', hair_hi='#ffffff', style='shaggy', inner='#f2efe8', collar=True, collar_c='#f2efe8', sleeve=.9, puff=True, bib=True,
+                   susp='#a8242a', pants='#a8242a', camo=('#5a1418', '#e0c8c0'), shoes='#141416', shoe_top=.36, eyes='#e8b040',
+                   parts=[('Estola', 'tronco', fur('#efe8dc', 1.42, .15, 14, stole=True))]),
+    'harold': dict(h=1.9, mus=1.2, skin='#ead2bc', hair='#dfe4ec', hair_hi='#6a8ae8', style='yuno', hair_fx=('mechas', '#3a5ad8', 4), coat='#2a2c3a', inner='#3a3e4c', open=.05, hem=.6,
+                   split=True, trim='#3a6ae8', belt='#1a1a20', pants='#1e2028', shoes='#1a1a20', shoe_top=.44, gloves='#3a4ab8', glove_top=.98, eyes='#8ab0e8',
+                   parts=[('Gola', 'tronco', fur('#6a5a80', 1.43, .13, 16, low=.9, size=.8)), ('Visor', 'cabeca', eyepatch('#5ab8ff')), ('Ombreiras', 'tronco', pads('#2a2c3a', x=.17, trim='#3a6ae8'))]),
     'richard': dict(h=1.86, mus=1.15, skin='#1e2438', hair='#1e2438', coat='#1e2438', inner='#1e2438', trim='#d8a83a', trim_band=1.2, hem=.88, belt='#d8a83a', belt_w=.02, pants='#1e2438',
                     shoes='#d8a83a', shoe_top=.38, cuff=True, cuff_c='#d8a83a', cape='#141420', cape_in='#d8a83a', cape_hem=.2, eyes='#1a1a1a', ear=False,
-                    parts=[('Elmo', 'cabeca', helmet('#1e2438', '#d8a83a', '#9fe8ff'))]),
-    'hanabe': dict(h=1.78, fem=True, skin='#f2e6ea', hair='#c8c4e8', hair_hi='#ffffff', style='longo', coat='#f2f0f4', inner='#2e2a3a', open=.1, hem=.6, split=True, collar=True,
-                   collar_c='#16141c', skirt='#2e2a3a', skirt_hem=.6, tights='#2a2632', shoes='#16141c', shoe_top=.42, belt='#9a7ac8', belt_w=.02, eyes='#e8d040',
-                   parts=[('Serpentes', 'cabeca', snakes('#9a90c8', '#e8e4f4')), ('Brincos', 'cabeca', earrings('#c9a24a', low=True))]),
+                    skin_fx=diamonds('#1e2438', '#d8a83a', k=7), parts=[('Elmo', 'cabeca', helmet('#1e2438', '#d8a83a', '#9fe8ff'))]),
+    'hanabe': dict(h=1.78, fem=True, skin='#f2e6ea', hair='#bfb6e6', hair_hi='#ffffff', style='lado', hair_fx=('pontas', '#ece8fa', .6), inner='#5a5866', pin='#4a4856', sleeve_c='#f4f2f4', collar=True, collar_c='#5a5866',
+                   skirt='#5a5866', skirt_hem=.4, tights='#2a2632', shoes='#16141c', shoe_top=.42, eyes='#e8d040',
+                   parts=[('Serpentes', 'cabeca', snakes('#9a90c8', '#e8e4f4')), ('Brincos', 'cabeca', earrings('#c9a24a', low=True)),
+                          ('Gola', 'tronco', fur('#f6f4f6', 1.43, .13, 16, low=.95, size=.75)), ('Gargantilha', 'tronco', choker('#16141c'))]),
 }
 
 
